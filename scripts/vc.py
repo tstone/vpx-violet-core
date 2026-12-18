@@ -1,15 +1,15 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "pillow"]
+# dependencies = ["numpy", "pillow", "soundfile"]
 # ///
 """Build, test and release Violet Core.
 
-Run it with uv, which fetches Python and the two libraries by itself:
+Run it with uv, which fetches Python and the libraries by itself:
 
     uv run scripts/vc.py setup
     uv run scripts/vc.py build
 
-`uv run scripts/vc.py -h` lists the commands. With plain Python, only `capture` and `render-art` need the libraries.
+`uv run scripts/vc.py -h` lists the commands. With plain Python, only `capture`, `render-art` and `sounds` need the libraries.
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
 from pathlib import Path
@@ -265,17 +265,20 @@ def test(a):
     remove(log)
     lines = lambda: log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
     play(["-Play", vpx], a.seconds, done=lambda: any("PT DONE" in x for x in lines()))
-    found, heights = False, []
+    found, failed, heights = False, False, []
     for line in lines():
         if m := re.search(r"(?<![A-Za-z])PT [^\r\n]*", line):
             print(m[0])
             found |= "PT DONE" in line
+            failed |= "PT FAIL" in line
             if h := re.search(r"PT test \d+ maxZ=(-?\d+)", line):
                 heights.append(int(h[1]))
         elif re.search(r"script error|runtime error", line, re.I):
             print(line)
     if not found:
         raise Stop(f"the test did not finish; see {log}")
+    if failed:
+        raise Stop("see the PT FAIL lines above")
     want = EXPECTED.get(a.rig)
     if want and (len(want) != len(heights) or any(abs(w - h) > 2 for w, h in zip(want, heights))):
         raise Stop(f"ball heights {heights}, expected about {want}")
@@ -349,6 +352,27 @@ def render_art(a):
         Image.open(png).convert("RGB").save(to, quality=93)
         print(f"put it in the table: {to}")
 
+def make_sounds(a):
+    import sounds
+    folder, target = ROOT / "sounds", TABLE / "sounds"
+    recipe = folder / "clips.toml"
+    missing = sorted({r for r in re.findall(r'^raw = "(.*)"', read(recipe), re.M) if not (folder / "raw" / r).exists()})
+    if missing:
+        raise Stop("these recordings are not in sounds/raw/ (sounds/SOURCES.md says where they come from): " + ", ".join(missing))
+    new = WORK / "sounds"
+    remove(new)
+    new.mkdir(parents=True)
+    made = sounds.make(folder / "raw", recipe, new)
+    prefixes = tuple({re.sub(r"\d+$", "", n) for n in made})
+    for f in target.iterdir():      # clips taken out of the recipe
+        if re.sub(r"\d+$", "", f.stem) in prefixes and not (new / f.name).exists():
+            f.unlink()
+    for f in new.iterdir():
+        if f.suffix == ".json" or not sounds.same(f, target / f.name):
+            shutil.copyfile(f, target / f.name)
+    for name, seconds in made.items():
+        print(f"{name:<16}{seconds:5.2f} s")
+
 def release(a):
     if not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", a.version):
         raise Stop("the version should look like 0.1.0 or 0.1.0-beta.1")
@@ -408,6 +432,7 @@ def main():
         s.add_argument(f"--{key}", type=float, help="change the camera for this picture")
     s = add("render-art", render_art, "render the playfield print from art/playfield")
     s.add_argument("--apply", action="store_true", help="also put it into the table")
+    add("sounds", make_sounds, "cut the recordings in sounds/raw into table sounds, as listed in sounds/clips.toml")
     s = add("release", release, "build a version and upload it to GitHub as a draft release")
     s.add_argument("version", help="for example 0.1.0")
     s.add_argument("--publish", action="store_true", help="make the release public right away")
@@ -418,7 +443,7 @@ def main():
     except Stop as e:
         sys.exit(f"stopped: {e}")
     except ModuleNotFoundError as e:
-        sys.exit(f"stopped: {a.command} needs {e.name}. Run it with uv (uv run scripts/vc.py {a.command}), or pip install numpy pillow")
+        sys.exit(f"stopped: {a.command} needs {e.name}. Run it with uv (uv run scripts/vc.py {a.command}), or pip install numpy pillow soundfile")
 
 
 if __name__ == "__main__":

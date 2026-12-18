@@ -43,7 +43,8 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp` runs the other ball test |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp` and `test effects` run the other ball tests |
+| `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table. Needs Edge or Chrome |
 | `release` | Maintainers only, see below |
@@ -61,7 +62,20 @@ To add a ball test, copy `scripts/rigs/plunge.vbs` and change its shots (`PTShoo
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces |
 | `art/playfield/` | The script that composes the playfield print, and its data |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
+| `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `scripts/` | `vc.py`, the ball tests, and the VPX settings the tests use |
+
+## Sounds
+
+The machine's own sounds (flippers, slings, ball hits) are plain files in `table/sounds/` and stay without reverb.
+
+Effects and ambience (`SFX_` and `Amb_`) are cut from longer recordings. `sounds/clips.toml` says where each cut goes and how
+much of the shared cave reverb it gets. That reverb is `sounds/cave.flac`, a click recorded through a reverb plugin, so you
+don't need the plugin. Change the list, then run `uv run scripts/vc.py sounds`. You only need this to change the
+clips: the finished ones are already in `table/sounds/`. The recordings are not in the repo, because their license does
+not allow passing them on as they are. `sounds/SOURCES.md` lists them, to download into `sounds/raw/`.
+
+How loud and how often they play is set in `table/script.vbs`, under "Effects and cave ambience".
 
 ## Lighting
 

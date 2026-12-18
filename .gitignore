@@ -6,3 +6,16 @@
 /art/playfield/out/
 /art/playfield/*.html
 __pycache__/
+
+# VPX writes its picture cache next to whatever it opens
+/cache/
+
+# downloaded recordings: their license does not allow passing them on as they are. The clips made from them are in table/sounds
+/sounds/raw/
+
+# files Ableton Live makes for itself
+/sounds/ableton/**/Backup/
+*.asd
+/sounds/ableton/**/Samples/Recorded/
+/sounds/ableton/**/Desktop.ini
+/sounds/ableton/**/AProject.ico

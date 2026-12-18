@@ -1,0 +1,112 @@
+# Effects and cave ambience, cut from the recordings in sounds/raw/ by "vc.py sounds".
+# Machine sounds (flippers, slings, ball hits) are not in here: they stay as they are in table/sounds/, without reverb.
+#
+#   name     clip name in the table; clips are numbered: Amb_Drip1, Amb_Drip2 ...
+#   raw      file in sounds/raw/
+#   cuts     [start, end] in seconds, one clip each; silence at the start is trimmed
+#   reverb   0 = none, 1 = as loud as the sound itself (default 0)
+#   tail     makes the echo die away sooner, in seconds (default: the whole cave)
+#   dry      how much of the sound itself is left beside its echo: 1 = all, 0 = only the echo, far away (default 1)
+#   lowpass  cuts the highs above this many Hz, to make a sound distant
+#   even     brings the quiet parts up to the loud ones: 0 = not at all, 1 = completely flat (default 0)
+#   gain     louder or quieter than the other clips, in dB: -6 = half (default 0)
+#   fade     fade-out in seconds (default 0.05)
+#
+# All clips come out about equally loud. How loud each one plays is set in the table script.
+
+# The one reverb that every clip shares: a single click recorded through ValhallaShimmer in Ableton Live, dark, with a
+# tail of about 6.5 seconds. To change the cave, record a click through another reverb (only the echo, no dry sound).
+cave = "cave.flac"
+
+[[clips]]
+name = "SFX_Zap"
+raw = "freesound_community-simple-zaps-48138.mp3"
+cuts = [[0.04, 0.52], [0.53, 1.26], [1.27, 2.14]]
+reverb = 0.4
+
+[[clips]]
+name = "SFX_Zap"
+raw = "freesound_community-electricity-sound-6066.mp3"
+cuts = [[0.16, 0.43], [0.43, 0.82], [0.86, 1.18], [1.44, 1.69], [1.69, 1.95], [1.95, 2.35]]
+reverb = 0.4
+
+[[clips]]
+name = "SFX_Rockslide"
+raw = "floraphonic-rocks-and-gravel-slide-2-204997.mp3"
+cuts = [[0.0, 2.9]]
+reverb = 0.6
+fade = 0.3
+
+[[clips]]
+name = "SFX_Rockslide"
+raw = "floraphonic-rocks-and-gravel-slide-4-204995.mp3"
+cuts = [[0.0, 4.75]]
+gain = -5          # dense and long, so it sounds louder than the other two
+reverb = 0.6
+fade = 1.5
+
+[[clips]]
+name = "SFX_Rockslide"
+raw = "freesound_community-stones-falling-6375.mp3"
+cuts = [[0.0, 4.27]]
+gain = -2.5
+reverb = 0.6
+fade = 0.8
+
+[[clips]]
+name = "SFX_Pickaxe"
+raw = "herrparadox-mining_pickaxe_hit_crystal_rock_sharp-514333.mp3"
+cuts = [[0.06, 0.6], [1.2, 1.75], [2.35, 2.9], [3.58, 4.1]]
+reverb = 0.5
+tail = 1.2
+
+[[clips]]
+name = "SFX_Slam"
+raw = "floraphonic-metal-slam-5-189786.mp3"
+cuts = [[0.0, 1.2]]
+reverb = 0.25
+tail = 1.5
+
+[[clips]]
+name = "Amb_Pickaxe"
+raw = "herrparadox-mining_pickaxe_hit_crystal_rock_sharp-514333.mp3"
+cuts = [[0.06, 0.6], [1.2, 1.75], [2.35, 2.9], [3.58, 4.1]]
+reverb = 1.0
+tail = 2.0
+dry = 0.08
+lowpass = 1600
+
+[[clips]]
+name = "Amb_Drip"
+raw = "zenosounds-cave-water-dripping-625149.mp3"
+cuts = [[0.8, 2.0], [4.18, 5.4], [8.22, 9.3], [10.84, 11.95], [13.56, 14.75], [16.66, 17.6]]
+reverb = 1.0
+dry = 0.3
+fade = 0.3
+
+[[clips]]
+name = "Amb_Drip"
+raw = "freesound_community-droplets-in-a-cave-6785.mp3"
+cuts = [[9.44, 10.26], [10.3, 10.7], [15.4, 16.2]]
+reverb = 1.0
+dry = 0.25
+fade = 0.35
+
+[[clips]]
+name = "Amb_Slide"
+raw = "freesound_community-gravel-stone-dirt-debris-falling-small-1-3-36216.mp3"
+cuts = [[0.25, 2.4], [2.75, 4.4], [4.7, 6.65]]
+even = 0.55
+reverb = 1.0
+dry = 0.15
+lowpass = 1800
+fade = 0.3
+
+[[clips]]
+name = "Amb_Slide"
+raw = "floraphonic-rocks-and-gravel-slide-1-204994.mp3"
+cuts = [[0.0, 1.2]]
+reverb = 1.0
+dry = 0.15
+lowpass = 1800
+fade = 0.3

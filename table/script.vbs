@@ -493,6 +493,7 @@ KTStep = 99
 Sub KickTarget_Slingshot
 	PlaySound SoundFX("right_slingshot",DOFContactors), 0, 1, AudioPan(StrikerF_Iron), 0.05, 0, 0, 1, AudioFade(StrikerF_Iron)
 	PlaySoundAt "target", StrikerF_Iron
+	Zap StrikerF_Iron
 	KTSetFace 12
 	KTStep = 0
 	KickTarget.TimerEnabled = 1
@@ -551,10 +552,10 @@ FluxWell.State = FluxIdle
 Function FluxIdle : FluxIdle = 0.2 + 0.15 * FluxCount : End Function
 Function FluxCount : FluxCount = FluxBolt1.State + FluxBolt2.State + FluxBolt3.State + FluxBolt4.State : End Function
 
-Sub AnvilTarget1_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt1.State = 1 : MagnetFire : End Sub
-Sub AnvilTarget2_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt2.State = 1 : MagnetFire : End Sub
-Sub Target001_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt3.State = 1 : MagnetFire : End Sub
-Sub Target002_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt4.State = 1 : MagnetFire : End Sub
+Sub AnvilTarget1_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBolt1.State = 1 : MagnetFire : End Sub
+Sub AnvilTarget2_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBolt2.State = 1 : MagnetFire : End Sub
+Sub Target001_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBolt3.State = 1 : MagnetFire : End Sub
+Sub Target002_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBolt4.State = 1 : MagnetFire : End Sub
 
 Sub MagnetFire
 	If Not AnvilMagnetTimer.Enabled Then FluxWell.State = FluxIdle
@@ -617,6 +618,114 @@ Sub AnvilMagnetTimer_Timer
 			b.VelY = (b.VelY - dy * force / dist) * 0.985
 		End If
 	Next
+End Sub
+
+'*****************************************
+'   Effects and cave ambience
+'*****************************************
+' The clips (SFX_ and Amb_ sounds) are made from sounds/raw by "vc.py sounds". They play on the backglass speakers,
+' the machine's own sounds on the playfield speakers. Volumes go from 0 (off) to 1.
+' Three layers, loudest to quietest: effects for something the player did, music (none yet), cave ambience.
+' These set a whole layer; the volumes below set the balance inside it.
+Const EffectsLevel = 1
+Const AmbienceLevel = 0.4
+
+Const ZapVolume = 0.5          'electricity: the four flux targets and the striker
+Const PickaxeVolume = 0.6      'DIG targets
+Const RockslideVolume = 0.7    'center orbit
+
+Const SlamVolume = 1           'stamp mill
+
+Const DripVolume = 0.1         'cave ambience
+Const SlideVolume = 0.05
+Const FarPickaxeVolume = 0.04
+
+' Wait between ambience sounds, in milliseconds: shortest, longest
+Dim DripWait, SlideWait, FarPickaxeWait
+DripWait = Array(1200, 6000)
+SlideWait = Array(60000, 180000)
+FarPickaxeWait = Array(75000, 180000)
+
+Dim SfxLast(6), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
+Dim ZapReady, DripNext, SlideNext, FarPickaxeNext, FarPickaxeLeft
+SfxCount = 0 : ZapReady = 0 : FarPickaxeLeft = 0
+DripNext = 2000 : SlideNext = 45000 : FarPickaxeNext = 45000
+
+' Plays one of the clips name1 to name<n>, never the same one twice in a row. kind: a place in SfxLast, one per name.
+Sub PlayClip(kind, name, n, ByVal volume, pan)
+	Dim i
+	i = 1 + Int(Rnd * n)
+	If i = SfxLast(kind) Then i = 1 + (i Mod n)
+	SfxLast(kind) = i
+	SfxName = name & i : SfxCount = SfxCount + 1
+	If Left(name, 4) = "Amb_" Then volume = volume * AmbienceLevel Else volume = volume * EffectsLevel
+	PlaySound SfxName, 0, volume, pan, 0.06, 0, 0, 1, 0
+End Sub
+
+Sub Zap(where)
+	If GameTime < ZapReady Then Exit Sub      'a ball rattling between targets
+	ZapReady = GameTime + 150
+	PlayClip 0, "SFX_Zap", 9, ZapVolume, AudioPan(where)
+End Sub
+
+Sub Rockslide
+	PlayClip 1, "SFX_Rockslide", 3, RockslideVolume, 0
+End Sub
+
+' DIG targets
+Sub Target005_Hit : DigHit : End Sub
+Sub Target006_Hit : DigHit : End Sub
+Sub Target007_Hit : DigHit : End Sub
+Sub DigHit
+	PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, -0.3
+End Sub
+
+Function WaitFrom(range) : WaitFrom = GameTime + range(0) + Int(Rnd * (range(1) - range(0))) : End Function
+
+' Drips all the time; now and then a small rockslide, or somebody far off swinging a pickaxe two or three times.
+Sub AmbienceTimer_Timer
+	If GameTime >= DripNext Then
+		PlayClip 3, "Amb_Drip", 9, DripVolume * (0.4 + 0.6 * Rnd), Rnd * 1.6 - 0.8
+		DripNext = WaitFrom(DripWait)
+	End If
+	If GameTime >= SlideNext Then
+		PlayClip 4, "Amb_Slide", 4, SlideVolume * (0.5 + 0.5 * Rnd), Rnd * 1.6 - 0.8
+		SlideNext = WaitFrom(SlideWait)
+	End If
+	If GameTime >= FarPickaxeNext Then
+		If FarPickaxeLeft = 0 Then FarPickaxeLeft = 2 + Int(Rnd * 2)
+		PlayClip 5, "Amb_Pickaxe", 4, FarPickaxeVolume * (0.8 + 0.2 * Rnd), 0.5
+		FarPickaxeLeft = FarPickaxeLeft - 1
+		If FarPickaxeLeft = 0 Then FarPickaxeNext = WaitFrom(FarPickaxeWait) Else FarPickaxeNext = GameTime + 1050 + Int(Rnd * 250)
+	End If
+End Sub
+
+'*****************************************
+'   Orbit switches
+'*****************************************
+' A rollover switch behind each orbit's spinner. A shot counts on its way in; a ball that is too slow
+' rolls back over the switch, and that does not count again.
+' Left orbit: around the teal spire and back across the playfield.
+' Center orbit: up around the back and out on the left.
+Dim LastShot
+LastShot = ""
+
+Sub SwLeftOrbit_Hit
+	If ActiveBall.VelY < 0 Then Shot_LeftOrbit
+End Sub
+
+Sub SwCenterOrbit_Hit
+	If ActiveBall.VelY < 0 Then Shot_CenterOrbit
+End Sub
+
+' Hooks for the rules.
+Sub Shot_LeftOrbit
+	LastShot = "LeftOrbit"
+End Sub
+
+Sub Shot_CenterOrbit
+	LastShot = "CenterOrbit"
+	Rockslide
 End Sub
 
 '*********************************************************************
@@ -899,8 +1008,10 @@ Sub Gates_Hit (idx)
 	PlaySound "gate4", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
 End Sub
 
-Sub Spinner_Spin
-	PlaySound "fx_spinner", 0, .25, AudioPan(Spinner), 0.25, 0, 0, 1, AudioFade(Spinner)
+Sub Spinner001_Spin : SpinnerClick Spinner001 : End Sub
+Sub Spinner002_Spin : SpinnerClick Spinner002 : End Sub
+Sub SpinnerClick(s)
+	PlaySound "fx_spinner", 0, .25, AudioPan(s), 0.25, 0, 0, 1, AudioFade(s)
 End Sub
 
 Sub Rubbers_Hit(idx)
@@ -1000,7 +1111,6 @@ Const HM_HOLD_MS = 900         ' time the stamp rests on the die
 Const HM_WINDUP = 14           ' the cam first lifts the stamp this far, VPU
 Const HM_WINDUP_SPEED = 0.25   ' VPU per 10 ms while it lifts: a slow, heavy build-up
 Const HM_RISE_SPEED = 0.45     ' VPU per 10 ms on the way back up
-Const HM_PITCH = -16000        ' pitch offset for the strike sounds: lower = deeper
 
 Dim PS_Ready, PS_DirX, PS_DirY
 Dim PS_Rod(1), PS_Red(1), PS_Green(1), PS_Glow(1), PS_BaseX(1), PS_BaseY(1)
@@ -1122,9 +1232,7 @@ Sub PistonTimer_Timer
 				HM_Drop = HM_STROKE
 				HM_State = 3
 				HM_Time = GameTime
-				PlaySound "knocker", 0, 1, 0, 0, HM_PITCH
-				PlaySound "metalhit_medium", 0, 1, 0, 0, HM_PITCH
-				PlaySound "fx_collide", 0, 1, 0, 0, HM_PITCH
+				PlayClip 6, "SFX_Slam", 1, SlamVolume, 0
 				Mill_Struck
 			End If
 		Case 3
