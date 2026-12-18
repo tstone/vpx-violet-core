@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "Right_rail_brighter.png",
+  "width": 49,
+  "height": 2048,
+  "alpha_test": 128.0,
+  "opaque": true
+}

@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "inchesandmm.png",
+  "width": 2400,
+  "height": 900,
+  "alpha_test": 1.0,
+  "opaque": true
+}

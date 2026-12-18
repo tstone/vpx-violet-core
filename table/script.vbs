@@ -1,0 +1,2115 @@
+Option Explicit
+
+'*****************************************************************************************************
+' CREDITS
+' Initial table created by fuzzel, jimmyfingers, jpsalas, toxie & unclewilly (in alphabetical order)
+' Flipper primitives by zany
+' Ball rolling sound script by jpsalas
+' Ball shadow by ninuzzu
+' Ball control & ball dropping sound by rothbauerw
+' DOF by arngrim
+' Positional sound helper functions by djrobx
+' Plus a lot of input from the whole community (sorry if we forgot you :/)
+'*****************************************************************************************************
+
+
+'First, try to load the Controller.vbs (DOF), which helps controlling additional hardware like lights, gears, knockers, bells and chimes (to increase realism)
+'This table uses DOF via the 'SoundFX' calls that are inserted in some of the PlaySound commands, which will then fire an additional event, instead of just playing a sample/sound effect
+On Error Resume Next
+ExecuteGlobal GetTextFile("controller.vbs")
+If Err Then MsgBox "You need the Controller.vbs file in order to run this table (installed with the VPX package in the scripts folder)"
+On Error Goto 0
+
+' Backglass: shows "Violet Core.directb2s", which must sit next to the table. Without that file nothing happens.
+Dim Backglass
+On Error Resume Next
+Set Backglass = CreateObject("B2S.Server")
+Backglass.B2SName = "Violet Core"
+Backglass.Run
+Err.Clear
+On Error Goto 0
+
+
+'If using Visual PinMAME (VPM), place the ROM/game name in the constant below,
+'both for VPM, and DOF to load the right DOF config from the Configtool, whether it's a VPM or an Original table
+
+'Const cGameName = ""
+
+
+Dim EnableRetractPlunger
+EnableRetractPlunger = false 'Change to true to enable retracting the plunger at a linear speed; wait for 1 second at the maximum position; move back towards the resting position; nice for button/key plungers
+
+
+If Table1.ShowDT = false then
+    Scoretext.Visible = false
+End If
+
+
+Dim EnableBallControl
+EnableBallControl = false 'Change to true to enable manual ball control (or press C in-game) via the arrow keys and B (boost movement) keys
+
+Const BallSize = 50  'Ball diameter (nFozzy needs 50; was 25 = radius)
+Const BallMass = 1   'nFozzy needs 1
+
+'*****************************************
+'   Plunger spring - pick a colour
+'*****************************************
+' Williams/Bally 10-148 colours, weakest to strongest:
+'   Brown .026 | White .028 | Black .031 | Green .033 | Silver .035 | Blue .038 | Yellow .040 | Red .042 (wire, inches)
+' Silver (medium) = fire speed 100, this table's old value. The rest are estimates scaled by wire size squared.
+Const PlungerSpring = "Yellow"
+
+Select Case LCase(PlungerSpring)
+	Case "brown"  : Plunger.FireSpeed = 55
+	Case "white"  : Plunger.FireSpeed = 64
+	Case "black"  : Plunger.FireSpeed = 78
+	Case "green"  : Plunger.FireSpeed = 89
+	Case "silver" : Plunger.FireSpeed = 100
+	Case "blue"   : Plunger.FireSpeed = 118
+	Case "yellow" : Plunger.FireSpeed = 131
+	Case "red"    : Plunger.FireSpeed = 144
+End Select
+
+Sub Table1_KeyDown(ByVal keycode)
+	If keycode = PlungerKey Then
+        If EnableRetractPlunger Then
+            Plunger.PullBackandRetract
+        Else
+		    Plunger.PullBack
+        End If
+		PlaySound "plungerpull",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
+	End If
+
+	If keycode = LeftFlipperKey Then
+		FlipperActivate LeftFlipper, LFPress
+		LF.Fire 'nFozzy: replaces LeftFlipper.RotateToEnd
+		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
+	End If
+
+	If keycode = RightFlipperKey Then
+		FlipperActivate RightFlipper, RFPress
+		RF.Fire 'nFozzy: replaces RightFlipper.RotateToEnd
+		RightFlipper001.RotateToEnd
+		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
+	End If
+
+	If keycode = LeftTiltKey Then
+		Nudge 90, 2
+	End If
+
+	If keycode = RightTiltKey Then
+		Nudge 270, 2
+	End If
+
+	If keycode = CenterTiltKey Then
+		Nudge 0, 2
+	End If
+
+    ' Manual Ball Control
+	If keycode = 46 Then	 				' C Key
+		If EnableBallControl = 1 Then
+			EnableBallControl = 0
+		Else
+			EnableBallControl = 1
+		End If
+	End If
+    If EnableBallControl = 1 Then
+		If keycode = 48 Then 				' B Key
+			If BCboost = 1 Then
+				BCboost = BCboostmulti
+			Else
+				BCboost = 1
+			End If
+		End If
+		If keycode = 203 Then BCleft = 1	' Left Arrow
+		If keycode = 200 Then BCup = 1		' Up Arrow
+		If keycode = 208 Then BCdown = 1	' Down Arrow
+		If keycode = 205 Then BCright = 1	' Right Arrow
+	End If
+End Sub
+
+Sub Table1_KeyUp(ByVal keycode)
+	If keycode = PlungerKey Then
+		Plunger.Fire
+		PlaySound "plunger",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
+	End If
+
+	If keycode = LeftFlipperKey Then
+		FlipperDeactivate LeftFlipper, LFPress
+		LeftFlipper.RotateToStart
+		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
+	End If
+
+	If keycode = RightFlipperKey Then
+		FlipperDeactivate RightFlipper, RFPress
+		RightFlipper.RotateToStart
+		RightFlipper001.RotateToStart
+		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
+	End If
+
+    'Manual Ball Control
+	If EnableBallControl = 1 Then
+		If keycode = 203 Then BCleft = 0	' Left Arrow
+		If keycode = 200 Then BCup = 0		' Up Arrow
+		If keycode = 208 Then BCdown = 0	' Down Arrow
+		If keycode = 205 Then BCright = 0	' Right Arrow
+	End If
+End Sub
+
+
+Sub Drain_Hit()
+	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
+	Drain.DestroyBall
+	BIP = BIP - 1
+	If BIP = 0 then
+		'Plunger.CreateBall
+		BallRelease.CreateBall
+		BallRelease.Kick 90, 7
+		PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(BallRelease),0.25,0,0,1,AudioFade(BallRelease)
+		BIP = BIP + 1
+	End If
+End Sub
+
+
+Dim BIP
+BIP = 0
+
+Sub Plunger_Init()
+	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(BallRelease),0.25,0,0,1,AudioFade(BallRelease)
+	'Plunger.CreateBall
+	BallRelease.CreateBall
+	BallRelease.Kick 90, 7
+	BIP = BIP + 1
+End Sub
+
+
+'*****GI Lights On
+dim xx
+
+For each xx in GI:xx.State = 1: Next
+
+'**********Sling Shot Animations
+' Rstep and Lstep  are the variables that increment the animation
+'****************
+Dim RStep, Lstep
+
+Sub RightSlingShot_Slingshot
+    PlaySound SoundFX("right_slingshot",DOFContactors), 0,1, 0.05,0.05 '0,1, AudioPan(RightSlingShot), 0.05,0,0,1,AudioFade(RightSlingShot)
+    RSling.Visible = 0
+    RSling1.Visible = 1
+    sling1.rotx = 20
+    RStep = 0
+    RightSlingShot.TimerEnabled = 1
+	gi1.State = 0:Gi2.State = 0
+End Sub
+
+Sub RightSlingShot_Timer
+    Select Case RStep
+        Case 3:RSLing1.Visible = 0:RSLing2.Visible = 1:sling1.rotx = 10
+        Case 4:RSLing2.Visible = 0:RSLing.Visible = 1:sling1.rotx = 0:RightSlingShot.TimerEnabled = 0:gi1.State = 1:Gi2.State = 1
+    End Select
+    RStep = RStep + 1
+End Sub
+
+Sub LeftSlingShot_Slingshot
+    PlaySound SoundFX("left_slingshot",DOFContactors), 0,1, -0.05,0.05 '0,1, AudioPan(LeftSlingShot), 0.05,0,0,1,AudioFade(LeftSlingShot)
+    LSling.Visible = 0
+    LSling1.Visible = 1
+    sling2.rotx = 20
+    LStep = 0
+    LeftSlingShot.TimerEnabled = 1
+	gi3.State = 0:Gi4.State = 0
+End Sub
+
+Sub LeftSlingShot_Timer
+    Select Case LStep
+        Case 3:LSLing1.Visible = 0:LSLing2.Visible = 1:sling2.rotx = 10
+        Case 4:LSLing2.Visible = 0:LSLing.Visible = 1:sling2.rotx = 0:LeftSlingShot.TimerEnabled = 0:gi3.State = 1:Gi4.State = 1
+    End Select
+    LStep = LStep + 1
+End Sub
+
+
+'*****************************************
+'   Centre spire kick-out
+'*****************************************
+' SpireKicker holds the ball for its Timer Interval (900 ms), then kicks it to the right flipper.
+Const SpireKickAngle = 173.5    '180 = straight down the table; lower = further right
+Const SpireKickForce = 25
+
+Sub SpireKicker_Hit
+	PlaySoundAt "target", SpireKicker
+	SpireKicker.TimerEnabled = 0
+	SpireKicker.TimerEnabled = 1
+End Sub
+
+Sub SpireKicker_Timer
+	SpireKicker.TimerEnabled = 0
+	PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(SpireKicker), 0.05, 0, 0, 1, AudioFade(SpireKicker)
+	SpireKicker.Kick SpireKickAngle, SpireKickForce
+End Sub
+
+'*****************************************
+'   Newton ball and the captive ball tube
+'*****************************************
+' NewtonBall is clamped at NewtonSpot, in front of the tube. When something hits it, the hit is passed
+' on to CaptiveBall, the loose ball resting behind it inside the tube (CapTube_ parts). The loose ball
+' runs up the tube to the purple target at the far end; CaptiveGlow flashes when it gets there.
+' The tube is fixed. The steel guides on both sides (Ramp023 and HoistGuide) keep other balls out of it.
+' The loose ball is moved by the script along the tube.
+Const NewtonTransfer = 0.85    'share of the hit passed to the loose ball (0 to 1)
+Const NewtonBounce = 0.25      'how much the hitting ball bounces back (0 = stops dead, 1 = full bounce)
+Const CAP_REST = 50.5          'loose ball's place along the tube when it touches the Newton ball
+Const CAP_END = 156            'and when it touches the target
+Const CAP_AXIS = 27            'height of the ball's track
+
+Dim NewtonBall, CaptiveBall, NewtonHitter, NewtonSpeed, NewtonNX, NewtonNY
+Dim CapS, CapV, CapLast, CapUX, CapUY
+NewtonSpeed = 0 : CapS = CAP_REST : CapV = 0 : CapLast = 0
+CapUX = -Sin(17 * 3.14159265 / 180) : CapUY = -Cos(17 * 3.14159265 / 180)     'direction up the tube
+CaptiveGlow.Color = RGB(150, 70, 255) : CaptiveGlow.State = 1
+
+Sub NewtonInit
+	Set NewtonBall = NewtonSpot.CreateBall
+	NewtonSpot.Kick 0, 0
+	NewtonBall.Mass = 1000
+	NewtonTimer.Enabled = True
+End Sub
+
+Sub NewtonCollide(ball1, ball2, velocity)
+	Dim other, dx, dy, d
+	If Not IsObject(NewtonBall) Then Exit Sub
+	If ball1.ID = NewtonBall.ID Then
+		Set other = ball2
+	ElseIf ball2.ID = NewtonBall.ID Then
+		Set other = ball1
+	Else
+		Exit Sub
+	End If
+	If other.ID = CaptiveBall.ID Or Abs(velocity) < 1 Then Exit Sub
+	dx = NewtonSpot.X - other.X : dy = NewtonSpot.Y - other.Y
+	d = Sqr(dx * dx + dy * dy) : If d < 1 Then Exit Sub
+	Set NewtonHitter = other
+	NewtonNX = dx / d : NewtonNY = dy / d
+	NewtonSpeed = Abs(velocity)
+End Sub
+
+Sub NewtonTimer_Timer
+	Dim v, share, dt
+	dt = (GameTime - CapLast) / 10 : CapLast = GameTime
+	If dt > 3 Then dt = 3
+	NewtonBall.X = NewtonSpot.X : NewtonBall.Y = NewtonSpot.Y : NewtonBall.Z = 25
+	NewtonBall.VelX = 0 : NewtonBall.VelY = 0 : NewtonBall.VelZ = 0
+	If NewtonSpeed > 0 Then
+		'the hitting ball gives up most of its speed along the line of the hit
+		v = NewtonHitter.VelX * NewtonNX + NewtonHitter.VelY * NewtonNY
+		NewtonHitter.VelX = NewtonHitter.VelX - (v + NewtonBounce * NewtonSpeed) * NewtonNX
+		NewtonHitter.VelY = NewtonHitter.VelY - (v + NewtonBounce * NewtonSpeed) * NewtonNY
+		'the loose ball takes it, if it is resting against the fixed ball
+		share = CapUX * NewtonNX + CapUY * NewtonNY
+		If CapS < CAP_REST + 3 And share > 0 Then CapV = NewtonSpeed * share * NewtonTransfer
+		NewtonSpeed = 0
+	End If
+	'loose ball: rolls along the tube, slowed by the table's slope (6 degrees)
+	If CapV <> 0 Or CapS > CAP_REST Then
+		CapV = CapV - 1.26 * 0.1045 * dt      '1.26 = gravity for a rolling ball, 5/7 of 1.763
+		CapS = CapS + CapV * dt
+		If CapS >= CAP_END And CapV > 0 Then
+			CapS = CAP_END
+			If CapV > 2 Then PlaySoundAt "target", CapTube_Face : Target012_Hit
+			CapV = -0.35 * CapV
+		ElseIf CapS <= CAP_REST Then
+			CapS = CAP_REST
+			CapV = -0.25 * CapV
+			If CapV < 0.5 Then CapV = 0
+		End If
+	End If
+	CaptiveBall.X = NewtonSpot.X + CapUX * CapS : CaptiveBall.Y = NewtonSpot.Y + CapUY * CapS : CaptiveBall.Z = CAP_AXIS
+	CaptiveBall.VelX = 0 : CaptiveBall.VelY = 0 : CaptiveBall.VelZ = 0
+End Sub
+
+Sub Target012_Hit
+	CaptiveGlow.BlinkInterval = 70
+	CaptiveGlow.Duration 2, 1200, 1
+End Sub
+
+'*****************************************
+'   Mine hoist (VUK that feeds the left wireform)
+'*****************************************
+' LiftKicker is the hole at the foot of the headframe (Hoist_ parts). After LIFT_HOLD_MS its coil kicks the
+' ball straight up the shaft; the curved steel scoop at the top (HoistScoop is its hidden collision shape)
+' turns it onto the wireform, Ramp017. A ball that does not make it drops back in the hole and is kicked again.
+' In the real game: a standard vertical up-kicker under the playfield, and a small motor for the wheel.
+Const LIFT_HOLD_MS = 700
+Const LIFT_FORCE = 34        ' kick strength, straight up
+Dim LiftState, LiftTime, LiftSpin, LiftTurn   ' LiftState: 0 empty, 1 holding
+LiftState = 0 : LiftSpin = 0 : LiftTurn = 0
+
+Sub LiftKicker_Hit
+	LiftState = 1
+	LiftTime = GameTime
+	PlaySoundAt "target", LiftKicker
+	LiftKicker.TimerInterval = 10
+	LiftKicker.TimerEnabled = 1
+End Sub
+
+Sub LiftKicker_Timer
+	If LiftState = 1 And GameTime - LiftTime >= LIFT_HOLD_MS Then
+		LiftState = 0
+		LiftSpin = 9
+		PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(LiftKicker), 0.05, 0, 0, 1, AudioFade(LiftKicker)
+		LiftKicker.Kick 0, LIFT_FORCE, 1.5707
+		LiftKicker.Enabled = 0                ' otherwise the hole grabs the ball again as it leaves
+		LiftTime = GameTime
+	ElseIf LiftState = 0 And GameTime - LiftTime > 250 Then
+		LiftKicker.Enabled = 1
+	End If
+	LiftSpin = LiftSpin * 0.99               ' the wheel coasts to a stop
+	If LiftSpin < 0.15 Then
+		LiftSpin = 0
+		If LiftState = 0 Then LiftKicker.TimerEnabled = 0
+	End If
+	LiftTurn = LiftTurn + LiftSpin : If LiftTurn >= 360 Then LiftTurn = LiftTurn - 360
+	HoistWheel_Iron.RotX = LiftTurn
+	HoistWheel_Enamel.RotX = LiftTurn
+	HoistWheel_Grips.RotX = LiftTurn
+End Sub
+
+'*****************************************
+'   Boarded-up mine shaft in the back wall
+'*****************************************
+' Cave_ parts are the rock wall, planks and sign; CaveBlock is its hidden collision wall, behind every ball path.
+' CaveShaft_Crystal is the crystal deep in the shaft. It breathes slowly, and CaveGlow lights the floor in front.
+Const SHAFT_DIM = 0.35       'crystal glow at its lowest (0 to 1)
+Const SHAFT_BRIGHT = 1.0     'and at its highest
+Const SHAFT_SECONDS = 5      'length of one breath
+CaveGlow.Color = RGB(150, 70, 255) : CaveGlow.State = 1
+
+Sub CaveGlow_Timer
+	CaveShaft_Crystal.BlendDisableLighting = SHAFT_DIM + (SHAFT_BRIGHT - SHAFT_DIM) * (0.5 + 0.5 * Sin(GameTime * 0.0062832 / SHAFT_SECONDS))
+End Sub
+'*****************************************
+'   Spotlights and shot inserts
+'*****************************************
+' Spot1 to Spot6 are the mine lamps. ScoopLED hangs over the center scoop, MagnetLED over the magnet.
+' Each lamp is a Light. The surfaces it lights are Spotn_ parts that follow it, so turning the Light
+' off, fading it or blinking it does the same to everything it shines on.
+'   Spot1 tube and hoist | Spot2 pistons | Spot3 magnet targets | Spot4 D-I-G targets
+'   Spot5 center crystal | Spot6 boarded-up shaft | Spot7 upper flipper | Spot8, Spot9 lower flippers, on the apron
+' Shot lights are clear inserts with an RGB light below. Use .State: 0 off, 1 on, 2 blinking, and set the
+' color with ArrowColor, for example: ArrowColor "ShotHoist", RGB(255, 0, 0)
+' They start teal (main shots) and violet (secondary shots).
+' GIWarm and GIViolet are the general illumination: GIState 0 turns it off, GIState 1 turns it on.
+'   Main:      ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop,
+'              ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED
+'   Secondary: ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED
+' Mode lights: ModeTeal1-3, ModeViolet1-3, ModeCobalt1-3 (the number is the tier), CoreLight = wizard mode.
+' Others: DigD DigI DigG, Bonus2X-5X, LaneLeftOut LaneLeftIn LaneRightIn LaneRightOut, ShootAgain.
+Const SPOTS_AT_START = 1     '0 = off, 1 = on
+Const SHOTS_AT_START = 1     '0 = off, 1 = on, 2 = blinking
+Const INSERTS_AT_START = 1   'all other inserts: 0 = off, 1 = on, 2 = blinking
+Dim SpotLights, ShotLights, ModeLights, DigLights, BonusLights, LaneLights
+SpotLights = Array(Spot1, Spot2, Spot3, Spot4, Spot5, Spot6, Spot7, Spot8, Spot9)
+ShotLights = Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED, _
+	ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED)
+ModeLights = Array(ModeTeal1, ModeTeal2, ModeTeal3, ModeViolet1, ModeViolet2, ModeViolet3, _
+	ModeCobalt1, ModeCobalt2, ModeCobalt3, CoreLight)
+DigLights = Array(DigD, DigI, DigG)
+BonusLights = Array(Bonus2X, Bonus3X, Bonus4X, Bonus5X)
+LaneLights = Array(LaneLeftOut, LaneLeftIn, LaneRightIn, LaneRightOut)
+SetLights ModeLights, INSERTS_AT_START : SetLights DigLights, INSERTS_AT_START
+SetLights BonusLights, INSERTS_AT_START : SetLights LaneLights, INSERTS_AT_START
+ShootAgain.State = INSERTS_AT_START
+SetLights SpotLights, SPOTS_AT_START
+GIState 1
+SpireLevel "L", 1 : SpireLevel "C", 1 : SpireLevel "R", 1
+SetLights ShotLights, SHOTS_AT_START
+Spot4.TimerInterval = 15 : Spot4.TimerEnabled = True
+
+Sub ArrowColor(n, c)
+	Eval(n).Color = c : Eval(n).ColorFull = c : Eval(n & "_Lit").Color = c
+End Sub
+
+Sub GIState(s)
+	GIWarm.State = s : GIViolet.State = s
+End Sub
+
+' The three big spires: "L" = left (teal), "C" = center (cobalt), "R" = right (purple).
+' SpireColor "C", bottom, middle, tip   sets the colors. SpireLevel "C", 0 to 1   fills it with light from the bottom up.
+Sub SpireColor(n, b, m, t)
+	Dim z, c, i : z = Array("B", "M", "T", "Spill") : c = Array(b, m, t, m)
+	For i = 0 To 3 : Eval("Spire" & n & "_" & z(i)).Color = c(i) : Next
+	For i = 0 To 2 : Eval("Spire" & n & "_" & z(i) & "_Lit").Color = c(i) : Next
+	Select Case n
+		Case "L" : SpireL_Spill_Fixed.Color = m : SpireL_Spill_Floor.Color = m : SpireL_Spill_Tube.Color = m
+		Case "C" : SpireC_Spill_Fixed.Color = m : SpireC_Spill_Floor.Color = m
+		Case "R" : SpireR_Spill_Fixed.Color = m : SpireR_Spill_Floor.Color = m
+	End Select
+End Sub
+
+Sub SpireLevel(n, v)
+	Dim z, i, q : z = Array("B", "M", "T")
+	For i = 0 To 2
+		q = v * 3 - i : If q < 0 Then q = 0
+		If q > 1 Then q = 1
+		Eval("Spire" & n & "_" & z(i)).State = q
+	Next
+	Eval("Spire" & n & "_Spill").State = v
+End Sub
+
+Sub SetLights(group, s)
+	Dim l
+	For Each l In group : l.State = s : Next
+End Sub
+
+' The light on each drop target goes down and comes up with it.
+Sub Spot4_Timer
+	FollowDrop Target007, Spot4_DropD : FollowDrop Target006, Spot4_DropI : FollowDrop Target005, Spot4_DropG
+End Sub
+
+Sub FollowDrop(t, p)
+	If t.IsDropped Then
+		If p.Z > -56 Then p.Z = p.Z - 8
+	ElseIf p.Z < 0 Then
+		p.Z = p.Z + 8
+	End If
+End Sub
+
+
+'*****************************************
+'   Kicking target (arc-discharge striker)
+'*****************************************
+' KickTarget is an invisible wall whose front edge is a slingshot: that is what kicks the ball.
+' Kick power = KickTarget's "Slingshot Force" in the editor (the regular slingshots are 40).
+' A hit slower than its "Slingshot Threshold" just bounces off, like a switch that didn't close.
+' Its aim comes from the angle of KickTarget's front edge: it now faces 6 degrees toward the right flipper.
+' The striker plate (StrikerF_ parts) jumps out 12 units on a kick; arcs StrikerArc1-3 crackle
+' between the coil and the horns, with StrikerGlow, and spark now and then on their own.
+Const StrikerIdleSpark = 0.02    'chance per 60 ms of a small idle spark (0 = never)
+Dim KTFace, KTStep
+KTFace = Array(StrikerF_Face, StrikerF_Rivet, StrikerF_Iron, Spot5_Kick)
+KTStep = 99
+
+Sub KickTarget_Slingshot
+	PlaySound SoundFX("right_slingshot",DOFContactors), 0, 1, AudioPan(StrikerF_Iron), 0.05, 0, 0, 1, AudioFade(StrikerF_Iron)
+	PlaySoundAt "target", StrikerF_Iron
+	KTSetFace 12
+	KTStep = 0
+	KickTarget.TimerEnabled = 1
+End Sub
+
+Sub KickTarget_Timer
+	KTStep = KTStep + 1
+	If KTStep = 2 Then KTSetFace 0
+	If KTStep <= 8 Then
+		KTArc (KTStep Mod 3) + 1
+		StrikerGlow.State = 1
+	ElseIf Rnd < StrikerIdleSpark Then
+		KTArc Int(Rnd * 2) + 1
+	Else
+		KTArc 0
+		StrikerGlow.State = 0
+	End If
+End Sub
+
+Sub KTSetFace(d)
+	Dim p
+	For Each p In KTFace : p.TransY = d : Next
+End Sub
+
+Sub KTArc(n)
+	StrikerArc1.Visible = (n = 1) : StrikerArc2.Visible = (n = 2) : StrikerArc3.Visible = (n = 3)
+End Sub
+
+'*****************************************
+'   Magnet machine (four hazard targets + playfield magnet)
+'*****************************************
+' Four targets on one arc: AnvilTarget1, AnvilTarget2, Target001, Target002 (top to bottom).
+' Flux Well: each target lights its own bolt, FluxBolt1 to FluxBolt4. The swirl (FluxWell) gets brighter with
+' every bolt and flashes with the magnet. The fourth bolt sets off the big throw: stronger, longer and with
+' the mine lamps flashing. Then the meter empties.
+' Hitting any of them pulses the magnet on and off at random. While on it pulls the ball in;
+' when it lets go as the ball crosses the middle, the ball is thrown. It always ends switched off.
+Const MagnetStrength = 40.0         'pull; higher = more violent throws
+Const MagnetRange = 130            'how far it reaches (ball = 50 across)
+Const MagnetPulses = 5             'on/off pulses per hit, plus 0 to 2 extra at random
+
+Const BigStrength = 70.0            'the same three for the big throw
+Const BigRange = 170
+Const BigPulses = 10
+
+Dim MagnetOn, MagnetNext, MagnetLeft, MagnetReady, MagnetPull, MagnetReach
+Dim FluxBig, FluxN, FluxLamp(5)
+FluxBig = False
+MagnetOn = False : MagnetNext = 0 : MagnetLeft = 0 : MagnetReady = 0
+Randomize
+MagnetGlow.Color = RGB(150, 70, 255) : MagnetGlow.State = 0
+FluxBolt1.State = 0 : FluxBolt2.State = 0 : FluxBolt3.State = 0 : FluxBolt4.State = 0
+FluxWell.State = FluxIdle
+
+' Swirl brightness between throws: 0.2 with no bolts lit, up to 0.8 with all four.
+Function FluxIdle : FluxIdle = 0.2 + 0.15 * FluxCount : End Function
+Function FluxCount : FluxCount = FluxBolt1.State + FluxBolt2.State + FluxBolt3.State + FluxBolt4.State : End Function
+
+Sub AnvilTarget1_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt1.State = 1 : MagnetFire : End Sub
+Sub AnvilTarget2_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt2.State = 1 : MagnetFire : End Sub
+Sub Target001_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt3.State = 1 : MagnetFire : End Sub
+Sub Target002_Hit : PlaySoundAt "target", AnvilMagnet : FluxBolt4.State = 1 : MagnetFire : End Sub
+
+Sub MagnetFire
+	If Not AnvilMagnetTimer.Enabled Then FluxWell.State = FluxIdle
+	If FluxBig Then Exit Sub
+	If FluxCount = 4 Then
+		FluxBig = True                          'the fourth bolt never waits
+		For FluxN = 0 To 5 : FluxLamp(FluxN) = SpotLights(FluxN).State : Next
+		MagnetLeft = BigPulses + Int(Rnd * 3)
+		MagnetReady = GameTime + 4000
+	Else
+		If GameTime < MagnetReady Then Exit Sub   'already throwing, or just finished
+		MagnetLeft = MagnetPulses + Int(Rnd * 3)
+		MagnetReady = GameTime + 2500
+	End If
+	MagnetOn = False
+	MagnetNext = GameTime
+	AnvilMagnetTimer.Enabled = True
+End Sub
+
+' Big throw: bolts and mine lamps flash with every pulse, then everything goes back as it was.
+Sub FluxShow(s)
+	FluxBolt1.State = s : FluxBolt2.State = s : FluxBolt3.State = s : FluxBolt4.State = s
+	For FluxN = 0 To 5 : SpotLights(FluxN).State = FluxLamp(FluxN) * (0.15 + 0.85 * s) : Next
+End Sub
+
+Sub FluxEnd
+	FluxShow 0 : FluxBig = False
+	For FluxN = 0 To 5 : SpotLights(FluxN).State = FluxLamp(FluxN) : Next
+End Sub
+
+Sub AnvilMagnetTimer_Timer
+	Dim b, dx, dy, dist, ratio, force
+	If GameTime >= MagnetNext Then
+		If MagnetOn Then
+			MagnetOn = False
+			MagnetNext = GameTime + 40 + Int(Rnd * 80)
+		ElseIf MagnetLeft > 0 Then
+			MagnetOn = True
+			MagnetLeft = MagnetLeft - 1
+			MagnetNext = GameTime + 60 + Int(Rnd * 120)
+		Else
+			AnvilMagnetTimer.Enabled = False
+			If FluxBig Then FluxEnd
+			FluxWell.State = FluxIdle
+			Exit Sub
+		End If
+	End If
+	MagnetGlow.State = Abs(MagnetOn)
+	If MagnetOn Then FluxWell.State = 1 Else FluxWell.State = 0.1
+	If FluxBig Then FluxShow Abs(MagnetOn)
+	If Not MagnetOn Then Exit Sub
+	If FluxBig Then MagnetPull = BigStrength : MagnetReach = BigRange Else MagnetPull = MagnetStrength : MagnetReach = MagnetRange
+	For Each b In GetBalls
+		dx = b.X - AnvilMagnet.X : dy = b.Y - AnvilMagnet.Y
+		dist = Sqr(dx * dx + dy * dy)
+		If dist < MagnetReach And dist > 1 And b.Z < 50 Then
+			ratio = dist / (1.5 * MagnetReach)     'same pull curve as VPX's standard cvpmMagnet
+			force = MagnetPull * Exp(-0.2 / ratio) / (ratio * ratio * 56) * 1.5
+			b.VelX = (b.VelX - dx * force / dist) * 0.985
+			b.VelY = (b.VelY - dy * force / dist) * 0.985
+		End If
+	Next
+End Sub
+
+'*********************************************************************
+'                 Positional Sound Playback Functions
+'*********************************************************************
+
+' Play a sound, depending on the X,Y position of the table element (especially cool for surround speaker setups, otherwise stereo panning only)
+' parameters (defaults): loopcount (1), volume (1), randompitch (0), pitch (0), useexisting (0), restart (1))
+' Note that this will not work (currently) for walls/slingshots as these do not feature a simple, single X,Y position
+Sub PlayXYSound(soundname, tableobj, loopcount, volume, randompitch, pitch, useexisting, restart)
+	PlaySound soundname, loopcount, volume, AudioPan(tableobj), randompitch, pitch, useexisting, restart, AudioFade(tableobj)
+End Sub
+
+' Similar subroutines that are less complicated to use (e.g. simply use standard parameters for the PlaySound call)
+Sub PlaySoundAt(soundname, tableobj)
+    PlaySound soundname, 1, 1, AudioPan(tableobj), 0,0,0, 1, AudioFade(tableobj)
+End Sub
+
+Sub PlaySoundAtBall(soundname)
+    PlaySoundAt soundname, ActiveBall
+End Sub
+
+
+'*********************************************************************
+'                     Supporting Ball & Sound Functions
+'*********************************************************************
+
+Function AudioFade(tableobj) ' Fades between front and back of the table (for surround systems or 2x2 speakers, etc), depending on the Y position on the table. "table1" is the name of the table
+	Dim tmp
+    tmp = tableobj.y * 2 / table1.height-1
+    If tmp > 0 Then
+		AudioFade = Csng(tmp ^10)
+    Else
+        AudioFade = Csng(-((- tmp) ^10) )
+    End If
+End Function
+
+Function AudioPan(tableobj) ' Calculates the pan for a tableobj based on the X position on the table. "table1" is the name of the table
+    Dim tmp
+    tmp = tableobj.x * 2 / table1.width-1
+    If tmp > 0 Then
+        AudioPan = Csng(tmp ^10)
+    Else
+        AudioPan = Csng(-((- tmp) ^10) )
+    End If
+End Function
+
+Function Vol(ball) ' Calculates the Volume of the sound based on the ball speed
+    Vol = Csng(BallVel(ball) ^2 / 2000)
+End Function
+
+Function Pitch(ball) ' Calculates the pitch of the sound based on the ball speed
+    Pitch = BallVel(ball) * 20
+End Function
+
+Function BallVel(ball) 'Calculates the ball speed
+    BallVel = INT(SQR((ball.VelX ^2) + (ball.VelY ^2) ) )
+End Function
+
+
+'*****************************************
+'   rothbauerw's Manual Ball Control
+'*****************************************
+
+Dim BCup, BCdown, BCleft, BCright
+Dim ControlBallInPlay, ControlActiveBall
+Dim BCvel, BCyveloffset, BCboostmulti, BCboost
+
+BCboost = 1				'Do Not Change - default setting
+BCvel = 4				'Controls the speed of the ball movement
+BCyveloffset = -0.01 	'Offsets the force of gravity to keep the ball from drifting vertically on the table, should be negative
+BCboostmulti = 3		'Boost multiplier to ball veloctiy (toggled with the B key) 
+
+ControlBallInPlay = false
+
+Sub StartBallControl_Hit()
+	Set ControlActiveBall = ActiveBall
+	ControlBallInPlay = true
+End Sub
+
+Sub StopBallControl_Hit()
+	ControlBallInPlay = false
+End Sub	
+
+Sub BallControlTimer_Timer()
+	If EnableBallControl and ControlBallInPlay then
+		If BCright = 1 Then
+			ControlActiveBall.velx =  BCvel*BCboost
+		ElseIf BCleft = 1 Then
+			ControlActiveBall.velx = -BCvel*BCboost
+		Else
+			ControlActiveBall.velx = 0
+		End If
+
+		If BCup = 1 Then
+			ControlActiveBall.vely = -BCvel*BCboost
+		ElseIf BCdown = 1 Then
+			ControlActiveBall.vely =  BCvel*BCboost
+		Else
+			ControlActiveBall.vely = bcyveloffset
+		End If
+	End If
+End Sub
+
+
+'********************************************************************
+'      JP's VP10 Rolling Sounds (+rothbauerw's Dropping Sounds)
+'********************************************************************
+
+Const tnob = 5 ' total number of balls
+ReDim rolling(tnob)
+InitRolling
+
+Sub InitRolling
+    Dim i
+    For i = 0 to tnob
+        rolling(i) = False
+    Next
+End Sub
+
+Sub RollingTimer_Timer()
+    Dim BOT, b
+    BOT = GetBalls
+
+    ' stop the sound of deleted balls
+    For b = UBound(BOT) + 1 to tnob
+        rolling(b) = False
+        StopSound("fx_ballrolling" & b)
+    Next
+
+    ' exit the sub if no balls on the table
+    If UBound(BOT) = -1 Then Exit Sub
+
+    For b = 0 to UBound(BOT)
+        ' play the rolling sound for each ball
+        If BallVel(BOT(b) ) > 1 AND BOT(b).z < 30 Then
+            rolling(b) = True
+            PlaySound("fx_ballrolling" & b), -1, Vol(BOT(b)), AudioPan(BOT(b)), 0, Pitch(BOT(b)), 1, 0, AudioFade(BOT(b))
+        Else
+            If rolling(b) = True Then
+                StopSound("fx_ballrolling" & b)
+                rolling(b) = False
+            End If
+        End If
+
+        ' play ball drop sounds
+        If BOT(b).VelZ < -1 and BOT(b).z < 55 and BOT(b).z > 27 Then 'height adjust for ball drop sounds
+            PlaySound "fx_ball_drop" & b, 0, ABS(BOT(b).velz)/17, AudioPan(BOT(b)), 0, Pitch(BOT(b)), 1, 0, AudioFade(BOT(b))
+        End If
+    Next
+End Sub
+
+'**********************
+' Ball Collision Sound
+'**********************
+
+Sub OnBallBallCollision(ball1, ball2, velocity)
+	'the fixed ball and the captive ball rest side by side: no sound between those two
+	If IsObject(NewtonBall) Then
+		If (ball1.ID = NewtonBall.ID And ball2.ID = CaptiveBall.ID) Or (ball2.ID = NewtonBall.ID And ball1.ID = CaptiveBall.ID) Then Exit Sub
+	End If
+	PlaySound("fx_collide"), 0, Csng(velocity) ^2 / 2000, AudioPan(ball1), 0, Pitch(ball1), 0, 0, AudioFade(ball1)
+	FlipperCradleCollision ball1, ball2, velocity 'nFozzy
+	NewtonCollide ball1, ball2, velocity
+End Sub
+
+
+'*****************************************
+'	ninuzzu's	FLIPPER SHADOWS v2
+'*****************************************
+
+'Add TimerEnabled=True to Table1_KeyDown procedure
+' Example :
+'Sub Table1_KeyDown(ByVal keycode)
+'    If keycode = LeftFlipperKey Then
+'        LeftFlipper.TimerEnabled = True 'Add this
+'        LeftFlipper.RotateToEnd
+'    End If
+'    If keycode = RightFlipperKey Then
+'        RightFlipper.TimerEnabled = True 'And add this
+'        RightFlipper.RotateToEnd
+'    End If
+'End Sub
+
+' The shadow updates now run in RightFlipper_Timer, in the nFozzy section at the end of this script.
+
+'*****************************************
+'	ninuzzu's	BALL SHADOW
+'*****************************************
+Dim BallShadow
+BallShadow = Array (BallShadow1,BallShadow2,BallShadow3,BallShadow4,BallShadow5)
+
+Sub BallShadowUpdate_timer()
+    Dim BOT, b
+    BOT = GetBalls
+    ' hide shadow of deleted balls
+    If UBound(BOT)<(tnob-1) Then
+        For b = (UBound(BOT) + 1) to (tnob-1)
+            BallShadow(b).visible = 0
+        Next
+    End If
+    ' exit the Sub if no balls on the table
+    If UBound(BOT) = -1 Then Exit Sub
+    ' render the shadow for each ball
+    For b = 0 to UBound(BOT)
+        If BOT(b).X < Table1.Width/2 Then
+            BallShadow(b).X = ((BOT(b).X) - (Ballsize/12) + ((BOT(b).X - (Table1.Width/2))/7)) + 6
+        Else
+            BallShadow(b).X = ((BOT(b).X) + (Ballsize/12) + ((BOT(b).X - (Table1.Width/2))/7)) - 6
+        End If
+        ballShadow(b).Y = BOT(b).Y + 12
+        If BOT(b).Z > 20 Then
+            BallShadow(b).visible = 1
+        Else
+            BallShadow(b).visible = 0
+        End If
+    Next
+End Sub
+
+
+
+'************************************
+' What you need to add to your table
+'************************************
+
+' a timer called RollingTimer. With a fast interval, like 10
+' one collision sound, in this script is called fx_collide
+' as many sound files as max number of balls, with names ending with 0, 1, 2, 3, etc
+' for ex. as used in this script: fx_ballrolling0, fx_ballrolling1, fx_ballrolling2, fx_ballrolling3, etc
+
+
+'******************************************
+' Explanation of the rolling sound routine
+'******************************************
+
+' sounds are played based on the ball speed and position
+
+' the routine checks first for deleted balls and stops the rolling sound.
+
+' The For loop goes through all the balls on the table and checks for the ball speed and 
+' if the ball is on the table (height lower than 30) then then it plays the sound
+' otherwise the sound is stopped, like when the ball has stopped or is on a ramp or flying.
+
+' The sound is played using the VOL, AUDIOPAN, AUDIOFADE and PITCH functions, so the volume and pitch of the sound
+' will change according to the ball speed, and the AUDIOPAN & AUDIOFADE functions will change the stereo position
+' according to the position of the ball on the table.
+
+
+'**************************************
+' Explanation of the collision routine
+'**************************************
+
+' The collision is built in VP.
+' You only need to add a Sub OnBallBallCollision(ball1, ball2, velocity) and when two balls collide they 
+' will call this routine. What you add in the sub is up to you. As an example is a simple Playsound with volume and paning
+' depending of the speed of the collision.
+
+
+Sub Pins_Hit (idx)
+	PlaySound "pinhit_low", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 0, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Targets_Hit (idx)
+	PlaySound "target", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 0, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Metals_Thin_Hit (idx)
+	PlaySound "metalhit_thin", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Metals_Medium_Hit (idx)
+	PlaySound "metalhit_medium", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Metals2_Hit (idx)
+	PlaySound "metalhit2", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Gates_Hit (idx)
+	PlaySound "gate4", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+End Sub
+
+Sub Spinner_Spin
+	PlaySound "fx_spinner", 0, .25, AudioPan(Spinner), 0.25, 0, 0, 1, AudioFade(Spinner)
+End Sub
+
+Sub Rubbers_Hit(idx)
+ 	dim finalspeed
+  	finalspeed=SQR(activeball.velx * activeball.velx + activeball.vely * activeball.vely)
+ 	If finalspeed > 20 then 
+		PlaySound "fx_rubber2", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+	End if
+	If finalspeed >= 6 AND finalspeed <= 20 then
+ 		RandomSoundRubber()
+ 	End If
+End Sub
+
+Sub Posts_Hit(idx)
+ 	dim finalspeed
+  	finalspeed=SQR(activeball.velx * activeball.velx + activeball.vely * activeball.vely)
+ 	If finalspeed > 16 then 
+		PlaySound "fx_rubber2", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+	End if
+	If finalspeed >= 6 AND finalspeed <= 16 then
+ 		RandomSoundRubber()
+ 	End If
+End Sub
+
+Sub RandomSoundRubber()
+	Select Case Int(Rnd*3)+1
+		Case 1 : PlaySound "rubber_hit_1", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+		Case 2 : PlaySound "rubber_hit_2", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+		Case 3 : PlaySound "rubber_hit_3", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+	End Select
+End Sub
+
+Sub LeftFlipper_Collide(parm)
+	CheckLiveCatch ActiveBall, LeftFlipper, LFCount, parm 'nFozzy
+	LF.ReProcessBalls ActiveBall 'nFozzy
+ 	RandomSoundFlipper()
+End Sub
+
+Sub RightFlipper_Collide(parm)
+	CheckLiveCatch ActiveBall, RightFlipper, RFCount, parm 'nFozzy
+	RF.ReProcessBalls ActiveBall 'nFozzy
+ 	RandomSoundFlipper()
+End Sub
+
+Sub RandomSoundFlipper()
+	Select Case Int(Rnd*3)+1
+		Case 1 : PlaySound "flip_hit_1", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+		Case 2 : PlaySound "flip_hit_2", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+		Case 3 : PlaySound "flip_hit_3", 0, Vol(ActiveBall), AudioPan(ActiveBall), 0, Pitch(ActiveBall), 1, 0, AudioFade(ActiveBall)
+	End Select
+End Sub
+
+Sub Table1_Init()
+	Set CaptiveBall = Kicker001.CreateBall          ' the loose ball in the lane
+	NewtonInit
+    Kicker001.Kick 0, 0          ' angle (degrees, 0 = up/north), force
+End Sub
+
+
+'*****************************************************************
+'  Twin piston targets and the stamp mill
+'
+'  Two round stationary targets (PistonL, PistonR) sit on the front
+'  of two flat-lying pistons. A hit closes the target's switch and a
+'  servo slides that piston back down its tube. An LED under the
+'  playfield shines up into the tube between the target and the
+'  piston: at rest only a sliver of RED shows in the window, the red
+'  grows as the piston slides back, and it turns GREEN once the
+'  piston is home. It stays there for PS_HOLD_MS, blinking for the last
+'  PS_WARN_MS, then the servo pulls it back and the light goes red.
+'  With both pistons in at once the stamp mill fires, then both reset.
+'
+'  Parts (x = L or R):
+'    Pistonx_Target      invisible wall the ball hits (never moves)
+'    Pistonx_Face/Rivet/Iron/Wood   the fixed target and cylinder
+'    PistonHeadx         the flat piston inside the tube (moves)
+'    PistonLightx_Red/Green   the lit inside of the tube, stretched to follow the piston
+'    PistonGlowx         soft light coming up out of the window
+'    PistonBlock         invisible wall that keeps the ball out of the machinery
+'    Hammer_* / Ram_*    the mill's frame and its stamp
+'    PistonTimer         runs everything every 10 ms while busy
+'  In the real game: 2 standup targets, 2 servos and 2 RGB LEDs under
+'  the playfield, and one coil that fires the stamp like a knocker.
+'*****************************************************************
+
+Const PS_STROKE = 50           ' how far a piston travels, VPU
+Const PS_DRIVE_SPEED = 2.4     ' VPU per 10 ms going in
+Const PS_RETURN_SPEED = 0.9    ' VPU per 10 ms coming back
+Const PS_HOLD_MS = 11000       ' a piston stays in this long, waiting for the other one
+Const PS_LIT_REST = 20         ' length of lit tube in front of the piston at rest, VPU
+Const PS_LIT_MESH = 35         ' length the light meshes were modelled at
+Const PS_WARN_MS = 3000        ' its light blinks for the last part of that time
+
+Const HM_STROKE = 48           ' how far the stamp drops, VPU
+Const HM_FALL_SPEED = 24       ' VPU per 10 ms on the way down (a coil strike)
+Const HM_HOLD_MS = 900         ' time the stamp rests on the die
+Const HM_WINDUP = 14           ' the cam first lifts the stamp this far, VPU
+Const HM_WINDUP_SPEED = 0.25   ' VPU per 10 ms while it lifts: a slow, heavy build-up
+Const HM_RISE_SPEED = 0.45     ' VPU per 10 ms on the way back up
+Const HM_PITCH = -16000        ' pitch offset for the strike sounds: lower = deeper
+
+Dim PS_Ready, PS_DirX, PS_DirY
+Dim PS_Rod(1), PS_Red(1), PS_Green(1), PS_Glow(1), PS_BaseX(1), PS_BaseY(1)
+Dim PS_In(1)        ' True from the hit until the servo starts pulling back
+Dim PS_Shown(1)     ' distance driven in so far, VPU
+Dim PS_InTime(1), PS_Light(1)
+Dim HM_Parts, HM_State, HM_Drop, HM_Time   ' HM_State: 0 up, 1 cam lifting, 2 falling, 3 on the die, 4 rising home
+
+Sub PS_Init
+	If PS_Ready Then Exit Sub
+	Dim i, a
+	PS_Rod(0) = Array(PistonHeadL)
+	PS_Rod(1) = Array(PistonHeadR)
+	Set PS_Red(0) = PistonLightL_Red : Set PS_Green(0) = PistonLightL_Green : Set PS_Glow(0) = PistonGlowL
+	Set PS_Red(1) = PistonLightR_Red : Set PS_Green(1) = PistonLightR_Green : Set PS_Glow(1) = PistonGlowR
+	HM_Parts = Array(Ram_Iron, Ram_Enamel)
+	a = PistonHeadL.RotZ * 3.14159265 / 180
+	PS_DirX = Sin(a)
+	PS_DirY = -Cos(a)
+	For i = 0 To 1
+		PS_BaseX(i) = PS_Rod(i)(0).X
+		PS_BaseY(i) = PS_Rod(i)(0).Y
+		PS_In(i) = False
+		PS_Shown(i) = 0
+		PS_Light(i) = -1
+		PS_SetLight i, 1
+		PS_Place i
+	Next
+	HM_State = 0
+	HM_Drop = 0
+	PistonTimer.Interval = 10
+	PS_Ready = True
+End Sub
+
+' c: 0 = off, 1 = red, 2 = green
+Sub PS_SetLight(i, c)
+	If PS_Light(i) = c Then Exit Sub
+	PS_Light(i) = c
+	PS_Red(i).Visible = (c = 1)
+	PS_Green(i).Visible = (c = 2)
+	If c = 2 Then PS_Glow(i).Color = RGB(20, 255, 70) Else PS_Glow(i).Color = RGB(255, 25, 10)
+	If c = 0 Then PS_Glow(i).State = 0 Else PS_Glow(i).State = 1
+End Sub
+
+' Put piston i where PS_Shown says, and stretch its light to reach it.
+Sub PS_Place(i)
+	Dim p, k
+	For Each p In PS_Rod(i)
+		p.X = PS_BaseX(i) + PS_DirX * PS_Shown(i)
+		p.Y = PS_BaseY(i) + PS_DirY * PS_Shown(i)
+	Next
+	k = (PS_LIT_REST + PS_Shown(i)) / PS_LIT_MESH
+	PS_Red(i).Size_Y = k
+	PS_Green(i).Size_Y = k
+	PS_Glow(i).Intensity = 1 + 9 * PS_Shown(i) / PS_STROKE
+End Sub
+
+Sub PistonL_Target_Hit : PS_Hit 0 : End Sub
+Sub PistonR_Target_Hit : PS_Hit 1 : End Sub
+
+Sub PS_Hit(i)
+	PS_Init
+	PlaySoundAt "target", PS_Rod(i)(0)
+	If PS_In(i) Or PS_Shown(i) > 0 Then Exit Sub
+	PS_In(i) = True
+	PS_InTime(i) = GameTime
+	PistonTimer.Enabled = True
+	Piston_Driven i
+End Sub
+
+Sub Mill_Fire
+	HM_State = 1
+	Debug.Print "Stamp mill fires"
+	Mill_Fired
+End Sub
+
+Sub PistonTimer_Timer
+	Dim i, p, left, busy
+	PS_Init
+	busy = False
+
+	For i = 0 To 1
+		If PS_In(i) Then
+			PS_Shown(i) = PS_Shown(i) + PS_DRIVE_SPEED
+			If PS_Shown(i) > PS_STROKE Then PS_Shown(i) = PS_STROKE
+			If PS_Shown(i) < PS_STROKE Then
+				PS_SetLight i, 1
+			ElseIf HM_State = 0 Or HM_State = 4 Then
+				left = PS_HOLD_MS - (GameTime - PS_InTime(i))
+				If left <= 0 Then
+					PS_Release i
+				ElseIf left < PS_WARN_MS Then
+					If (left \ 250) Mod 2 = 0 Then PS_SetLight i, 0 Else PS_SetLight i, 2
+				Else
+					PS_SetLight i, 2
+				End If
+			Else
+				PS_SetLight i, 2
+			End If
+		ElseIf PS_Shown(i) > 0 Then
+			PS_Shown(i) = PS_Shown(i) - PS_RETURN_SPEED
+			If PS_Shown(i) < 0 Then PS_Shown(i) = 0
+		End If
+		PS_Place i
+		If PS_In(i) Or PS_Shown(i) > 0 Then busy = True
+	Next
+
+	' both pistons home in the mill: fire
+	If HM_State = 0 And PS_In(0) And PS_In(1) And PS_Shown(0) = PS_STROKE And PS_Shown(1) = PS_STROKE Then Mill_Fire
+
+	' the stamp: the cam lifts it, it drops once, rests, then rises home
+	Select Case HM_State
+		Case 1
+			HM_Drop = HM_Drop - HM_WINDUP_SPEED
+			If HM_Drop <= -HM_WINDUP Then HM_State = 2
+		Case 2
+			HM_Drop = HM_Drop + HM_FALL_SPEED
+			If HM_Drop >= HM_STROKE Then
+				HM_Drop = HM_STROKE
+				HM_State = 3
+				HM_Time = GameTime
+				PlaySound "knocker", 0, 1, 0, 0, HM_PITCH
+				PlaySound "metalhit_medium", 0, 1, 0, 0, HM_PITCH
+				PlaySound "fx_collide", 0, 1, 0, 0, HM_PITCH
+				Mill_Struck
+			End If
+		Case 3
+			If GameTime - HM_Time >= HM_HOLD_MS Then
+				HM_State = 4
+				PS_Release 0
+				PS_Release 1
+			End If
+		Case 4
+			HM_Drop = HM_Drop - HM_RISE_SPEED
+			If HM_Drop <= 0 Then
+				HM_Drop = 0
+				HM_State = 0
+			End If
+	End Select
+	For Each p In HM_Parts
+		p.TransZ = -HM_Drop
+	Next
+	If HM_State <> 0 Then busy = True
+
+	If Not busy Then PistonTimer.Enabled = False
+End Sub
+
+Sub PS_Release(i)
+	PS_In(i) = False
+	PS_SetLight i, 1
+	Piston_Released i
+End Sub
+
+'--- Hooks for scoring and sounds (i: 0 = left, 1 = right) --------
+
+' A hit started driving piston i into the mill.
+Sub Piston_Driven(i)
+	' e.g. AddScore 5000 : PlaySound "fx_..."
+End Sub
+
+' Piston i started back out, because its time ran out or the mill fired.
+Sub Piston_Released(i)
+	' e.g. PlaySound "fx_..."
+End Sub
+
+' Both pistons are in: the stamp starts to lift.
+Sub Mill_Fired
+	' e.g. AddScore 250000
+End Sub
+
+' The stamp hit the die.
+Sub Mill_Struck
+	' e.g. PlaySound "fx_..."
+End Sub
+
+
+'******************************************************
+'  nFozzy / Roth physics, from the VPin Workshop example table (v1.7.1)
+'  by nFozzy, rothbauerw, iaakki, Wrd1972, apophis and the VPW team
+'******************************************************
+
+'**********************************
+' 	ZMAT: General Math Functions
+'**********************************
+' These get used throughout the script. 
+
+Dim PI
+PI = 4 * Atn(1)
+
+Function dSin(degrees)
+	dsin = Sin(degrees * Pi / 180)
+End Function
+
+Function dCos(degrees)
+	dcos = Cos(degrees * Pi / 180)
+End Function
+
+Function Atn2(dy, dx)
+	If dx > 0 Then
+		Atn2 = Atn(dy / dx)
+	ElseIf dx < 0 Then
+		If dy = 0 Then
+			Atn2 = pi
+		Else
+			Atn2 = Sgn(dy) * (pi - Atn(Abs(dy / dx)))
+		End If
+	ElseIf dx = 0 Then
+		If dy = 0 Then
+			Atn2 = 0
+		Else
+			Atn2 = Sgn(dy) * pi / 2
+		End If
+	End If
+End Function
+
+Function ArcCos(x)
+	If x = 1 Then
+		ArcCos = 0/180*PI
+	ElseIf x = -1 Then
+		ArcCos = 180/180*PI
+	Else
+		ArcCos = Atn(-x/Sqr(-x * x + 1)) + 2 * Atn(1)
+	End If
+End Function
+
+Function max(a,b)
+	If a > b Then
+		max = a
+	Else
+		max = b
+	End If
+End Function
+
+Function min(a,b)
+	If a > b Then
+		min = b
+	Else
+		min = a
+	End If
+End Function
+
+
+'******************************************************
+'	ZNFF:  FLIPPER CORRECTIONS by nFozzy
+'******************************************************
+'
+' There are several steps for taking advantage of nFozzy's flipper solution.  At a high level we'll need the following:
+'	1. flippers with specific physics settings
+'	2. custom triggers for each flipper (TriggerLF, TriggerRF)
+'	3. and, special scripting
+'
+' TriggerLF and RF should now be 27 vp units from the flippers. In addition, 3 degrees should be added to the end angle
+' when creating these triggers.
+'
+' RF.ReProcessBalls Activeball and LF.ReProcessBalls Activeball must be added the flipper_collide subs.
+'
+' A common mistake is incorrect flipper length.  A 3-inch flipper with rubbers will be about 3.125 inches long.
+' This translates to about 147 vp units.  Therefore, the flipper start radius + the flipper length + the flipper end
+' radius should  equal approximately 147 vp units. Another common mistake is is that sometimes the right flipper
+' angle was set with a large postive value (like 238 or something). It should be using negative value (like -122).
+'
+' The following settings are a solid starting point for various eras of pinballs.
+' |                    | EM's           | late 70's to mid 80's | mid 80's to early 90's | mid 90's and later |
+' | ------------------ | -------------- | --------------------- | ---------------------- | ------------------ |
+' | Mass               | 1              | 1                     | 1                      | 1                  |
+' | Strength           | 500-1000 (750) | 1400-1600 (1500)      | 2000-2600              | 3200-3300 (3250)   |
+' | Elasticity         | 0.88           | 0.88                  | 0.88                   | 0.88               |
+' | Elasticity Falloff | 0.15           | 0.15                  | 0.15                   | 0.15               |
+' | Fricition          | 0.8-0.9        | 0.9                   | 0.9                    | 0.9                |
+' | Return Strength    | 0.11           | 0.09                  | 0.07                   | 0.055              |
+' | Coil Ramp Up       | 2.5            | 2.5                   | 2.5                    | 2.5                |
+' | Scatter Angle      | 0              | 0                     | 0                      | 0                  |
+' | EOS Torque         | 0.4            | 0.4                   | 0.375                  | 0.375              |
+' | EOS Torque Angle   | 4              | 4                     | 6                      | 6                  |
+'
+
+Dim LF : Set LF = New FlipperPolarity
+Dim RF : Set RF = New FlipperPolarity
+
+InitPolarity
+
+' Late 80's early 90's curves
+
+Sub InitPolarity()
+	dim x, a : a = Array(LF, RF)
+	for each x in a
+		x.AddPt "Ycoef", 0, RightFlipper.Y-65, 1 'disabled
+		x.AddPt "Ycoef", 1, RightFlipper.Y-11, 1
+		x.enabled = True
+		x.TimeDelay = 60
+		x.DebugOn=False ' prints some info in debugger
+
+		x.AddPt "Polarity", 0, 0, 0
+		x.AddPt "Polarity", 1, 0.05, - 5
+		x.AddPt "Polarity", 2, 0.16, - 5
+		x.AddPt "Polarity", 3, 0.22, - 0
+		x.AddPt "Polarity", 4, 0.25, - 0
+		x.AddPt "Polarity", 5, 0.3, - 2
+		x.AddPt "Polarity", 6, 0.4, - 3
+		x.AddPt "Polarity", 7, 0.5, - 4.0
+		x.AddPt "Polarity", 8, 0.7, - 3.5
+		x.AddPt "Polarity", 9, 0.75, - 3.0
+		x.AddPt "Polarity", 10, 0.8, - 2.5
+		x.AddPt "Polarity", 11, 0.85, - 2.0
+		x.AddPt "Polarity", 12, 0.9, - 1.5
+		x.AddPt "Polarity", 13, 0.95, - 1.0
+		x.AddPt "Polarity", 14, 1, - 0.5
+		x.AddPt "Polarity", 15, 1.1, 0
+		x.AddPt "Polarity", 16, 1.3, 0
+
+		x.AddPt "Velocity", 0, 0, 0.85
+		x.AddPt "Velocity", 1, 0.15, 0.85
+		x.AddPt "Velocity", 2, 0.2, 0.9
+		x.AddPt "Velocity", 3, 0.23, 0.95
+		x.AddPt "Velocity", 4, 0.41, 0.95
+		x.AddPt "Velocity", 5, 0.53, 0.95 '0.982
+		x.AddPt "Velocity", 6, 0.62, 1.0
+		x.AddPt "Velocity", 7, 0.702, 0.968
+		x.AddPt "Velocity", 8, 0.95,  0.968
+		x.AddPt "Velocity", 9, 1.03,  0.945
+		x.AddPt "Velocity", 10, 1.5,  0.945
+
+	Next
+
+	' SetObjects arguments: 1: name of object 2: flipper object: 3: Trigger object around flipper
+	LF.SetObjects "LF", LeftFlipper, TriggerLF
+	RF.SetObjects "RF", RightFlipper, TriggerRF
+End Sub
+
+
+' modified 2023 by nFozzy
+' Removed need for 'endpoint' objects
+' Added 'createvents' type thing for TriggerLF / TriggerRF triggers.
+' Removed AddPt function which complicated setup imo
+' made DebugOn do something (prints some stuff in debugger)
+'   Otherwise it should function exactly the same as before\
+' modified 2024 by rothbauerw
+' Added Reprocessballs for flipper collisions (LF.Reprocessballs Activeball and RF.Reprocessballs Activeball must be added to the flipper collide subs
+' Improved handling to remove correction for backhand shots when the flipper is raised
+
+Class FlipperPolarity
+	Public DebugOn, Enabled
+	Private FlipAt		'Timer variable (IE 'flip at 723,530ms...)
+	Public TimeDelay		'delay before trigger turns off and polarity is disabled
+	Private Flipper, FlipperStart, FlipperEnd, FlipperEndY, LR, PartialFlipCoef, FlipStartAngle
+	Private Balls(20), balldata(20)
+	Private Name
+	
+	Dim PolarityIn, PolarityOut
+	Dim VelocityIn, VelocityOut
+	Dim YcoefIn, YcoefOut
+	Public Sub Class_Initialize
+		ReDim PolarityIn(0)
+		ReDim PolarityOut(0)
+		ReDim VelocityIn(0)
+		ReDim VelocityOut(0)
+		ReDim YcoefIn(0)
+		ReDim YcoefOut(0)
+		Enabled = True
+		TimeDelay = 50
+		LR = 1
+		Dim x
+		For x = 0 To UBound(balls)
+			balls(x) = Empty
+			Set Balldata(x) = new SpoofBall
+		Next
+	End Sub
+	
+	Public Sub SetObjects(aName, aFlipper, aTrigger)
+		
+		If TypeName(aName) <> "String" Then MsgBox "FlipperPolarity: .SetObjects error: first argument must be a String (And name of Object). Found:" & TypeName(aName) End If
+		If TypeName(aFlipper) <> "Flipper" Then MsgBox "FlipperPolarity: .SetObjects error: Second argument must be a flipper. Found:" & TypeName(aFlipper) End If
+		If TypeName(aTrigger) <> "Trigger" Then MsgBox "FlipperPolarity: .SetObjects error: third argument must be a trigger. Found:" & TypeName(aTrigger) End If
+		If aFlipper.EndAngle > aFlipper.StartAngle Then LR = -1 Else LR = 1 End If
+		Name = aName
+		Set Flipper = aFlipper
+		FlipperStart = aFlipper.x
+		FlipperEnd = Flipper.Length * Sin((Flipper.StartAngle / 57.295779513082320876798154814105)) + Flipper.X ' big floats for degree to rad conversion
+		FlipperEndY = Flipper.Length * Cos(Flipper.StartAngle / 57.295779513082320876798154814105)*-1 + Flipper.Y
+		
+		Dim str
+		str = "Sub " & aTrigger.name & "_Hit() : " & aName & ".AddBall ActiveBall : End Sub'"
+		ExecuteGlobal(str)
+		str = "Sub " & aTrigger.name & "_UnHit() : " & aName & ".PolarityCorrect ActiveBall : End Sub'"
+		ExecuteGlobal(str)
+		
+	End Sub
+	
+	' Legacy: just no op
+	Public Property Let EndPoint(aInput)
+		
+	End Property
+	
+	Public Sub AddPt(aChooseArray, aIDX, aX, aY) 'Index #, X position, (in) y Position (out)
+		Select Case aChooseArray
+			Case "Polarity"
+				ShuffleArrays PolarityIn, PolarityOut, 1
+				PolarityIn(aIDX) = aX
+				PolarityOut(aIDX) = aY
+				ShuffleArrays PolarityIn, PolarityOut, 0
+			Case "Velocity"
+				ShuffleArrays VelocityIn, VelocityOut, 1
+				VelocityIn(aIDX) = aX
+				VelocityOut(aIDX) = aY
+				ShuffleArrays VelocityIn, VelocityOut, 0
+			Case "Ycoef"
+				ShuffleArrays YcoefIn, YcoefOut, 1
+				YcoefIn(aIDX) = aX
+				YcoefOut(aIDX) = aY
+				ShuffleArrays YcoefIn, YcoefOut, 0
+		End Select
+	End Sub
+	
+	Public Sub AddBall(aBall)
+		Dim x
+		For x = 0 To UBound(balls)
+			If IsEmpty(balls(x)) Then
+				Set balls(x) = aBall
+				Exit Sub
+			End If
+		Next
+	End Sub
+	
+	Private Sub RemoveBall(aBall)
+		Dim x
+		For x = 0 To UBound(balls)
+			If TypeName(balls(x) ) = "IBall" Then
+				If aBall.ID = Balls(x).ID Then
+					balls(x) = Empty
+					Balldata(x).Reset
+				End If
+			End If
+		Next
+	End Sub
+	
+	Public Sub Fire()
+		Flipper.RotateToEnd
+		processballs
+	End Sub
+	
+	Public Property Get Pos 'returns % position a ball. For debug stuff.
+		Dim x
+		For x = 0 To UBound(balls)
+			If Not IsEmpty(balls(x)) Then
+				pos = pSlope(Balls(x).x, FlipperStart, 0, FlipperEnd, 1)
+			End If
+		Next
+	End Property
+	
+	Public Sub ProcessBalls() 'save data of balls in flipper range
+		FlipAt = GameTime
+		Dim x
+		For x = 0 To UBound(balls)
+			If Not IsEmpty(balls(x)) Then
+				balldata(x).Data = balls(x)
+			End If
+		Next
+		FlipStartAngle = Flipper.currentangle
+		PartialFlipCoef = ((Flipper.StartAngle - Flipper.CurrentAngle) / (Flipper.StartAngle - Flipper.EndAngle))
+		PartialFlipCoef = abs(PartialFlipCoef-1)
+	End Sub
+
+	Public Sub ReProcessBalls(aBall) 'save data of balls in flipper range
+		If FlipperOn() Then
+			Dim x
+			For x = 0 To UBound(balls)
+				If Not IsEmpty(balls(x)) Then
+					if balls(x).ID = aBall.ID Then
+						If isempty(balldata(x).ID) Then
+							balldata(x).Data = balls(x)
+						End If
+					End If
+				End If
+			Next
+		End If
+	End Sub
+
+	'Timer shutoff for polaritycorrect
+	Private Function FlipperOn()
+		If GameTime < FlipAt+TimeDelay Then
+			FlipperOn = True
+		End If
+	End Function
+	
+	Public Sub PolarityCorrect(aBall)
+		If FlipperOn() Then
+			Dim tmp, BallPos, x, IDX, Ycoef, BalltoFlip, BalltoBase, NoCorrection, checkHit
+			Ycoef = 1
+			
+			'y safety Exit
+			If aBall.VelY > -8 Then 'ball going down
+				RemoveBall aBall
+				Exit Sub
+			End If
+			
+			'Find balldata. BallPos = % on Flipper
+			For x = 0 To UBound(Balls)
+				If aBall.id = BallData(x).id And Not IsEmpty(BallData(x).id) Then
+					idx = x
+					BallPos = PSlope(BallData(x).x, FlipperStart, 0, FlipperEnd, 1)
+					BalltoFlip = DistanceFromFlipperAngle(BallData(x).x, BallData(x).y, Flipper, FlipStartAngle)
+					If ballpos > 0.65 Then  Ycoef = LinearEnvelope(BallData(x).Y, YcoefIn, YcoefOut)								'find safety coefficient 'ycoef' data
+				End If
+			Next
+			
+			If BallPos = 0 Then 'no ball data meaning the ball is entering and exiting pretty close to the same position, use current values.
+				BallPos = PSlope(aBall.x, FlipperStart, 0, FlipperEnd, 1)
+				If ballpos > 0.65 Then  Ycoef = LinearEnvelope(aBall.Y, YcoefIn, YcoefOut)												'find safety coefficient 'ycoef' data
+				NoCorrection = 1
+			Else
+				checkHit = 50 + (20 * BallPos) 
+
+				If BalltoFlip > checkHit or (PartialFlipCoef < 0.5 and BallPos > 0.22) Then
+					NoCorrection = 1
+				Else
+					NoCorrection = 0
+				End If
+			End If
+			
+			'Velocity correction
+			If Not IsEmpty(VelocityIn(0) ) Then
+				Dim VelCoef
+				VelCoef = LinearEnvelope(BallPos, VelocityIn, VelocityOut)
+				
+				'If partialflipcoef < 1 Then VelCoef = PSlope(partialflipcoef, 0, 1, 1, VelCoef)
+				
+				If Enabled Then aBall.Velx = aBall.Velx*VelCoef
+				If Enabled Then aBall.Vely = aBall.Vely*VelCoef
+			End If
+			
+			'Polarity Correction (optional now)
+			If Not IsEmpty(PolarityIn(0) ) Then
+				Dim AddX
+				AddX = LinearEnvelope(BallPos, PolarityIn, PolarityOut) * LR
+				
+				If Enabled and NoCorrection = 0 Then aBall.VelX = aBall.VelX + 1 * (AddX*ycoef*PartialFlipcoef*VelCoef)
+			End If
+			If DebugOn Then debug.print "PolarityCorrect" & " " & Name & " @ " & GameTime & " " & Round(BallPos*100) & "%" & " AddX:" & Round(AddX,2) & " Vel%:" & Round(VelCoef*100)
+		End If
+		RemoveBall aBall
+	End Sub
+End Class
+
+'******************************************************
+'  FLIPPER POLARITY AND RUBBER DAMPENER SUPPORTING FUNCTIONS
+'******************************************************
+
+' Used for flipper correction and rubber dampeners
+Sub ShuffleArray(ByRef aArray, byVal offset) 'shuffle 1d array
+	Dim x, aCount
+	aCount = 0
+	ReDim a(UBound(aArray) )
+	For x = 0 To UBound(aArray)		'Shuffle objects in a temp array
+		If Not IsEmpty(aArray(x) ) Then
+			If IsObject(aArray(x)) Then
+				Set a(aCount) = aArray(x)
+			Else
+				a(aCount) = aArray(x)
+			End If
+			aCount = aCount + 1
+		End If
+	Next
+	If offset < 0 Then offset = 0
+	ReDim aArray(aCount-1+offset)		'Resize original array
+	For x = 0 To aCount-1				'set objects back into original array
+		If IsObject(a(x)) Then
+			Set aArray(x) = a(x)
+		Else
+			aArray(x) = a(x)
+		End If
+	Next
+End Sub
+
+' Used for flipper correction and rubber dampeners
+Sub ShuffleArrays(aArray1, aArray2, offset)
+	ShuffleArray aArray1, offset
+	ShuffleArray aArray2, offset
+End Sub
+
+' Used for flipper correction, rubber dampeners, and drop targets
+Function BallSpeed(ball) 'Calculates the ball speed
+	BallSpeed = Sqr(ball.VelX^2 + ball.VelY^2 + ball.VelZ^2)
+End Function
+
+' Used for flipper correction and rubber dampeners
+Function PSlope(Input, X1, Y1, X2, Y2)		'Set up line via two points, no clamping. Input X, output Y
+	Dim x, y, b, m
+	x = input
+	m = (Y2 - Y1) / (X2 - X1)
+	b = Y2 - m*X2
+	Y = M*x+b
+	PSlope = Y
+End Function
+
+' Used for flipper correction
+Class spoofball
+	Public X, Y, Z, VelX, VelY, VelZ, ID, Mass, Radius
+	Public Property Let Data(aBall)
+		With aBall
+			x = .x
+			y = .y
+			z = .z
+			velx = .velx
+			vely = .vely
+			velz = .velz
+			id = .ID
+			mass = .mass
+			radius = .radius
+		End With
+	End Property
+	Public Sub Reset()
+		x = Empty
+		y = Empty
+		z = Empty
+		velx = Empty
+		vely = Empty
+		velz = Empty
+		id = Empty
+		mass = Empty
+		radius = Empty
+	End Sub
+End Class
+
+' Used for flipper correction and rubber dampeners
+Function LinearEnvelope(xInput, xKeyFrame, yLvl)
+	Dim y 'Y output
+	Dim L 'Line
+	'find active line
+	Dim ii
+	For ii = 1 To UBound(xKeyFrame)
+		If xInput <= xKeyFrame(ii) Then
+			L = ii
+			Exit For
+		End If
+	Next
+	If xInput > xKeyFrame(UBound(xKeyFrame) ) Then L = UBound(xKeyFrame)		'catch line overrun
+	Y = pSlope(xInput, xKeyFrame(L-1), yLvl(L-1), xKeyFrame(L), yLvl(L) )
+	
+	If xInput <= xKeyFrame(LBound(xKeyFrame) ) Then Y = yLvl(LBound(xKeyFrame) )		 'Clamp lower
+	If xInput >= xKeyFrame(UBound(xKeyFrame) ) Then Y = yLvl(UBound(xKeyFrame) )		'Clamp upper
+	
+	LinearEnvelope = Y
+End Function
+
+'******************************************************
+'  FLIPPER TRICKS
+'******************************************************
+' To add the flipper tricks you must
+'	 - Include a call to FlipperCradleCollision from within OnBallBallCollision subroutine
+'	 - Include a call the CheckLiveCatch from the LeftFlipper_Collide and RightFlipper_Collide subroutines
+'	 - Include FlipperActivate and FlipperDeactivate in the Flipper solenoid subs
+
+RightFlipper.timerinterval = 1
+Rightflipper.timerenabled = True
+
+Sub RightFlipper_timer()
+	FlipperTricks LeftFlipper, LFPress, LFCount, LFEndAngle, LFState
+	FlipperTricks RightFlipper, RFPress, RFCount, RFEndAngle, RFState
+	FlipperNudge RightFlipper, RFEndAngle, RFEOSNudge, LeftFlipper, LFEndAngle
+	FlipperNudge LeftFlipper, LFEndAngle, LFEOSNudge,  RightFlipper, RFEndAngle
+	'flipper shadows (were in LeftFlipper_Timer / RightFlipper_Timer)
+	FlipperLSh.RotZ = LeftFlipper.CurrentAngle
+	FlipGlowL.RotZ = LeftFlipper.CurrentAngle : FlipGlowR.RotZ = RightFlipper.CurrentAngle : FlipGlowU.RotZ = RightFlipper001.CurrentAngle
+	FlipperRSh.RotZ = RightFlipper.CurrentAngle
+End Sub
+
+Dim LFEOSNudge, RFEOSNudge
+
+Sub FlipperNudge(Flipper1, Endangle1, EOSNudge1, Flipper2, EndAngle2)
+	Dim b
+	Dim gBOT
+	
+	If Flipper1.currentangle = Endangle1 And EOSNudge1 <> 1 Then
+		EOSNudge1 = 1
+		'   debug.print Flipper1.currentangle &" = "& Endangle1 &"--"& Flipper2.currentangle &" = "& EndAngle2
+		If Flipper2.currentangle = EndAngle2 Then
+			gBOT = GetBalls 'this table creates and destroys balls, so read them live
+			For b = 0 To UBound(gBOT)
+				If FlipperTrigger(gBOT(b).x, gBOT(b).y, Flipper1) Then
+					'Debug.Print "ball in flip1. exit"
+					Exit Sub
+				End If
+			Next
+			For b = 0 To UBound(gBOT)
+				If FlipperTrigger(gBOT(b).x, gBOT(b).y, Flipper2) Then
+					gBOT(b).velx = gBOT(b).velx / 1.3
+					gBOT(b).vely = gBOT(b).vely - 0.5
+				End If
+			Next
+		End If
+	Else
+		If Abs(Flipper1.currentangle) > Abs(EndAngle1) + 30 Then EOSNudge1 = 0
+	End If
+End Sub
+
+
+Dim FCCDamping: FCCDamping = 0.4
+
+Sub FlipperCradleCollision(ball1, ball2, velocity)
+	if velocity < 0.7 then exit sub		'filter out gentle collisions
+    Dim DoDamping, coef
+    DoDamping = false
+    'Check left flipper
+    If LeftFlipper.currentangle = LFEndAngle Then
+		If FlipperTrigger(ball1.x, ball1.y, LeftFlipper) OR FlipperTrigger(ball2.x, ball2.y, LeftFlipper) Then DoDamping = true
+    End If
+    'Check right flipper
+    If RightFlipper.currentangle = RFEndAngle Then
+		If FlipperTrigger(ball1.x, ball1.y, RightFlipper) OR FlipperTrigger(ball2.x, ball2.y, RightFlipper) Then DoDamping = true
+    End If
+    If DoDamping Then
+		coef = FCCDamping
+        ball1.velx = ball1.velx * coef: ball1.vely = ball1.vely * coef: ball1.velz = ball1.velz * coef
+        ball2.velx = ball2.velx * coef: ball2.vely = ball2.vely * coef: ball2.velz = ball2.velz * coef
+    End If
+End Sub
+	
+
+
+
+
+'*************************************************
+'  Check ball distance from Flipper for Rem
+'*************************************************
+
+Function Distance(ax,ay,bx,by)
+	Distance = Sqr((ax - bx) ^ 2 + (ay - by) ^ 2)
+End Function
+
+Function DistancePL(px,py,ax,ay,bx,by) 'Distance between a point and a line where point Is px,py
+	DistancePL = Abs((by - ay) * px - (bx - ax) * py + bx * ay - by * ax) / Distance(ax,ay,bx,by)
+End Function
+
+Function Radians(Degrees)
+	Radians = Degrees * PI / 180
+End Function
+
+Function AnglePP(ax,ay,bx,by)
+	AnglePP = Atn2((by - ay),(bx - ax)) * 180 / PI
+End Function
+
+Function DistanceFromFlipper(ballx, bally, Flipper)
+	DistanceFromFlipper = DistancePL(ballx, bally, Flipper.x, Flipper.y, Cos(Radians(Flipper.currentangle + 90)) + Flipper.x, Sin(Radians(Flipper.currentangle + 90)) + Flipper.y)
+End Function
+
+Function DistanceFromFlipperAngle(ballx, bally, Flipper, Angle)
+	DistanceFromFlipperAngle = DistancePL(ballx, bally, Flipper.x, Flipper.y, Cos(Radians(Angle + 90)) + Flipper.x, Sin(Radians(angle + 90)) + Flipper.y)
+End Function
+
+Function FlipperTrigger(ballx, bally, Flipper)
+	Dim DiffAngle
+	DiffAngle = Abs(Flipper.currentangle - AnglePP(Flipper.x, Flipper.y, ballx, bally) - 90)
+	If DiffAngle > 180 Then DiffAngle = DiffAngle - 360
+	
+	If DistanceFromFlipper(ballx,bally,Flipper) < 48 And DiffAngle <= 90 And Distance(ballx,bally,Flipper.x,Flipper.y) < Flipper.Length Then
+		FlipperTrigger = True
+	Else
+		FlipperTrigger = False
+	End If
+End Function
+
+'*************************************************
+'  End - Check ball distance from Flipper for Rem
+'*************************************************
+
+Dim LFPress, RFPress, LFCount, RFCount
+Dim LFState, RFState
+Dim EOST, EOSA,Frampup, FElasticity,FReturn
+Dim RFEndAngle, LFEndAngle
+
+Const FlipperCoilRampupMode = 0 '0 = fast, 1 = medium, 2 = slow (tap passes should work)
+
+LFState = 1
+RFState = 1
+EOST = leftflipper.eostorque
+EOSA = leftflipper.eostorqueangle
+Frampup = LeftFlipper.rampup
+FElasticity = LeftFlipper.elasticity
+FReturn = LeftFlipper.return
+'Const EOSTnew = 1.5 'EM's to late 80's - new recommendation by rothbauerw (previously 1)
+Const EOSTnew = 1.2 '90's and later - new recommendation by rothbauerw (previously 0.8)
+Const EOSAnew = 1
+Const EOSRampup = 0
+Dim SOSRampup
+Select Case FlipperCoilRampupMode
+	Case 0
+		SOSRampup = 2.5
+	Case 1
+		SOSRampup = 6
+	Case 2
+		SOSRampup = 8.5
+End Select
+
+Const LiveCatch = 16
+Const LiveElasticity = 0.45
+Const SOSEM = 0.815
+'Const EOSReturn = 0.055  'EM's
+'Const EOSReturn = 0.045  'late 70's to mid 80's
+Const EOSReturn = 0.035  'mid 80's to early 90's
+'Const EOSReturn = 0.025  'mid 90's and later
+
+LFEndAngle = Leftflipper.endangle
+RFEndAngle = RightFlipper.endangle
+
+Sub FlipperActivate(Flipper, FlipperPress)
+	FlipperPress = 1
+	Flipper.Elasticity = FElasticity
+	
+	Flipper.eostorque = EOST
+	Flipper.eostorqueangle = EOSA
+End Sub
+
+Sub FlipperDeactivate(Flipper, FlipperPress)
+	FlipperPress = 0
+	Flipper.eostorqueangle = EOSA
+	Flipper.eostorque = EOST * EOSReturn / FReturn
+	
+	If Abs(Flipper.currentangle) <= Abs(Flipper.endangle) + 0.1 Then
+		Dim b, gBOT
+		gBOT = GetBalls
+		
+		For b = 0 To UBound(gBOT)
+			If Distance(gBOT(b).x, gBOT(b).y, Flipper.x, Flipper.y) < 55 Then 'check for cradle
+				If gBOT(b).vely >= - 0.4 Then gBOT(b).vely =  - 0.4
+			End If
+		Next
+	End If
+End Sub
+
+Sub FlipperTricks (Flipper, FlipperPress, FCount, FEndAngle, FState)
+	Dim Dir
+	Dir = Flipper.startangle / Abs(Flipper.startangle) '-1 for Right Flipper
+	
+	If Abs(Flipper.currentangle) > Abs(Flipper.startangle) - 0.05 Then
+		If FState <> 1 Then
+			Flipper.rampup = SOSRampup
+			Flipper.endangle = FEndAngle - 3 * Dir
+			Flipper.Elasticity = FElasticity * SOSEM
+			FCount = 0
+			FState = 1
+		End If
+	ElseIf Abs(Flipper.currentangle) <= Abs(Flipper.endangle) And FlipperPress = 1 Then
+		If FCount = 0 Then FCount = GameTime
+		
+		If FState <> 2 Then
+			Flipper.eostorqueangle = EOSAnew
+			Flipper.eostorque = EOSTnew
+			Flipper.rampup = EOSRampup
+			Flipper.endangle = FEndAngle
+			FState = 2
+		End If
+	ElseIf Abs(Flipper.currentangle) > Abs(Flipper.endangle) + 0.01 And FlipperPress = 1 Then
+		If FState <> 3 Then
+			Flipper.eostorque = EOST
+			Flipper.eostorqueangle = EOSA
+			Flipper.rampup = Frampup
+			Flipper.Elasticity = FElasticity
+			FState = 3
+		End If
+	End If
+End Sub
+
+Const LiveDistanceMin = 5  'minimum distance In vp units from flipper base live catch dampening will occur
+Const LiveDistanceMax = 114 'maximum distance in vp units from flipper base live catch dampening will occur (tip protection)
+Const BaseDampen = 0.55
+
+Sub CheckLiveCatch(ball, Flipper, FCount, parm) 'Experimental new live catch
+    Dim Dir, LiveDist
+    Dir = Flipper.startangle / Abs(Flipper.startangle)    '-1 for Right Flipper
+    Dim LiveCatchBounce   'If live catch is not perfect, it won't freeze ball totally
+    Dim CatchTime
+    CatchTime = GameTime - FCount
+    LiveDist = Abs(Flipper.x - ball.x)
+
+    If CatchTime <= LiveCatch And parm > 3 And LiveDist > LiveDistanceMin And LiveDist < LiveDistanceMax Then
+        If CatchTime <= LiveCatch * 0.5 Then   'Perfect catch only when catch time happens in the beginning of the window
+            LiveCatchBounce = 0
+        Else
+            LiveCatchBounce = Abs((LiveCatch / 2) - CatchTime)  'Partial catch when catch happens a bit late
+        End If
+        
+        If LiveCatchBounce = 0 And ball.velx * Dir > 0 And LiveDist > 30 Then ball.velx = 0
+
+        If ball.velx * Dir > 0 And LiveDist < 30 Then
+            ball.velx = BaseDampen * ball.velx
+            ball.vely = BaseDampen * ball.vely
+            ball.angmomx = BaseDampen * ball.angmomx
+            ball.angmomy = BaseDampen * ball.angmomy
+            ball.angmomz = BaseDampen * ball.angmomz
+        Elseif LiveDist > 30 Then
+            ball.vely = LiveCatchBounce * (32 / LiveCatch) ' Multiplier for inaccuracy bounce
+            ball.angmomx = 0
+            ball.angmomy = 0
+            ball.angmomz = 0
+        End If
+    Else
+        If Abs(Flipper.currentangle) <= Abs(Flipper.endangle) + 1 Then FlippersD.Dampenf ActiveBall, parm
+    End If
+End Sub
+
+'******************************************************
+'****  END FLIPPER CORRECTIONS
+'******************************************************
+
+
+
+
+
+'******************************************************
+' 	ZDMP:  RUBBER  DAMPENERS
+'******************************************************
+' These are data mined bounce curves,
+' dialed in with the in-game elasticity as much as possible to prevent angle / spin issues.
+' Requires tracking ballspeed to calculate COR
+
+Sub dPosts_Hit(idx)
+	RubbersD.dampen ActiveBall
+	TargetBouncer ActiveBall, 1
+End Sub
+
+Sub dSleeves_Hit(idx)
+	SleevesD.Dampen ActiveBall
+	TargetBouncer ActiveBall, 0.7
+End Sub
+
+Dim RubbersD				'frubber
+Set RubbersD = New Dampener
+RubbersD.name = "Rubbers"
+RubbersD.debugOn = False	'shows info in textbox "TBPout"
+RubbersD.Print = False	  'debug, reports In debugger (In vel, out cor); cor bounce curve (linear)
+
+'for best results, try to match in-game velocity as closely as possible to the desired curve
+'   RubbersD.addpoint 0, 0, 0.935   'point# (keep sequential), ballspeed, CoR (elasticity)
+RubbersD.addpoint 0, 0, 1.1		 'point# (keep sequential), ballspeed, CoR (elasticity)
+RubbersD.addpoint 1, 3.77, 0.97
+RubbersD.addpoint 2, 5.76, 0.967	'dont take this as gospel. if you can data mine rubber elasticitiy, please help!
+RubbersD.addpoint 3, 15.84, 0.874
+RubbersD.addpoint 4, 56, 0.64	   'there's clamping so interpolate up to 56 at least
+
+Dim SleevesD	'this is just rubber but cut down to 85%...
+Set SleevesD = New Dampener
+SleevesD.name = "Sleeves"
+SleevesD.debugOn = False	'shows info in textbox "TBPout"
+SleevesD.Print = False	  'debug, reports In debugger (In vel, out cor)
+SleevesD.CopyCoef RubbersD, 0.85
+
+'######################### Add new FlippersD Profile
+'######################### Adjust these values to increase or lessen the elasticity
+
+Dim FlippersD
+Set FlippersD = New Dampener
+FlippersD.name = "Flippers"
+FlippersD.debugOn = False
+FlippersD.Print = False
+FlippersD.addpoint 0, 0, 1.1
+FlippersD.addpoint 1, 3.77, 0.99
+FlippersD.addpoint 2, 6, 0.99
+
+Class Dampener
+	Public Print, debugOn   'tbpOut.text
+	Public name, Threshold  'Minimum threshold. Useful for Flippers, which don't have a hit threshold.
+	Public ModIn, ModOut
+	Private Sub Class_Initialize
+		ReDim ModIn(0)
+		ReDim Modout(0)
+	End Sub
+	
+	Public Sub AddPoint(aIdx, aX, aY)
+		ShuffleArrays ModIn, ModOut, 1
+		ModIn(aIDX) = aX
+		ModOut(aIDX) = aY
+		ShuffleArrays ModIn, ModOut, 0
+		If GameTime > 100 Then Report
+	End Sub
+	
+	Public Sub Dampen(aBall)
+		If threshold Then
+			If BallSpeed(aBall) < threshold Then Exit Sub
+		End If
+		Dim RealCOR, DesiredCOR, str, coef
+		DesiredCor = LinearEnvelope(cor.ballvel(aBall.id), ModIn, ModOut )
+		RealCOR = BallSpeed(aBall) / (cor.ballvel(aBall.id) + 0.0001)
+		coef = desiredcor / realcor
+		If debugOn Then str = name & " In vel:" & Round(cor.ballvel(aBall.id),2 ) & vbNewLine & "desired cor: " & Round(desiredcor,4) & vbNewLine & _
+		"actual cor: " & Round(realCOR,4) & vbNewLine & "ballspeed coef: " & Round(coef, 3) & vbNewLine
+		If Print Then Debug.print Round(cor.ballvel(aBall.id),2) & ", " & Round(desiredcor,3)
+		
+		aBall.velx = aBall.velx * coef
+		aBall.vely = aBall.vely * coef
+		aBall.velz = aBall.velz * coef
+		If debugOn Then TBPout.text = str
+	End Sub
+	
+	Public Sub Dampenf(aBall, parm) 'Rubberizer is handle here
+		Dim RealCOR, DesiredCOR, str, coef
+		DesiredCor = LinearEnvelope(cor.ballvel(aBall.id), ModIn, ModOut )
+		RealCOR = BallSpeed(aBall) / (cor.ballvel(aBall.id) + 0.0001)
+		coef = desiredcor / realcor
+		If Abs(aball.velx) < 2 And aball.vely < 0 And aball.vely >  - 3.75 Then
+			aBall.velx = aBall.velx * coef
+			aBall.vely = aBall.vely * coef
+		End If
+	End Sub
+	
+	Public Sub CopyCoef(aObj, aCoef) 'alternative addpoints, copy with coef
+		Dim x
+		For x = 0 To UBound(aObj.ModIn)
+			addpoint x, aObj.ModIn(x), aObj.ModOut(x) * aCoef
+		Next
+	End Sub
+	
+	Public Sub Report() 'debug, reports all coords in tbPL.text
+		If Not debugOn Then Exit Sub
+		Dim a1, a2
+		a1 = ModIn
+		a2 = ModOut
+		Dim str, x
+		For x = 0 To UBound(a1)
+			str = str & x & ": " & Round(a1(x),4) & ", " & Round(a2(x),4) & vbNewLine
+		Next
+		TBPout.text = str
+	End Sub
+End Class
+
+'******************************************************
+'  TRACK ALL BALL VELOCITIES
+'  FOR RUBBER DAMPENER AND DROP TARGETS
+'******************************************************
+
+Dim cor
+Set cor = New CoRTracker
+
+Class CoRTracker
+	Public ballvel, ballvelx, ballvely
+	
+	Private Sub Class_Initialize
+		ReDim ballvel(0)
+		ReDim ballvelx(0)
+		ReDim ballvely(0)
+	End Sub
+	
+	Public Sub Update()	'tracks in-ball-velocity
+		Dim str, b, AllBalls, highestID
+		allBalls = GetBalls
+		
+		For Each b In allballs
+			If b.id >= HighestID Then highestID = b.id
+		Next
+		
+		If UBound(ballvel) < highestID Then ReDim ballvel(highestID)	'set bounds
+		If UBound(ballvelx) < highestID Then ReDim ballvelx(highestID)	'set bounds
+		If UBound(ballvely) < highestID Then ReDim ballvely(highestID)	'set bounds
+		
+		For Each b In allballs
+			ballvel(b.id) = BallSpeed(b)
+			ballvelx(b.id) = b.velx
+			ballvely(b.id) = b.vely
+		Next
+	End Sub
+End Class
+
+
+
+'******************************************************
+'****  END PHYSICS DAMPENERS
+'******************************************************
+
+
+
+
+'******************************************************
+' 	ZBOU: VPW TargetBouncer for targets and posts by Iaakki, Wrd1972, Apophis
+'******************************************************
+
+Const TargetBouncerEnabled = 1	  '0 = normal standup targets, 1 = bouncy targets
+Const TargetBouncerFactor = 0.9	 'Level of bounces. Recommmended value of 0.7-1
+
+Sub TargetBouncer(aBall,defvalue)
+	Dim zMultiplier, vel, vratio
+	If TargetBouncerEnabled = 1 And aball.z < 30 Then
+		'   debug.print "velx: " & aball.velx & " vely: " & aball.vely & " velz: " & aball.velz
+		vel = BallSpeed(aBall)
+		If aBall.velx = 0 Then vratio = 1 Else vratio = aBall.vely / aBall.velx
+		Select Case Int(Rnd * 6) + 1
+			Case 1
+				zMultiplier = 0.2 * defvalue
+			Case 2
+				zMultiplier = 0.25 * defvalue
+			Case 3
+				zMultiplier = 0.3 * defvalue
+			Case 4
+				zMultiplier = 0.4 * defvalue
+			Case 5
+				zMultiplier = 0.45 * defvalue
+			Case 6
+				zMultiplier = 0.5 * defvalue
+		End Select
+		aBall.velz = Abs(vel * zMultiplier * TargetBouncerFactor)
+		aBall.velx = Sgn(aBall.velx) * Sqr(Abs((vel ^ 2 - aBall.velz ^ 2) / (1 + vratio ^ 2)))
+		aBall.vely = aBall.velx * vratio
+		'   debug.print "---> velx: " & aball.velx & " vely: " & aball.vely & " velz: " & aball.velz
+		'   debug.print "conservation check: " & BallSpeed(aBall)/vel
+	End If
+End Sub
+
+
+
+
+
+'The CorTimer interval should be 10. Its sole purpose is to update the Cor calculations
+CorTimer.Interval = 10
+Sub CorTimer_Timer(): Cor.Update: End Sub

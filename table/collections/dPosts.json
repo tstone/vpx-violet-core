@@ -1,0 +1,18 @@
+{
+  "$type": "collection",
+  "parts": [
+    "Pin001",
+    "Pin002",
+    "Pin003",
+    "Pin006",
+    "Pin007",
+    "Pin3",
+    "Pin4",
+    "TubePostR_Rubber",
+    "TubePostL_Rubber",
+    "LanePostL_Rubber"
+  ],
+  "fire_events": true,
+  "stop_single_events": false,
+  "group_elements": false
+}

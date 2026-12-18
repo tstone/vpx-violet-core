@@ -1,0 +1,8 @@
+/dist/
+/.work/
+/archive/
+
+# art render output (the print the table uses is table/images/Playfield_Art.jpg)
+/art/playfield/out/
+/art/playfield/*.html
+__pycache__/

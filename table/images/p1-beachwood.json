@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "p1-beachwood.jpg",
+  "width": 512,
+  "height": 1024,
+  "alpha_test": 128.0,
+  "opaque": true
+}

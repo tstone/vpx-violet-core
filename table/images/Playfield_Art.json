@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "Playfield_Art.jpg",
+  "width": 1904,
+  "height": 4324,
+  "alpha_test": 128.0,
+  "opaque": true
+}

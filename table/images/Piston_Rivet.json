@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "",
+  "width": 64,
+  "height": 64,
+  "alpha_test": 1.0,
+  "opaque": true
+}

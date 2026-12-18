@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "aluminum.jpg",
+  "width": 512,
+  "height": 512,
+  "alpha_test": 1.0,
+  "opaque": true
+}

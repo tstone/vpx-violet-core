@@ -1,0 +1,425 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "pillow"]
+# ///
+"""Build, test and release Violet Core.
+
+Run it with uv, which fetches Python and the two libraries by itself:
+
+    uv run scripts/vc.py setup
+    uv run scripts/vc.py build
+
+`uv run scripts/vc.py -h` lists the commands. With plain Python, only `capture` and `render-art` need the libraries.
+"""
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.request, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+NAME = "Violet Core"
+TABLE, BACKGLASS, ART = ROOT / "table", ROOT / "backglass", ROOT / "art" / "playfield"
+WORK = ROOT / ".work"      # scratch space, not checked in
+DIST = ROOT / "dist"       # built files, not checked in
+BUILT = DIST / f"{NAME}.vpx"
+BUILT_MARK, VPX_PATH = WORK / "built.sha256", WORK / "vpx-path.txt"
+
+# The VPX build this table is made with
+VPX_ZIP = "VPinballX-10.9.0-7328-01908a0fb-windows-x64-Release.zip"
+VPX_URL = f"https://github.com/vpinball/vpinball/releases/download/v10.9.0-7328-01908a0fb/{VPX_ZIP}"
+VPX_SHA256 = "bd078e4e521caf45343747c940f2b003a9378ebe70f330904987cadacdfc1430"
+
+# Highest ball position (maxZ) each ball test should reach, in order
+EXPECTED = {"plunge": [55, 65, 79], "reverse-ramp": [80, 80]}
+
+
+class Stop(Exception):
+    """A problem to show the user without a traceback."""
+
+
+# ---- helpers
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+def mb(path):
+    return f"{path.stat().st_size / 2**20:.1f} MB"
+
+def remove(path):
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+def fresh_copy(name):
+    """A throwaway copy of the table folder to change for one run."""
+    to = WORK / name
+    remove(to)
+    shutil.copytree(TABLE, to)
+    return to
+
+def git(*args):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        raise Stop(f"git {args[0]} failed: {r.stderr.strip()}")
+    return r.stdout.rstrip()
+
+
+# ---- running VPX
+
+def find_vpx():
+    exe = os.environ.get("VPX_EXE") or (read(VPX_PATH).strip() if VPX_PATH.exists() else None)
+    if not exe:
+        raise Stop("VPX is not set up yet: run the setup command first")
+    if not Path(exe).exists():
+        raise Stop(f"VPX not found at {exe}: run the setup command again")
+    return Path(exe)
+
+def vpx_command(*args):
+    """VPX with its own settings folder, so your VPX settings are never read or changed."""
+    prefs = WORK / "prefs"
+    prefs.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "scripts" / "test-prefs.ini", prefs / "VPinballX.ini")
+    return [str(find_vpx()), "-PrefPath", str(prefs), *map(str, args)]
+
+def convert(source, to):
+    """VPX turns a table folder into a .vpx and back."""
+    cmd = vpx_command("-Convert", source, to)
+    remove(to)
+    if to.suffix != ".vpx":
+        to.mkdir(parents=True)      # VPX unpacks only into a folder that exists
+    hide = {}
+    if sys.platform == "win32":
+        hide["startupinfo"] = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=0)
+    try:
+        subprocess.run(cmd, cwd=Path(cmd[0]).parent, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **hide)
+    except subprocess.TimeoutExpired:
+        raise Stop("VPX took too long to convert the table")
+    made = to if to.suffix == ".vpx" else to / "table.json"
+    if not made.exists():
+        raise Stop(f"VPX did not write {made}")
+
+def play(args, seconds, done=lambda: False):
+    """Runs VPX until it exits, done() is true, or time is up. On Windows it runs on a hidden desktop,
+    so it never takes the screen or the keyboard; elsewhere a normal window opens."""
+    cmd = vpx_command(*args)
+    end = time.monotonic() + seconds
+    if sys.platform != "win32":
+        p = subprocess.Popen(cmd, cwd=Path(cmd[0]).parent)
+        while time.monotonic() < end and p.poll() is None and not done():
+            time.sleep(.5)
+        if p.poll() is None:
+            p.kill()
+        p.wait()
+        return
+
+    import ctypes as C
+    from ctypes import wintypes as W
+    class StartupInfo(C.Structure):
+        _fields_ = [("cb", W.DWORD), ("reserved", W.LPWSTR), ("desktop", W.LPWSTR), ("title", W.LPWSTR),
+                    *[(n, W.DWORD) for n in ("x", "y", "w", "h", "cw", "ch", "fill", "flags")],
+                    ("show", W.WORD), ("cb2", W.WORD), ("reserved2", C.c_void_p), ("stdin", W.HANDLE), ("stdout", W.HANDLE), ("stderr", W.HANDLE)]
+    class ProcessInfo(C.Structure):
+        _fields_ = [("process", W.HANDLE), ("thread", W.HANDLE), ("pid", W.DWORD), ("tid", W.DWORD)]
+    user32, kernel32 = C.WinDLL("user32", use_last_error=True), C.WinDLL("kernel32", use_last_error=True)
+    user32.CreateDesktopW.restype = W.HANDLE
+    user32.CreateDesktopW.argtypes = [W.LPCWSTR, C.c_void_p, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]
+    user32.CloseDesktop.argtypes = [W.HANDLE]
+    kernel32.CreateProcessW.argtypes = [W.LPCWSTR, W.LPWSTR, C.c_void_p, C.c_void_p, W.BOOL, W.DWORD, C.c_void_p, W.LPCWSTR,
+                                        C.POINTER(StartupInfo), C.POINTER(ProcessInfo)]
+    kernel32.WaitForSingleObject.argtypes = [W.HANDLE, W.DWORD]
+    kernel32.TerminateProcess.argtypes = [W.HANDLE, W.UINT]
+    kernel32.CloseHandle.argtypes = [W.HANDLE]
+    desktop = user32.CreateDesktopW("vpxtest", None, None, 0, 0x10000000, None)     # GENERIC_ALL
+    if not desktop:
+        raise C.WinError(C.get_last_error())
+    try:
+        si, pi = StartupInfo(desktop="vpxtest"), ProcessInfo()
+        si.cb = C.sizeof(si)
+        line = C.create_unicode_buffer(subprocess.list2cmdline(cmd))
+        if not kernel32.CreateProcessW(None, line, None, None, False, 0, None, str(Path(cmd[0]).parent), C.byref(si), C.byref(pi)):
+            raise C.WinError(C.get_last_error())
+        try:
+            while kernel32.WaitForSingleObject(pi.process, 500) and time.monotonic() < end and not done():
+                pass
+        finally:
+            if kernel32.WaitForSingleObject(pi.process, 0):
+                kernel32.TerminateProcess(pi.process, 1)
+                kernel32.WaitForSingleObject(pi.process, 10000)
+            kernel32.CloseHandle(pi.thread)
+            kernel32.CloseHandle(pi.process)
+    finally:
+        user32.CloseDesktop(desktop)
+
+
+# ---- commands
+
+def setup(a):
+    WORK.mkdir(exist_ok=True)
+    if a.vpx:
+        exe = Path(a.vpx).expanduser().resolve()
+        if not exe.is_file():
+            raise Stop(f"{exe} is not a file")
+    else:
+        if sys.platform != "win32":
+            raise Stop("the automatic download is for Windows: get VPX 10.9 from https://github.com/vpinball/vpinball/releases "
+                       "and run setup --vpx <path to the program>")
+        zip_path, folder = WORK / VPX_ZIP, WORK / "vpx"
+        if not zip_path.exists() or sha256(zip_path) != VPX_SHA256:
+            print(f"downloading {VPX_ZIP} (118 MB)")
+            with urllib.request.urlopen(VPX_URL) as r, open(zip_path, "wb") as f:
+                shutil.copyfileobj(r, f, 2**20)
+        if sha256(zip_path) != VPX_SHA256:
+            remove(zip_path)
+            raise Stop("the download does not match the expected checksum")
+        remove(folder)
+        with zipfile.ZipFile(zip_path) as z:
+            z.extractall(folder)
+        exe = next(folder.rglob("VPinballX_BGFX64.exe"), None)
+        if not exe:
+            raise Stop("VPinballX_BGFX64.exe is not in the download")
+        remove(zip_path)
+    write(VPX_PATH, str(exe))
+    print(f"using {exe}")
+
+def build(a):
+    if BUILT.exists() and not a.force and (not BUILT_MARK.exists() or sha256(BUILT) != read(BUILT_MARK).strip()):
+        raise Stop(f"{BUILT} has edits that are not in table/. Run unpack to keep them, or build --force to drop them.")
+    source = TABLE
+    if a.version:       # stamp a copy, so the checked-in table stays as it is
+        source = fresh_copy("build-table")
+        stamped = re.sub(r'("table_version": ")[^"]*', lambda m: m[1] + a.version, read(source / "table.json"))
+        write(source / "table.json", stamped)
+    DIST.mkdir(exist_ok=True)
+    convert(source, BUILT)
+    write(BUILT_MARK, sha256(BUILT))
+    files = [BUILT]
+    for f in sorted(BACKGLASS.iterdir()):
+        files.append(Path(shutil.copy2(f, DIST)))
+    print(f"built {BUILT}  {mb(BUILT)}")
+    if a.zip:
+        out = DIST / f"{NAME.replace(' ', '-')}{'-' + a.version if a.version else ''}.zip"
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in files:
+                z.write(f, f.name)
+        print(f"zipped {out}  {mb(out)}")
+        return out
+
+def unpack(a):
+    source = Path(a.source).expanduser().resolve() if a.source else BUILT
+    if not source.exists():
+        raise Stop(f"{source} does not exist")
+    if not a.force and git("status", "--porcelain", "--", "table"):
+        raise Stop("table/ has uncommitted changes: commit them first, or use --force")
+    new = WORK / "unpacked"
+    convert(source, new)
+    # Keep commits clean: leave out the save date, save counter and version stamp...
+    for name in ("table.json", "manifest.json"):
+        text, old = read(new / name), read(TABLE / name)
+        for key in ("date_saved", "save_date", "save_rev", "table_version", "version"):
+            line = re.compile(rf'^  "{key}": [^\r\n]*', re.M)
+            if was := line.search(old):
+                text = line.sub(lambda m: was[0], text, count=1)
+        write(new / name, text)
+    # ...and the folders on your computer that pictures and sounds were imported from
+    for f in [*(new / "images").glob("*.json"), *(new / "sounds").glob("*.json")]:
+        text = read(f)
+        clean = re.sub(r'("import_path": ")[^"]*[\\/]([^\\/"]+")', r"\1\2", text)
+        if clean != text:
+            write(f, clean)
+    # copy only what changed
+    wanted = {f.relative_to(new) for f in new.rglob("*") if f.is_file()}
+    for f in [f for f in TABLE.rglob("*") if f.is_file()]:
+        if f.relative_to(TABLE) not in wanted:
+            f.unlink()
+    for rel in wanted:
+        to = TABLE / rel
+        if not to.exists() or to.read_bytes() != (new / rel).read_bytes():
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(new / rel, to)
+    remove(new)
+    if source == BUILT:
+        write(BUILT_MARK, sha256(BUILT))
+    print(git("status", "--short", "--", "table") or "nothing changed in table/")
+
+def test(a):
+    rig = ROOT / "scripts" / "rigs" / f"{a.rig}.vbs"
+    if not rig.exists():
+        raise Stop(f"no ball test called {a.rig} in scripts/rigs")
+    # a ball test is VBScript added to a copy of the table script; its PT sub runs on a fast timer and prints "PT ..." lines
+    table = fresh_copy("test-table")
+    script = (table / "script.vbs").read_bytes()
+    hook = b"Cor.Update: End Sub"
+    if hook not in script:
+        raise Stop(f"script.vbs no longer has the line the ball tests hook into ({hook.decode()})")
+    (table / "script.vbs").write_bytes(script.replace(hook, b"Cor.Update: PT: End Sub") + b"\r\n" + rig.read_bytes())
+    vpx, log = WORK / "test.vpx", WORK / "prefs" / "vpinball.log"
+    convert(table, vpx)
+    remove(log)
+    lines = lambda: log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
+    play(["-Play", vpx], a.seconds, done=lambda: any("PT DONE" in x for x in lines()))
+    found, heights = False, []
+    for line in lines():
+        if m := re.search(r"(?<![A-Za-z])PT [^\r\n]*", line):
+            print(m[0])
+            found |= "PT DONE" in line
+            if h := re.search(r"PT test \d+ maxZ=(-?\d+)", line):
+                heights.append(int(h[1]))
+        elif re.search(r"script error|runtime error", line, re.I):
+            print(line)
+    if not found:
+        raise Stop(f"the test did not finish; see {log}")
+    want = EXPECTED.get(a.rig)
+    if want and (len(want) != len(heights) or any(abs(w - h) > 2 for w, h in zip(want, heights))):
+        raise Stop(f"ball heights {heights}, expected about {want}")
+    print(f"passed: ball heights {heights}" if want else "finished")
+
+def capture(a):
+    from PIL import Image
+    table = fresh_copy("capture-table")
+    text = read(table / "table.json")
+    for key in ("view_z", "view_y", "fov", "inclination"):      # the first view in table.json is the desktop camera
+        if (value := getattr(a, key)) is not None:
+            text = re.sub(rf'("{key}": )-?[0-9.]+', lambda m: m[1] + str(value), text, count=1)
+    write(table / "table.json", text)
+    vpx, shots = WORK / "capture.vpx", WORK / "Capture"
+    convert(table, vpx)
+    remove(shots)
+    play(["-CaptureAttract", 3, 10, vpx, "noloop"], 60)
+    frames = sorted(shots.glob("VPX_Capture_Playfield_*.qoi"))
+    if not frames:
+        raise Stop("VPX did not save a picture")
+    out = DIST / "shots" / f"{a.name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    Image.open(frames[-1]).convert("RGB").save(out)
+    print(f"saved {out}")
+
+def find_browser():
+    for name in ("msedge", "chrome", "google-chrome", "chromium", "microsoft-edge"):
+        if path := shutil.which(name):
+            return path
+    if sys.platform == "win32":
+        import winreg
+        for name in ("msedge.exe", "chrome.exe"):
+            for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                try:
+                    path = winreg.QueryValue(hive, rf"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}")
+                except OSError:
+                    continue
+                if path and Path(path).exists():
+                    return path
+    for path in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"):
+        if Path(path).exists():
+            return path
+    raise Stop("needs Microsoft Edge or Google Chrome")
+
+def render_art(a):
+    from PIL import Image
+    browser = find_browser()
+    page, png = ART / "playfield.html", ART / "out" / "playfield.png"
+    png.parent.mkdir(exist_ok=True)
+    WORK.mkdir(exist_ok=True)
+    remove(png)
+    subprocess.run([sys.executable, str(ART / "comp.py")], env={**os.environ, "OUT": "playfield"}, check=True, stdout=subprocess.DEVNULL)
+    try:
+        subprocess.run([browser, "--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--no-first-run",
+                        f"--user-data-dir={WORK / 'browser'}", "--force-device-scale-factor=2", "--window-size=952,2162", "--hide-scrollbars",
+                        "--virtual-time-budget=15000", f"--screenshot={png}", page.as_uri()],
+                       timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(80):     # the browser can return before the picture is written
+            if png.exists():
+                break
+            time.sleep(.5)
+        else:
+            raise Stop("the browser did not save a picture")
+    except subprocess.TimeoutExpired:
+        raise Stop("the browser took too long")
+    finally:
+        remove(page)
+    print(f"rendered {png}")
+    if a.apply:
+        to = TABLE / "images" / "Playfield_Art.jpg"
+        Image.open(png).convert("RGB").save(to, quality=93)
+        print(f"put it in the table: {to}")
+
+def release(a):
+    if not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", a.version):
+        raise Stop("the version should look like 0.1.0 or 0.1.0-beta.1")
+    tag, title = f"v{a.version}", f"{NAME} {a.version}"
+    if git("status", "--porcelain"):
+        if not a.dry_run:
+            raise Stop("there are uncommitted changes: commit them first")
+        print("note: there are uncommitted changes; a real release would stop here")
+    if not a.dry_run:
+        # gh can be missing from PATH in windows that were open while it was installed
+        gh = shutil.which("gh") or str(Path(os.environ.get("ProgramFiles", "")) / "GitHub CLI" / "gh.exe")
+        if not Path(gh).exists():
+            raise Stop("needs the GitHub command line tool: https://cli.github.com")
+        if subprocess.run([gh, "auth", "status"], capture_output=True).returncode:
+            raise Stop("gh is not logged in: run gh auth login")
+        sha = git("rev-parse", "HEAD")
+        git("fetch", "--quiet", "origin")
+        if not git("branch", "--remotes", "--contains", sha):
+            raise Stop("this commit is not on GitHub yet: git push first")
+        r = subprocess.run([gh, "release", "list", "--limit", "200", "--json", "tagName"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            raise Stop(f"could not list the releases: {r.stderr.strip()}")
+        if tag in [x["tagName"] for x in json.loads(r.stdout)]:
+            raise Stop(f"release {tag} already exists")
+    out = build(argparse.Namespace(version=a.version, zip=True, force=False))
+    if a.dry_run:
+        print(f"dry run: would create {'public' if a.publish else 'draft'} release {tag} and upload {out.name}")
+        return
+    cmd = [gh, "release", "create", tag, str(out), "--target", sha, "--title", title, "--generate-notes"]
+    cmd += ([] if a.publish else ["--draft"]) + (["--prerelease"] if "-" in a.version else [])
+    if subprocess.run(cmd, cwd=ROOT).returncode:
+        raise Stop("gh could not create the release")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="vc.py", description="Build, test and release Violet Core.")
+    sub = p.add_subparsers(dest="command", required=True, metavar="command")
+    def add(name, run, text):
+        s = sub.add_parser(name, help=text, description=text)
+        s.set_defaults(run=run)
+        return s
+    s = add("setup", setup, "get the VPX build this table is made with (once)")
+    s.add_argument("--vpx", metavar="PATH", help="use a VPX 10.9 program you already have instead of downloading")
+    s = add("build", build, "build the playable table into dist/")
+    s.add_argument("--version", help="stamp this version into the built table")
+    s.add_argument("--zip", action="store_true", help="also zip the table with its backglass")
+    s.add_argument("--force", action="store_true", help="drop edits in the built table that were not unpacked")
+    s = add("unpack", unpack, "bring edits made in the VPX editor back into table/")
+    s.add_argument("source", nargs="?", metavar="FILE", help="the .vpx to read (default: the one in dist/)")
+    s.add_argument("--force", action="store_true", help="go ahead even if table/ has uncommitted changes")
+    s = add("test", test, "play a copy with a scripted ball and check where it went")
+    s.add_argument("rig", nargs="?", default="plunge", help="a ball test from scripts/rigs (default: plunge)")
+    s.add_argument("--seconds", type=int, default=100, help="give up after this long")
+    s = add("capture", capture, "save a picture of the table to dist/shots/")
+    s.add_argument("name", nargs="?", default="table", help="file name for the picture")
+    for key in ("view-z", "view-y", "fov", "inclination"):
+        s.add_argument(f"--{key}", type=float, help="change the camera for this picture")
+    s = add("render-art", render_art, "render the playfield print from art/playfield")
+    s.add_argument("--apply", action="store_true", help="also put it into the table")
+    s = add("release", release, "build a version and upload it to GitHub as a draft release")
+    s.add_argument("version", help="for example 0.1.0")
+    s.add_argument("--publish", action="store_true", help="make the release public right away")
+    s.add_argument("--dry-run", action="store_true", help="build the zip but upload nothing")
+    a = p.parse_args()
+    try:
+        a.run(a)
+    except Stop as e:
+        sys.exit(f"stopped: {e}")
+    except ModuleNotFoundError as e:
+        sys.exit(f"stopped: {a.command} needs {e.name}. Run it with uv (uv run scripts/vc.py {a.command}), or pip install numpy pillow")
+
+
+if __name__ == "__main__":
+    main()

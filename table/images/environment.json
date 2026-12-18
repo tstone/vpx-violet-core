@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "environment.hdr",
+  "width": 1024,
+  "height": 512,
+  "alpha_test": 1.0,
+  "opaque": true
+}

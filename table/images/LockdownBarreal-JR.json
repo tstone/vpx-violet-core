@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "LockdownBarreal-JR.png",
+  "width": 1024,
+  "height": 125,
+  "alpha_test": 128.0,
+  "opaque": false
+}

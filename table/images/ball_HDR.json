@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "ball_HDR.hdr",
+  "width": 256,
+  "height": 256,
+  "alpha_test": 1.0,
+  "opaque": true
+}
