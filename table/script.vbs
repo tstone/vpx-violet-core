@@ -786,27 +786,58 @@ Sub MusicSection(mode)
 End Sub
 
 '*****************************************
-'   Orbit switches
+'   Lane and ramp switches
 '*****************************************
-' A rollover switch behind each orbit's spinner. A shot counts on its way in; a ball that is too slow
-' rolls back over the switch, and that does not count again.
-' Left orbit: around the teal spire and back across the playfield.
-' Center orbit: up around the back and out on the left.
-Dim LastShot
-LastShot = ""
+' A wire rollover switch in every lane. A shot counts only in the direction you would shoot it, so a ball
+' that is too slow and rolls back over the wire does not count again.
+'   LeftOrbit    around the teal spire and back across the playfield
+'   UpperLoop    the same lane the other way round, from the upper flipper
+'   CenterOrbit  up around the back and out on the left
+'   LeftRamp     counts at the top, once the ball has made it over
+'   RightLane    up past the pistons and around the violet spire; a plunged ball does not count
+'   ClearRamp    the clear ramp on the right, down to the right inlane
+Dim LastShot, BallAtPlunger
+LastShot = "" : BallAtPlunger = False
 
 Sub SwLeftOrbit_Hit
 	If ActiveBall.VelY < 0 Then Shot_LeftOrbit
+End Sub
+
+Sub SwUpperLoop_Hit
+	If ActiveBall.VelX < 0 Then Shot_UpperLoop
 End Sub
 
 Sub SwCenterOrbit_Hit
 	If ActiveBall.VelY < 0 Then Shot_CenterOrbit
 End Sub
 
-' Hooks for the rules.
-Sub Shot_LeftOrbit
-	LastShot = "LeftOrbit"
+Sub SwLeftRamp_Hit
+	If ActiveBall.VelX > 0 Then Shot_LeftRamp
 End Sub
+
+Sub SwRightLane_Hit
+	If ActiveBall.VelY < 0 Then Shot_RightLane
+End Sub
+
+Sub SwClearRamp_Hit
+	If ActiveBall.VelY > 0 Then Shot_ClearRamp
+End Sub
+
+' The lanes beside the flippers, and the ball waiting at the plunger.
+Sub LeftInlane_Hit : Lane_Rolled "LeftInlane" : End Sub
+Sub RightInlane_Hit : Lane_Rolled "RightInlane" : End Sub
+Sub SwLeftOutlane_Hit : Lane_Rolled "LeftOutlane" : End Sub
+Sub SwRightOutlane_Hit : Lane_Rolled "RightOutlane" : End Sub
+Sub SwShooterLane_Hit : BallAtPlunger = True : End Sub
+Sub SwShooterLane_Unhit : BallAtPlunger = False : End Sub
+
+' Hooks for the rules.
+Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : End Sub
+Sub Shot_UpperLoop : LastShot = "UpperLoop" : End Sub
+Sub Shot_LeftRamp : LastShot = "LeftRamp" : End Sub
+Sub Shot_RightLane : LastShot = "RightLane" : End Sub
+Sub Shot_ClearRamp : LastShot = "ClearRamp" : End Sub
+Sub Lane_Rolled(lane) : LastShot = lane : End Sub
 
 Sub Shot_CenterOrbit
 	LastShot = "CenterOrbit"

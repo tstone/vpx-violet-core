@@ -1,12 +1,12 @@
 {
   "$type": "trigger",
   "center": {
-    "x": 129.10116577148438,
-    "y": 1571.5877685546875
+    "x": 131.0,
+    "y": 1541.0
   },
   "timer_enabled": false,
   "timer_interval": 100,
-  "ui_locked": true,
+  "ui_locked": false,
   "ui_visible": true,
   "legacy_layer": 0,
   "named_layer": "1",
@@ -14,8 +14,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 104.43550109863281,
-        "y": 1550.7630615234375
+        "x": 104.0,
+        "y": 1497.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -27,8 +27,8 @@
     },
     {
       "center": {
-        "x": 104.43550872802734,
-        "y": 1588.7850341796875
+        "x": 104.0,
+        "y": 1585.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -40,8 +40,8 @@
     },
     {
       "center": {
-        "x": 154.1937713623047,
-        "y": 1588.7850341796875
+        "x": 158.0,
+        "y": 1585.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -53,8 +53,8 @@
     },
     {
       "center": {
-        "x": 154.19378662109375,
-        "y": 1550.7630615234375
+        "x": 158.0,
+        "y": 1497.0
       },
       "ui_locked": false,
       "ui_visible": true,

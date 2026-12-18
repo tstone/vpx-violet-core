@@ -10,7 +10,7 @@
   "color": 16777215,
   "collision_reduction_factor": 0.0,
   "disable_lighting_below": 1.0,
-  "disable_lighting_top": 0.0,
+  "disable_lighting_top": 0.35,
   "display_texture": false,
   "draw_textures_inside": false,
   "backfaces_enabled": false,

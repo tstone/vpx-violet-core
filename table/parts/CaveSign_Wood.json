@@ -10,7 +10,7 @@
   "color": 16777215,
   "collision_reduction_factor": 0.0,
   "disable_lighting_below": 1.0,
-  "disable_lighting_top": 0.25,
+  "disable_lighting_top": 0.12,
   "display_texture": false,
   "draw_textures_inside": false,
   "backfaces_enabled": false,
@@ -19,12 +19,12 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "StrikerK_Crystal",
+  "image": "CaveSign_Wood",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",
   "physics_material": "",
-  "material": "Crystal",
+  "material": "Rough Rock",
   "normal_map": "",
   "object_space_normal_map": false,
   "overwrite_physics": true,
@@ -44,7 +44,7 @@
   "prim_trans_z": 0.0,
   "prim_rot2_x": 0.0,
   "prim_rot2_y": 0.0,
-  "prim_rot2_z": -6.0,
+  "prim_rot2_z": 0.0,
   "side_color": 9868950,
   "sides": 4,
   "state_src_link": "",
@@ -53,8 +53,8 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 491.0,
-    "y": 398.0,
+    "x": 588.0,
+    "y": 0.0,
     "z": 0.0,
     "w": 0.0
   },
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": true,
-  "mesh": "meshes/StrikerK_Crystal.glb"
+  "mesh": "meshes/CaveSign_Wood.glb"
 }

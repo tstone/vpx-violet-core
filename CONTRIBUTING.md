@@ -43,7 +43,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp`, `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table. Needs Edge or Chrome |

@@ -10,7 +10,7 @@
   "color": 16777215,
   "collision_reduction_factor": 0.0,
   "disable_lighting_below": 1.0,
-  "disable_lighting_top": 0.0,
+  "disable_lighting_top": 0.1,
   "display_texture": false,
   "draw_textures_inside": false,
   "backfaces_enabled": false,
@@ -19,12 +19,12 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "StrikerK_Rock",
+  "image": "StrikerK_Copper",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",
   "physics_material": "",
-  "material": "Rough Rock",
+  "material": "Dark Iron",
   "normal_map": "",
   "object_space_normal_map": false,
   "overwrite_physics": true,
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": true,
-  "mesh": "meshes/StrikerK_Rock.glb"
+  "mesh": "meshes/StrikerK_Copper.glb"
 }
