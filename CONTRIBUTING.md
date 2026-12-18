@@ -43,7 +43,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp` and `test effects` run the other ball tests |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp`, `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table. Needs Edge or Chrome |
@@ -76,6 +76,13 @@ clips: the finished ones are already in `table/sounds/`. The recordings are not 
 not allow passing them on as they are. `sounds/SOURCES.md` lists them, to download into `sounds/raw/`.
 
 How loud and how often they play is set in `table/script.vbs`, under "Effects and cave ambience".
+
+## Music
+
+The music is made in Ableton Live; the set is in `music/`. The table plays 8-bar clips from it, the `Mus_` files in
+`table/sounds/`, and the script picks which ones play together: see "Music" in `table/script.vbs`. Each clip is recorded on
+its own from the first beat, at 90 beats per minute, with 8 seconds after its last beat for the echo to die away. Clips that can
+follow themselves are in there twice, as 1 and 2.
 
 ## Lighting
 

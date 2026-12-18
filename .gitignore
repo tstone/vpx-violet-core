@@ -19,3 +19,7 @@ __pycache__/
 /sounds/ableton/**/Samples/Recorded/
 /sounds/ableton/**/Desktop.ini
 /sounds/ableton/**/AProject.ico
+/music/**/Backup/
+/music/**/Desktop.ini
+/music/**/AProject.ico
+/music/**/Samples/Recorded/Bounce *

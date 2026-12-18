@@ -162,6 +162,7 @@ Sub Drain_Hit()
 	Drain.DestroyBall
 	BIP = BIP - 1
 	If BIP = 0 then
+		MusicLive = False
 		'Plunger.CreateBall
 		BallRelease.CreateBall
 		BallRelease.Kick 90, 7
@@ -625,7 +626,7 @@ End Sub
 '*****************************************
 ' The clips (SFX_ and Amb_ sounds) are made from sounds/raw by "vc.py sounds". They play on the backglass speakers,
 ' the machine's own sounds on the playfield speakers. Volumes go from 0 (off) to 1.
-' Three layers, loudest to quietest: effects for something the player did, music (none yet), cave ambience.
+' Three layers, loudest to quietest: effects for something the player did, music (MusicLevel), cave ambience.
 ' These set a whole layer; the volumes below set the balance inside it.
 Const EffectsLevel = 1
 Const AmbienceLevel = 0.4
@@ -698,6 +699,90 @@ Sub AmbienceTimer_Timer
 		FarPickaxeLeft = FarPickaxeLeft - 1
 		If FarPickaxeLeft = 0 Then FarPickaxeNext = WaitFrom(FarPickaxeWait) Else FarPickaxeNext = GameTime + 1050 + Int(Rnd * 250)
 	End If
+End Sub
+
+'*****************************************
+'   Music
+'*****************************************
+' The Mus_ sounds are 8-bar clips from the Ableton set in music/. They start together and ring out over the next section.
+' Idle repeats until the ball leaves the plunger lane, and then plays to the end of its phrase. After that a new section starts every 21.3 seconds: always the bed
+' (drone and pulse), the picked guitar unless it rests under the main motif, a lead about half the time (every other lead is the main motif),
+' and now and then the groove (bass and drums). After a drain, idle comes back on the next bar.
+Const MusicLevel = 0.3          'the whole layer: 0 (off) to 1. Effects are louder, the cave is quieter
+Const MUSIC_SECTION = 21333.333 '8 bars at 90 beats per minute, in milliseconds
+Const MUSIC_BAR = 2666.667
+Const MUSIC_IDLE_BARS = 4       'idle only makes way at the end of a phrase this long, so it always gets at least that much: 2, 4 or 8
+Const MUSIC_FADE = 2000         'how long the old music takes to fade when idle and playing change; keep it under one bar
+Dim MusicVariations, MusicLive, MusicMode, MusicStart, MusicNow, MusicOld, MusicFadeEnd, MusicCopy
+Dim MusicLeadTurn, MusicMotifTurn, MusicLastLead, MusicGroove, MusicCount
+MusicVariations = Array("Mus_Spaced", "Mus_Answer", "Mus_LowRiff", "Mus_LongCall")
+MusicLive = False               'the ball is in play; Drain_Hit sets it back
+MusicMode = "" : MusicNow = "" : MusicOld = "" : MusicStart = 0 : MusicFadeEnd = 0 : MusicCopy = 1
+MusicLastLead = "" : MusicCount = 0
+
+Sub MusicTimer_Timer
+	Dim want, b, phrase
+	If GameTime < 500 Then Exit Sub
+	If Not MusicLive Then
+		For Each b In GetBalls
+			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then If b.X < 800 Or b.Y < 300 Then MusicLive = True
+		Next
+	End If
+	If MusicLive Then want = "playing" Else want = "idle"
+	If MusicMode = "" Then
+		MusicStart = GameTime : MusicSection want
+	ElseIf GameTime >= MusicStart + MUSIC_SECTION Then
+		MusicStart = MusicStart + MUSIC_SECTION : MusicSection want
+	ElseIf want <> MusicMode Then
+		If MusicMode = "idle" Then phrase = MUSIC_BAR * MUSIC_IDLE_BARS Else phrase = MUSIC_BAR
+		b = Int((GameTime - MusicStart) / phrase) * phrase      'where the phrase that is playing began
+		If GameTime - MusicStart - b < 25 And b > 0 Then
+			MusicStart = MusicStart + b : MusicOld = MusicNow : MusicFadeEnd = GameTime + MUSIC_FADE
+			MusicSection want
+		End If
+	End If
+	If MusicOld <> "" Then
+		If GameTime >= MusicFadeEnd Then
+			For Each b In Split(MusicOld) : StopSound b : Next
+			MusicOld = ""
+		Else
+			For Each b In Split(MusicOld) : PlaySound b, 0, MusicLevel * (MusicFadeEnd - GameTime) / MUSIC_FADE, 0, 0, 0, 1, 0, 0 : Next
+		End If
+	End If
+End Sub
+
+' Starts the next 8 bars.
+Sub MusicSection(mode)
+	Dim lead, s, first
+	first = (MusicMode <> "playing")
+	If mode = "playing" And MusicMode <> "playing" Then MusicLeadTurn = True : MusicMotifTurn = True : MusicGroove = -2 - Int(Rnd * 2)
+	MusicMode = mode : MusicCount = MusicCount + 1
+	MusicCopy = 3 - MusicCopy                 'clips that follow themselves come in two copies, so a fade never catches the echo of the last one
+	If mode = "idle" Then
+		MusicNow = "Mus_Idle" & MusicCopy
+	Else
+		lead = ""
+		If MusicLeadTurn Then
+			If MusicMotifTurn Then
+				lead = "Mus_Motif"
+			Else
+				Do : lead = MusicVariations(Int(Rnd * 4)) : Loop While lead = MusicLastLead
+				MusicLastLead = lead
+			End If
+			MusicMotifTurn = Not MusicMotifTurn
+		ElseIf Rnd < 0.4 Then
+			lead = "Mus_Yangqin"
+		End If
+		MusicLeadTurn = Not MusicLeadTurn
+		MusicGroove = MusicGroove + 1         'below 0: sections until it comes in; 0 and 1: it plays
+		If MusicGroove > 1 Then MusicGroove = -2 - Int(Rnd * 3)
+		MusicNow = "Mus_Bed" & MusicCopy
+		' the guitar only rests under the main motif: the other parts are too sparse to carry a section alone
+		If lead <> "Mus_Motif" Or first Or MusicGroove >= 0 Or Rnd > 0.3 Then MusicNow = MusicNow & " Mus_Picked" & MusicCopy
+		If MusicGroove >= 0 Then MusicNow = MusicNow & " Mus_Groove" & MusicCopy
+		If lead <> "" Then MusicNow = MusicNow & " " & lead
+	End If
+	For Each s In Split(MusicNow) : PlaySound s, 0, MusicLevel, 0, 0, 0, 0, 1, 0 : Next
 End Sub
 
 '*****************************************
