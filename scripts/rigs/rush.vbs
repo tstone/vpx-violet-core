@@ -50,7 +50,7 @@ Sub PT
 			PTfirst = GameTime : PTpts = GetPlayerState("score") : GemShot 3 : GemShot 3 : GemShot 5
 			PTCheck GetPlayerState("score") = PTpts + 3 * PTS_RUSH And PTGems(2), "three gem shots pay double, also the same one twice"
 			PTCheck PTNum("cart") = 4 And PTNum("gem_sets") = 3 And PTNum("gem_have0") + PTNum("gem_have1") + PTNum("gem_have2") = 0, "they fill the cart but not a set"
-			GemsAdd : PTCheck PTGems(2) And PTNum("gems_lit") <> 18, "D-I-G in between adds a gem for later"
+			GemsDeal GEMS_DIG : PTCheck PTGems(2) And PTNum("gems_lit") <> 18, "D-I-G in between adds gems for later"
 			SetPlayerState "gems_lit", 18 : PTTo "panel", 4000
 		Case "panel" : PTCheck InStr(PanelMessage.Text, "GEM RUSH  1") = 1, "the panel counts down: " & PanelMessage.Text : PTTo "end", 0
 		Case "end"
@@ -69,7 +69,7 @@ Sub PT
 			PTTo "again", 3600
 		Case "again"
 			PTCheck RushOn, "which starts it"
-			GemsAdd : OnTilt Null : PTCheck Not RushOn And CartShows = 0 And Not PTGems(2), "a tilt ends it"
+			GemsDeal GEMS_DIG : OnTilt Null : PTCheck Not RushOn And CartShows = 0 And Not PTGems(2), "a tilt ends it"
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

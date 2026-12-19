@@ -1,7 +1,8 @@
 
-' Checks the music: silence until the game starts, then idle, with a new opening each time, until the ball leaves the plunger lane, then playing from the end of its phrase, idle again after a drain, and silence after the game. It also listens for
+' Checks the music: silence until the game starts, then idle, with a new opening each time, until the ball leaves the plunger lane, then playing from the end of its phrase, silence at the end of a ball, idle again with the next one, and silence after the game. It also listens for
 ' sections that start late. Takes about three minutes.
-Dim PTquiet, PTopening : PTquiet = False : PTopening = ""
+Dim PTquiet, PTopening : PTquiet = False : PTopening = "" : BallEndShow = True
+Dim PTend : PTend = 0
 Dim PTs, PTb, PTc, PTt, PTl, PTsec, PTbad, PTmode, PTstart
 PTs = 0 : PTc = 0 : PTt = 0 : PTl = 0 : PTsec = 0 : PTbad = 0 : PTmode = "" : PTstart = 0
 Sub PTFind
@@ -28,6 +29,10 @@ Sub PT
 		PTc = MusicCount
 	End If
 	If GameTime > 2000 And Not PTquiet Then PTquiet = True : PTCheck ""
+	If EndStep = 5 And PTend < 5 Then
+		If MusicNow & MusicOld = "" Then Debug.Print "PT ok no music while the total score shows" Else PTbad = PTbad + 1 : Debug.Print "PT FAIL music at the end of the ball: " & MusicNow & "/" & MusicOld
+	End If
+	PTend = EndStep
 	If PTs = 7 And GameTime > PTt Then
 		PTCheck "" : If glf_gameStarted Or MusicNow & MusicOld <> "" Then PTbad = PTbad + 1 : Debug.Print "PT FAIL still playing " & MusicNow & MusicOld
 		Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTs = 8
@@ -42,9 +47,9 @@ Sub PT
 	Select Case PTs
 		Case 1 : PTCheck "idle" : PTPut 450, 500, 3, 5 : Debug.Print "PT -- ball in play" : PTStep 2, 1000
 		Case 2 : PTCheck "idle" : PTStep 3, 75000
-		Case 3 : PTCheck "playing" : PTPut 527, 1990, 0, 8 : Debug.Print "PT -- drain" : PTStep 4, 6000
+		Case 3 : PTCheck "playing" : PTPut 527, 1990, 0, 8 : Debug.Print "PT -- drain" : PTStep 4, 8000
 		Case 4 : PTCheck "idle" : PTPut 450, 500, 3, 5 : Debug.Print "PT -- ball in play again" : PTStep 5, 12500
-		Case 5 : PTCheck "playing" : PTPut 527, 1990, 0, 8 : Debug.Print "PT -- quick drain" : PTStep 6, 6500
+		Case 5 : PTCheck "playing" : PTPut 527, 1990, 0, 8 : Debug.Print "PT -- quick drain" : PTStep 6, 8500
 		Case 6 : PTCheck "idle" : glf_game.BallsPerGame = 3 : PTPut 527, 1780, 0, 8 : Debug.Print "PT -- last ball drains" : PTStep 7, 9000
 	End Select
 End Sub

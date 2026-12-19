@@ -54,7 +54,8 @@ The lantern in the middle burns down while the ball is in play, and the general 
 
 Every player starts the game with two lit gems, both in one color. After that:
 
-1. Knock down **D-I-G** to light 2 or 3 gems, all in one color: gold, green or blue. If gems are still lit, it adds one more.
+1. Light more gems. Knocking down **D-I-G** adds 3, and the stamp mill adds 2 when it strikes. Gems that light together share one color:
+   gold, green or blue. There are six gems at most; with all six lit, nothing is added.
 2. Make a shot with a lit gem to collect it. Lit gems stay until you collect them, also on your next ball.
 
 There are six gem shots: left orbit, hoist, left ramp, upper loop, right orbit and right lane.
@@ -85,11 +86,15 @@ Four targets, one bolt each. Every hit makes the magnet throw the ball around. W
 ## Stamp mill
 
 Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 11 seconds; its light turns green, and blinks for the last 3 seconds.
-With both pistons in at the same time, the mill strikes and pays 25,000.
+With both pistons in at the same time, the mill strikes, pays 25,000 and lights 2 gems.
 
 ## End of the ball
 
 Bonus: 1,000 for every gem collected on this ball, times the bonus multiplier.
+
+After a drain the score display shows the gems of this ball, the multiplier, and the bonus running into the score. Then it shows the
+total score, or the final score after the last ball, and the next ball comes up. Hold both flippers to skip to the total.
+After a tilt there is no bonus, and the next ball comes up right away.
 
 ## Points
 

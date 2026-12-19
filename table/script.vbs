@@ -89,6 +89,8 @@ End Select
 
 Sub Table1_KeyDown(ByVal keycode)
 	Glf_KeyDown keycode      'Start, flippers, nudge and tilt
+	If keycode = LeftFlipperKey Then EndHoldL = True
+	If keycode = RightFlipperKey Then EndHoldR = True
 
 	If keycode = PlungerKey Then
         If EnableRetractPlunger Then
@@ -124,6 +126,8 @@ End Sub
 
 Sub Table1_KeyUp(ByVal keycode)
 	Glf_KeyUp keycode
+	If keycode = LeftFlipperKey Then EndHoldL = False
+	If keycode = RightFlipperKey Then EndHoldR = False
 
 	If keycode = PlungerKey Then
 		Plunger.Fire
@@ -214,6 +218,7 @@ Sub ConfigureGlfDevices
 	AddPinEventListener "ball_started", "vc_ball_started", "OnBallStarted", 100, Null
 	AddPinEventListener "ball_drain", "vc_drain", "OnDrain", 2000000, Null
 	AddPinEventListener "ball_will_end", "vc_ball_will_end", "OnBallWillEnd", 100, Null
+	AddPinEventListener "ball_ending", "vc_ball_ending", "OnBallEnding", 15, Null      'after GLF has dealt with a tilt, before it ends the ball
 	AddPinEventListener "game_ended", "vc_game_ended", "OnGameEnded", 100, Null
 	AddPinEventListener "trough_eject", "vc_trough", "OnTroughEject", 100, Null
 	AddPinEventListener "tilt_warning", "vc_warning", "OnTiltWarning", 100, Null
@@ -245,8 +250,8 @@ Function OnDrain(args)
 	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
 	OnDrain = args(1)
 End Function
-Function OnBallStarted(args) : CoilsOff 0 : Served = False : NewBall : End Function
-Function OnBallWillEnd(args) : MusicLive = False : SaveOver : RushStop : BallBonus : End Function       'not after a tilt
+Function OnBallStarted(args) : CoilsOff 0 : Served = False : MusicRest = False : NewBall : End Function
+Function OnBallWillEnd(args) : MusicLive = False : SaveOver : RushStop : BallEnd : End Function
 Function OnGameEnded(args) : GemsMixed : ArrowColor "ShotHoist", TEAL : LampArrows False : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER" : End Function
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
 Function OnTilt(args) : CoilsOff 1 : RushStop : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
@@ -402,7 +407,7 @@ End Sub
 Function ScoreString(n) : ScoreString = FormatNumber(n, 0, -1, 0, -1) : End Function
 
 Sub ScoreTimer_Timer
-	If GlfLoaded Then RushTick
+	If GlfLoaded Then RushTick : EndTick
 	Dim playing, player, ball, cart, have, message, count, scores(3), i, t
 	If GameTime > MessageEnd Then
 		MessageText = ""
@@ -421,6 +426,7 @@ Sub ScoreTimer_Timer
 			scores(i) = ScoreString(GetPlayerStateForPlayer(i, "score"))
 			If glf_currentPlayer = "PLAYER " & (i + 1) Then player = i + 1
 		Next
+		If EndStep > 0 And player > 0 Then scores(player - 1) = ScoreString(EndScore) : message = EndText
 		cart = "GEMS " & CLng(GetPlayerState("cart")) & "/" & CART_FULL
 		For i = 0 To 2 : have = have & Abs(CLng(GetPlayerState("gem_have" & i)) > 0) : Next       'gold, green, blue towards the next set
 	Else
@@ -1087,6 +1093,7 @@ Const RockslideVolume = 0.7    'center orbit
 Const GemVolume = 0.3          'a gem is collected
 
 Const SlamVolume = 1           'stamp mill
+Const BallEndVolume = 0.7      'a ball is over, but not after a tilt
 
 Const DripVolume = 0.1         'cave ambience
 Const SlideVolume = 0.05
@@ -1098,7 +1105,7 @@ DripWait = Array(1200, 6000)
 SlideWait = Array(60000, 180000)
 FarPickaxeWait = Array(75000, 180000)
 
-Dim SfxLast(7), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
+Dim SfxLast(8), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
 Dim ZapReady, DripNext, SlideNext, FarPickaxeNext, FarPickaxeLeft
 SfxCount = 0 : ZapReady = 0 : FarPickaxeLeft = 0
 DripNext = 2000 : SlideNext = 45000 : FarPickaxeNext = 45000
@@ -1156,12 +1163,15 @@ End Sub
 ' The music starts with the game and fades out when the game is over; in between games there is only the cave.
 ' Idle plays until the ball leaves the plunger lane, and then to the end of its phrase. Each time it picks the next of the shuffled MusicOpenings. After that a new section starts every 21.3 seconds: always the bed
 ' (drone and pulse), the picked guitar unless it rests under the main motif, a lead about half the time (every other lead is the main motif, but never right after an opening with the same riff),
-' and now and then the groove (bass and drums). After a drain, idle comes back on the next bar.
+' and now and then the groove (bass and drums). At the end of a ball the music fades out under the ball end sound, and idle starts with the next ball. After a tilt, idle comes back on the next bar.
 Const MusicLevel = 0.3          'the whole layer: 0 (off) to 1. Effects are louder, the cave is quieter
 Const MUSIC_SECTION = 21333.333 '8 bars at 90 beats per minute, in milliseconds
 Const MUSIC_BAR = 2666.667
 Const MUSIC_IDLE_BARS = 4       'idle only makes way at the end of a phrase this long, so it always gets at least that much: 2, 4 or 8
 Const MUSIC_FADE = 2000         'how long the old music takes to fade when idle and playing change; keep it under one bar
+Const MUSIC_END_FADE = 1200     'and at the end of a ball
+Dim MusicRest, MusicFadeMs      'MusicRest: no music from the end of a ball until the next one starts
+MusicRest = False : MusicFadeMs = MUSIC_FADE
 Dim MusicVariations, MusicLive, MusicMode, MusicStart, MusicNow, MusicOld, MusicFadeEnd, MusicCopy
 Dim MusicLeadTurn, MusicMotifTurn, MusicLastLead, MusicGroove, MusicCount
 MusicVariations = Array("Mus_Spaced", "Mus_Answer", "Mus_LowRiff", "Mus_LongCall")
@@ -1185,9 +1195,11 @@ Sub MusicTimer_Timer
 		Next
 	End If
 	If MusicLive Then want = "playing" Else want = "idle"
-	If Not glf_gameStarted Then
+	If Not glf_gameStarted Or MusicRest Then
 		If MusicMode <> "" And MusicOld = "" Then      'a change that is still fading gets to finish first
-			MusicOld = MusicNow : MusicNow = "" : MusicMode = "" : MusicFadeEnd = GameTime + MUSIC_FADE
+			MusicOld = MusicNow : MusicNow = "" : MusicMode = ""
+			If MusicRest Then MusicFadeMs = MUSIC_END_FADE Else MusicFadeMs = MUSIC_FADE
+			MusicFadeEnd = GameTime + MusicFadeMs
 		End If
 	ElseIf MusicMode = "" Then
 		MusicStart = GameTime : MusicSection want
@@ -1197,7 +1209,7 @@ Sub MusicTimer_Timer
 		If MusicMode = "idle" Then phrase = MUSIC_BAR * MUSIC_IDLE_BARS Else phrase = MUSIC_BAR
 		b = Int((GameTime - MusicStart) / phrase) * phrase      'where the phrase that is playing began
 		If GameTime - MusicStart - b < 25 And b > 0 Then
-			MusicStart = MusicStart + b : MusicOld = MusicNow : MusicFadeEnd = GameTime + MUSIC_FADE
+			MusicStart = MusicStart + b : MusicOld = MusicNow : MusicFadeMs = MUSIC_FADE : MusicFadeEnd = GameTime + MUSIC_FADE
 			MusicSection want
 		End If
 	End If
@@ -1206,7 +1218,7 @@ Sub MusicTimer_Timer
 			For Each b In Split(MusicOld) : StopSound b : Next
 			MusicOld = ""
 		Else
-			For Each b In Split(MusicOld) : PlaySound b, 0, MusicLevel * (MusicFadeEnd - GameTime) / MUSIC_FADE, 0, 0, 0, 1, 0, 0 : Next
+			For Each b In Split(MusicOld) : PlaySound b, 0, MusicLevel * (MusicFadeEnd - GameTime) / MusicFadeMs, 0, 0, 0, 1, 0, 0 : Next
 		End If
 	End If
 End Sub
@@ -1283,16 +1295,19 @@ End Sub
 '*****************************************
 '   D-I-G and the gems
 '*****************************************
-' Knocking down D, I and G lights 2 or 3 gems, and the bank comes back up. A shot with a lit gem collects it.
+' Knocking down D, I and G lights GEMS_DIG more gems, and the bank comes back up. The stamp mill lights GEMS_MILL more when it strikes.
+' A shot with a lit gem collects it.
 ' Gems stay lit until they are collected, also from ball to ball; every player has their own.
 ' Every player starts the game with GEMS_AT_START gems lit.
-' If D-I-G is finished while gems are still lit, it adds one more. The bank starts every ball standing.
-' Every D-I-G picks a color for the gems it lights: gold, green or blue, never the same one twice in a row for a player.
+' There are six gems: with fewer dark ones left, those light up. The bank starts every ball standing.
+' The gems that light up together get one color: gold, green or blue, never the same one twice in a row for a player.
 ' A gold, a green and a blue gem make a set, for a bonus that grows with every set. Gems left over count for the next set.
 ' Every gem also goes into the mine cart, which pays at CART_BONUS, CART_EXTRA and CART_FULL gems and then starts again.
 ' Gem numbers: 0 left orbit, 1 hoist, 2 left ramp, 3 upper loop, 4 right orbit, 5 right lane.
 Const DIG_RESET_MS = 1200        'from the last target to the bank coming back up
 Const GEMS_AT_START = 2
+Const GEMS_DIG = 3
+Const GEMS_MILL = 2
 Const CART_BONUS = 5             'the bonus multiplier goes up, to 5X at most, for the rest of the game
 Const CART_EXTRA = 10            'the extra ball is lit at the hoist, whose arrow blinks cobalt blue
 Const CART_FULL = 20             'points, and an empty cart
@@ -1311,7 +1326,7 @@ Sub DigHit(n)
 	DigLights(n).State = 1
 	If DigDown(0) And DigDown(1) And DigDown(2) Then
 		AddScore PTS_DIG
-		GemsAdd
+		GemsDeal GEMS_DIG
 		SetLights DigLights, 2
 		Target007.TimerEnabled = True
 	End If
@@ -1337,16 +1352,14 @@ Sub GemsShow
 	Next
 End Sub
 
-Sub GemsAdd : GemsDeal 2 + Int(Rnd * 2) : End Sub
-
-Sub GemsDeal(many)              'many: how many to light if none are lit
+Sub GemsDeal(many)              'lights this many more gems, or as many as are still dark
 	Dim want, i, dark, easy, upper, color
 	dark = 0 : upper = False
 	For i = 0 To 5 : If Not GemIsLit(i) Then dark = dark + 1
 	Next
 	If dark = 0 Then Exit Sub
 	easy = (dark = 6)                          'a new set: at most one gem on the two shots of the upper flipper
-	If easy Then want = many Else want = 1
+	If many < dark Then want = many Else want = dark
 	color = Int(Rnd * 3)
 	If color + 1 = CLng(GetPlayerState("gem_last")) Then color = (color + 1 + Int(Rnd * 2)) Mod 3
 	SetPlayerState "gem_last", color + 1       '0 = none yet
@@ -1360,7 +1373,6 @@ Sub GemsDeal(many)              'many: how many to light if none are lit
 		End If
 	Loop
 	GemsShow
-	GameMessage "GEMS ARE LIT"
 End Sub
 
 Sub GemShot(i)
@@ -1616,17 +1628,76 @@ Sub NewBall
 	If ShootAgain.State <> 2 Then ShootAgainRest
 	SetPlayerState "gems_ball", 0
 	If PlayerAdd("balls_started", 1) = 1 Then GemsDeal GEMS_AT_START
+	If UBound(glf_playerState.Keys()) > 0 Then GameMessage glf_currentPlayer      'whose turn it is
 End Sub
 
-Sub BallBonus
-	Dim points
-	points = PTS_BONUS * CLng(GetPlayerState("gems_ball")) * BonusX
-	If points > 0 Then
-		SetPlayerState "score", GetPlayerState("score") + points      'AddScore does nothing once the ball is gone
-		GameMessage "BONUS  " & ScoreString(points)
-	End If
-	If CLng(GetPlayerState("extra_balls")) > 0 Then GameMessageNext "SHOOT AGAIN"
+'*****************************************
+'   The end of a ball
+'*****************************************
+' After a drain the panel goes through these steps, and GLF waits with the next ball (or the end of the game) until it is done:
+'   1 BALL 1 OVER | 2 the gems of this ball | 3 the bonus multiplier | 4 the bonus counts down into the score
+'   5 TOTAL SCORE, or FINAL SCORE after the last ball | 6 SHOOT AGAIN with an extra ball
+' Holding both flippers skips to step 5. A tilt loses the bonus, and the steps with it.
+Dim BallEndShow
+BallEndShow = True              'the ball tests switch it off: the bonus is added at once then
+Const END_COUNT = 1200          'how long the bonus takes to count down, in milliseconds
+Dim EndStep, EndNext, EndText, EndGems, EndX, EndPoints, EndFrom, EndHoldL, EndHoldR       'EndStep: 0 when nothing is going on
+EndStep = 0 : EndNext = 0 : EndText = "" : EndHoldL = False : EndHoldR = False
+
+Sub BallEnd
+	If glf_gameTilted Then Exit Sub
+	EndGems = CLng(GetPlayerState("gems_ball")) : EndX = BonusX : EndPoints = PTS_BONUS * EndGems * EndX
+	EndFrom = GetPlayerState("score")
+	If EndPoints > 0 Then SetPlayerState "score", EndFrom + EndPoints      'AddScore does nothing once the ball is gone
+	GameMessage ""
+	If Not BallEndShow Then Exit Sub
+	PlayClip 8, "SFX_BallEnd", 1, BallEndVolume, 0
+	MusicRest = True
+	EndGo 1, "BALL " & GetPlayerState("ball") & " OVER", 1500
 End Sub
+
+Function OnBallEnding(args)     'makes GLF wait
+	Set OnBallEnding = args(1)
+	If EndStep > 0 Then OnBallEnding.Add "wait_for", "vc_ball_end_done"
+End Function
+
+Sub EndGo(n, text, ms) : EndStep = n : EndText = text : EndNext = GameTime + ms : End Sub
+
+Sub EndTick
+	Dim last
+	If EndStep = 0 Then Exit Sub
+	If EndStep < 5 And EndHoldL And EndHoldR Then EndStep = 4 : EndNext = GameTime
+	If EndStep = 4 Then EndText = "BONUS  " & ScoreString(EndFrom + EndPoints - EndScore)
+	If GameTime < EndNext Then Exit Sub
+	Select Case EndStep
+		Case 1
+			If EndGems = 0 Then EndGo 4, "", 0 : EndTick : Exit Sub
+			If EndGems = 1 Then EndGo 2, "1 GEM  " & ScoreString(PTS_BONUS), 1300 Else EndGo 2, EndGems & " GEMS  " & ScoreString(PTS_BONUS * EndGems), 1300
+			PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
+		Case 2
+			If EndX < 2 Then EndGo 4, "BONUS  " & ScoreString(EndPoints), END_COUNT : Exit Sub
+			EndGo 3, "BONUS " & EndX & "X  " & ScoreString(EndPoints), 1300
+			BonusLights(EndX - 2).State = 2
+			PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
+		Case 3 : EndGo 4, "BONUS  " & ScoreString(EndPoints), END_COUNT
+		Case 4
+			last = CLng(GetPlayerState("ball")) >= glf_game.BallsPerGame And CLng(GetPlayerState("extra_balls")) = 0
+			If last Then EndGo 5, "FINAL SCORE", 3000 Else EndGo 5, "TOTAL SCORE", 2000
+		Case 5
+			If CLng(GetPlayerState("extra_balls")) > 0 Then EndGo 6, "SHOOT AGAIN", 1500 Else EndDone
+		Case 6 : EndDone
+	End Select
+End Sub
+
+Sub EndDone
+	EndStep = 0 : EndText = "" : DispatchPinEvent "vc_ball_end_done", Null
+End Sub
+
+Function EndScore               'the score to show: the bonus runs into it during step 4
+	EndScore = EndFrom + EndPoints
+	If EndStep < 4 Then EndScore = EndFrom
+	If EndStep = 4 And GameTime < EndNext Then EndScore = EndFrom + Int(EndPoints * (1 - (EndNext - GameTime) / END_COUNT) / 10) * 10
+End Function
 
 '*****************************************
 '   Lane and ramp switches
@@ -2247,7 +2318,7 @@ End Sub
 
 ' The stamp hit the die.
 Sub Mill_Struck
-	' e.g. PlaySound "fx_..."
+	If GlfLoaded Then If BallLive Then GemsDeal GEMS_MILL
 End Sub
 
 

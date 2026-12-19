@@ -1,7 +1,7 @@
 {
   "$type": "light",
   "center": {
-    "x": 480.0,
+    "x": 495.0,
     "y": 1077.0
   },
   "timer_enabled": false,
@@ -14,7 +14,7 @@
   "dragpoints": [
     {
       "center": {
-        "x": 510.0,
+        "x": 525.0,
         "y": 1077.0
       },
       "ui_locked": false,
@@ -27,7 +27,7 @@
     },
     {
       "center": {
-        "x": 505.9807586669922,
+        "x": 520.9807586669922,
         "y": 1092.0
       },
       "ui_locked": false,
@@ -40,7 +40,7 @@
     },
     {
       "center": {
-        "x": 495.0,
+        "x": 510.0,
         "y": 1102.980712890625
       },
       "ui_locked": false,
@@ -53,7 +53,7 @@
     },
     {
       "center": {
-        "x": 480.0,
+        "x": 495.0,
         "y": 1107.0
       },
       "ui_locked": false,
@@ -66,7 +66,7 @@
     },
     {
       "center": {
-        "x": 465.0,
+        "x": 480.0,
         "y": 1102.980712890625
       },
       "ui_locked": false,
@@ -79,7 +79,7 @@
     },
     {
       "center": {
-        "x": 454.0192413330078,
+        "x": 469.0192413330078,
         "y": 1092.0
       },
       "ui_locked": false,
@@ -92,7 +92,7 @@
     },
     {
       "center": {
-        "x": 450.0,
+        "x": 465.0,
         "y": 1077.0
       },
       "ui_locked": false,
@@ -105,7 +105,7 @@
     },
     {
       "center": {
-        "x": 454.0192413330078,
+        "x": 469.0192413330078,
         "y": 1062.0
       },
       "ui_locked": false,
@@ -118,21 +118,8 @@
     },
     {
       "center": {
-        "x": 465.0,
-        "y": 1051.019287109375
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": true,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
         "x": 480.0,
-        "y": 1047.0
+        "y": 1051.019287109375
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -145,6 +132,19 @@
     {
       "center": {
         "x": 495.0,
+        "y": 1047.0
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 510.0,
         "y": 1051.019287109375
       },
       "ui_locked": false,
@@ -157,7 +157,7 @@
     },
     {
       "center": {
-        "x": 505.9807586669922,
+        "x": 520.9807586669922,
         "y": 1062.0
       },
       "ui_locked": false,

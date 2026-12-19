@@ -1,6 +1,6 @@
-' Put in front of every ball test: starts a game and hands over the ball in play. No ball save, and balls for as long as the test runs.
+' Put in front of every ball test: starts a game and hands over the ball in play. No ball save, no show at the end of a ball, and balls for as long as the test runs.
 Dim PTgoNext, PTsettled
-PTgoNext = 0 : PTsettled = False : BallSaveSeconds = 0
+PTgoNext = 0 : PTsettled = False : BallSaveSeconds = 0 : BallEndShow = False
 CreateGlfInput 99        'GLF only takes numbers later that it has seen before it starts
 Function PTLive         'the ball in play: not the captive pair, and not under the apron
 	Dim b

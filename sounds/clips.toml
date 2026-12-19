@@ -67,6 +67,13 @@ cuts = [[0.0, 1.6]]
 fade = 0.3
 
 [[clips]]
+name = "SFX_BallEnd"
+raw = "freesound_community-game-over-arcade-6435.mp3"
+cuts = [[0.0, 1.39]]
+reverb = 0.35
+tail = 2.0
+
+[[clips]]
 name = "SFX_Slam"
 raw = "floraphonic-metal-slam-5-189786.mp3"
 cuts = [[0.0, 1.2]]

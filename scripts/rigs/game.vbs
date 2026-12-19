@@ -4,7 +4,10 @@ PTnudge = 0 : PTclock = 0 : PTslow = 0 : PTworst = 0 : PTframes = 0
 Dim PTpath, PTlog
 PTpath = "" : PTlog = 0
 Dim PTstate, PTt, PTdead, PTwhere, PTbad, PTturns, PTsaves, PTb, PTpts, PTwarn
-BallSaveSeconds = 10
+BallSaveSeconds = 10 : BallEndShow = True
+Dim PTsteps, PTstep, PTends, PTshown, PTendAt, PTendMs          'what the panel says at the end of a ball, without the counting
+PTsteps = "" : PTends = 0 : PTstep = 0 : PTshown = "" : PTendAt = 0 : PTendMs = 0
+Const PTbonus = 6000             '3 gems at 2X, for the second ball of player 1
 PTstate = "boot" : PTt = 0 : PTdead = 30000 : PTbad = 0 : PTturns = "" : PTsaves = 0 : PTpts = 0 : PTwarn = 0
 Const PTwantTurns = " 1/1 2/1 1/2 2/2 1/3 2/3"
 Sub PTCheck(ok, what)
@@ -56,6 +59,14 @@ Sub PT
 		PTlog = GameTime + 100
 		If Not PTLive Is Nothing Then PTpath = Right(PTpath & " " & Round(PTLive.X) & "," & Round(PTLive.Y) & "," & Round(PTLive.Z), 300)
 	End If
+	If EndStep <> PTstep Then
+		If PTstep = 0 Then PTsteps = "" : PTendAt = GameTime
+		If EndStep = 0 Then PTendMs = GameTime - PTendAt
+		PTstep = EndStep : If EndStep > 0 And EndStep <> 4 Then PTsteps = PTsteps & EndText & "|"
+		If EndStep = 1 And SfxName = "SFX_BallEnd1" Then PTends = PTends + 1
+		If EndStep = 1 And Right(PTturns, 4) = " 2/2" Then Table1_KeyDown LeftFlipperKey : Table1_KeyDown RightFlipperKey
+	End If
+	If EndStep = 4 And PanelScore.Text <> ScoreString(EndFrom) And PanelScore.Text <> ScoreString(EndFrom + EndPoints) Then PTshown = PanelScore.Text & " " & PanelMessage.Text
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "boot"
@@ -80,6 +91,7 @@ Sub PT
 				PTCheck PTCrystals = 0, "all crystals are back to normal, " & PTCrystals & " are not"
 			End If
 			If GetPlayerState("ball") <= 2 Then PTCheck UBound(Split(PTLit, " Gem")) = 2, "two gems for this player:" & PTLit
+			If turn = " 2/1" Or turn = " 1/2" Then PTCheck MessageText = "PLAYER " & GetPlayerState("number"), "the panel calls " & MessageText
 			PTpts = GetPlayerState("score") : PTTo "settle", 1200
 		Case "settle" : Set PTb = PTLive : PTb.VelY = -60 : PTTo "plunged", 0       'a real plunge: GLF has to see it leave the lane
 		Case "plunged"
@@ -107,7 +119,8 @@ Sub PT
 			PTTo "drain", 300
 		Case "drain"
 			If PTLive Is Nothing Then Exit Sub
-			PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
+			If Right(PTturns, 4) = " 1/2" Then SetPlayerState "gems_ball", 3 : SetPlayerState "bonus_x", 2
+			PTsteps = "" : PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
 		Case "tilt"
 			If Not glf_gameTilted Then
 				If Not PTLive Is Nothing Then If PTLive.Y > 1200 Then PTPut 450, 500, 0, 0
@@ -118,18 +131,30 @@ Sub PT
 			PTFlip False, "flippers are off after a tilt"
 			PTpts = GetPlayerState("score") : AddScore 1000
 			PTCheck GetPlayerState("score") = PTpts, "no score after a tilt"
-			PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
+			PTsteps = "" : PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
 		Case "ended"
+			If glf_gameStarted And Not BallAtPlunger Then Exit Sub
+			Select Case Right(PTturns, 4)
+				Case " 1/1" : PTCheck PTsteps = "BALL 1 OVER|TOTAL SCORE|", "end of the ball: " & PTsteps & " " & PTendMs & " ms"
+				Case " 2/1" : PTCheck PTsteps = "", "nothing after a tilt: " & PTsteps
+				Case " 1/2" : PTCheck PTsteps = "BALL 2 OVER|3 GEMS  3,000|BONUS 2X  6,000|TOTAL SCORE|", "with a bonus: " & PTsteps & " " & PTendMs & " ms"
+					PTCheck PTshown <> "", "the bonus runs into the score: " & PTshown
+				Case " 2/2" : PTCheck PTsteps = "BALL 2 OVER|TOTAL SCORE|" And PTendMs < 2500, "both flippers skip it: " & PTsteps & " " & PTendMs & " ms"
+					Table1_KeyUp LeftFlipperKey : Table1_KeyUp RightFlipperKey
+				Case Else : PTCheck PTsteps = "BALL 3 OVER|FINAL SCORE|", "the last ball: " & PTsteps & " " & PTendMs & " ms"
+			End Select
 			If Not glf_gameStarted Then
 				PTCheck PTturns = PTwantTurns, "turns" & PTturns
 				PTCheck PTsaves = 5, "saves " & PTsaves
+				PTCheck PTends = 5, "the sound played at the end of " & PTends & " balls, not after the tilt"
 				PTTo "over", 1500
 			ElseIf BallAtPlunger Then
 				PTTo "serve", 0
 			End If
 		Case "over"
 			If PTTrough < 3 Then Exit Sub
-			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & PanelScores(0).Text & " and " & PanelScores(1).Text
+			PTCheck PanelMessage.Text = "GAME OVER", "the panel says " & PanelMessage.Text
+			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE + PTbonus And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & PanelScores(0).Text & " and " & PanelScores(1).Text
 			PTCheck PanelAttract.Visible And PanelScores(1).Visible And PanelScores(1).Text = ScoreString(3 * PTS_LANE), "the panel shows them too"
 			PTFlip False, "flippers are off after the game"
 			PTCheck AttractTimer.Enabled And PTLit <> "", "the show is back"

@@ -45,20 +45,21 @@ Sub PT
 	If Not PTReady And PTstate <> "next" And PTstate <> "end" Then Exit Sub
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
-		Case "deal"             'deal many sets: 2 or 3 gems, and at most one of them for the upper flipper
+		Case "deal"             'deal many sets of 3 gems, with at most one of them for the upper flipper
 			Dim sets(6), both : both = 0
 			For i = 1 To 400
-				SetPlayerState "gems_lit", 0 : GemsAdd : n = PTCount(PTMask) : sets(n) = sets(n) + 1
+				SetPlayerState "gems_lit", 0 : GemsDeal 3 : n = PTCount(PTMask) : sets(n) = sets(n) + 1
 				If (PTMask And 12) = 12 Then both = both + 1
 			Next
-			PTCheck sets(2) + sets(3) = 400 And sets(2) > 130 And sets(3) > 130, "sets of 2: " & sets(2) & ", of 3: " & sets(3)
+			PTCheck sets(3) = 400, "always 3 gems: " & sets(3)
 			PTCheck both = 0, "never both upper flipper shots"
-			SetPlayerState "gems_lit", 0 : For i = 1 To 400 : GemsAdd : Next
-			PTCheck PTMask = 63, "gems add up to all six and stop there"
+			SetPlayerState "gems_lit", 0 : GemsDeal 2 : PTCheck PTCount(PTMask) = 2, "2 gems"
+			GemsDeal 3 : PTCheck PTCount(PTMask) = 5, "and 3 more"
+			GemsDeal 3 : GemsDeal 2 : PTCheck PTMask = 63, "gems add up to all six and stop there"
 			SetPlayerState "gems_lit", 0 : GemsShow : PTCheck PTShown = 0, "all dark again"
 			last = -1 : same = 0 : mixed = 0
 			For i = 1 To 300                                    'a new set each time: one color, not the last one
-				SetPlayerState "gems_lit", 0 : GemsAdd : was = -1
+				SetPlayerState "gems_lit", 0 : GemsDeal 3 : was = -1
 				For n = 0 To 5
 					If GemIsLit(n) Then
 						If was >= 0 And GemPainted(n) <> was Then mixed = mixed + 1
@@ -69,7 +70,7 @@ Sub PT
 				last = was : seen(was) = seen(was) + 1
 			Next
 			PTCheck same = 0 And mixed = 0 And seen(0) > 60 And seen(1) > 60 And seen(2) > 60, "gold, green, blue: " & seen(0) & ", " & seen(1) & ", " & seen(2) & ", never mixed or twice in a row"
-			SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", last : GemsShow : GemsAdd
+			SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", last : GemsShow : GemsDeal 1
 			For n = 1 To 5 : If GemIsLit(n) Then was = GemPainted(n)
 			Next
 			PTCheck GemPainted(0) = last And was <> last, "an added gem has its own color, the old one keeps its color"
@@ -102,11 +103,14 @@ Sub PT
 			If PTi < 2 Then PTCheck DigLights(PTi).State = 1 And DigTargets(PTi).IsDropped, "and lights its letter"
 			PTi = PTi + 1 : PTstate = "dig"
 		Case "bank"
-			PTlit = PTMask : PTCheck PTCount(PTlit) >= 2 And PTShown = PTlit, "gems lit: " & PTCount(PTlit) & ", number " & PTlit
+			PTlit = PTMask : PTCheck PTCount(PTlit) = 3 And PTShown = PTlit, "gems lit: " & PTCount(PTlit) & ", number " & PTlit
 			PTPut 450, 700, 0, 0 : PTTo "up", 1500
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
 			PTCheck DigD.State + DigI.State + DigG.State = 0, "and its letters are dark"
+			SetPlayerState "gems_lit", 1 : GemsShow : PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTTo "mill", 1000
+		Case "mill"
+			PTCheck PTCount(PTMask) = 3 And GemIsLit(0) And PTShown = PTMask, "the stamp mill adds 2 gems to the one that was lit"
 			For i = 0 To 5 : SetPlayerState "gem_color" & i, i Mod 3 : Next
 			SetPlayerState "extra_balls", 0 : SetPlayerState "extra_lit", 1 : HoistShow : ShootAgainRest
 			SetPlayerState "cart", 0 : SetPlayerState "gem_sets", 0

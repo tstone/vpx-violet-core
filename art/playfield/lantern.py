@@ -12,12 +12,12 @@ import gems
 HERE = Path(__file__).resolve().parent
 TABLE = HERE.parents[1] / "table"
 RAW, CUT = HERE.parent / "raw" / "set5" / "lantern.png", HERE.parent / "props" / "lantern.png"
-LEAN = 12                                           # degrees clockwise, to balance the slanted lanes on the left
-MIDDLE, TOP, HEIGHT = 483, 756, 291                 # where the leaning lantern stands, in table units: the middle of its glass, its top, its height
+LEAN = 7                                            # degrees clockwise, to balance the slanted lanes on the left
+MIDDLE, TOP, HEIGHT = 484, 759, 286                 # where the leaning lantern stands, in table units: the middle of its glass, its top, its height
 # the bonuses stand under the lantern, the bad news apart from them: x, y, radius, corners, text or number of flames, color
 SIGNS = {"LampDark": (602, 934, 24, 4, "TOO\nDARK", (255, 40, 30)),
-         "LampTen": (423, 1065, 22, 40, 1, (255, 160, 30)),
-         "LampFifteen": (480, 1077, 22, 40, 2, (255, 160, 30))}
+         "LampTen": (437, 1070, 22, 40, 1, (255, 160, 30)),
+         "LampFifteen": (495, 1077, 22, 40, 2, (255, 160, 30))}
 FLAME = (0, 8)                                      # from the middle of the glass to the middle of the flame
 
 def sign(name, grow=0):
@@ -85,6 +85,29 @@ def drop(X, Y, wide, up, down, at=0):               # the shape of a flame, 0 to
     t = np.clip((Y - at + up) / (up + down), 1e-4, 1)
     edge = wide * 1.9 * t ** 1.15 * np.sqrt(1 - t) + 2.2 * np.sin(t * 5) * (1 - t)
     return np.where((Y > at - up) & (Y < at + down), np.clip((edge - np.abs(X + 1.6 * np.sin(t * 4))) / 1.6, 0, 1), 0)
+
+# the flame on the bonus inserts: half its width is 1, and y goes down. A corner is a point that is given twice.
+FIRE = [(.12, -1.5), (.12, -1.5), (.30, -.95), (.72, -.45), (.95, .10), (.85, .62), (.48, .95), (0, 1.05), (-.48, .95), (-.86, .62), (-.95, .12),
+        (-.78, -.32), (-.62, -.72), (-.62, -.72), (-.42, -.28), (-.26, -.22), (-.26, -.22), (-.20, -.70), (-.06, -1.12)]
+HEART = [(.02, -.22), (.02, -.22), (.22, .10), (.42, .40), (.36, .74), (0, .90), (-.36, .74), (-.42, .40), (-.20, .10)]
+
+def curve(points, n=12):                            # a smooth closed line through the points
+    p, out = np.array(points, float), []
+    for i in range(len(p)):
+        a, b, c, d = (p[(i + k) % len(p)] for k in (-1, 0, 1, 2))
+        if np.allclose(b, c):
+            continue
+        for t in np.arange(n) / n:
+            out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out
+
+def fire(flames, size=512, half=50):                # dark flames with a bright heart: 0 dark, 1 clear
+    from PIL import Image, ImageDraw
+    big = Image.new("L", (size * 4, size * 4), 255)
+    for at, wide in flames:
+        for shape, ink in ((FIRE, 0), (HEART, 255)):
+            ImageDraw.Draw(big).polygon([((at + x * wide) / half * size * 2 + size * 2, (1.8 + y * wide) / half * size * 2 + size * 2) for x, y in curve(shape)], fill=ink)
+    return np.asarray(big.resize((size, size), Image.LANCZOS), np.float32) / 255
 
 def grid(middle, half, size=512):
     g = ((np.arange(size) + .5) / size * 2 - 1) * half
@@ -159,10 +182,7 @@ def make():
         dist = distance(points, X, Y)
         rays = .84 + .16 * np.cos(32 * np.arctan2(Y - y, X - x)) * np.clip(np.hypot(X - x, Y - y) / 8, 0, 1)
         if isinstance(text, int):
-            clear = np.ones(X.shape)
-            for at in (0,) if text == 1 else (-7.6, 7.6):
-                U, V, s = X - x - at, Y - y - 4, 1.0 if text == 1 else .8
-                clear -= drop(U / s, V / s, 9, 18, 10) * (1 - drop(U / s, V / s, 3.6, 6, 7, 1))     # a dark flame with a bright heart
+            clear = fire([(0, 12)] if text == 1 else [(-8.6, 8.2), (8.6, 8.2)])
         else:
             word = Image.new("L", (512, 512))
             lines = text.split("\n")
