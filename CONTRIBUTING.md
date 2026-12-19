@@ -48,7 +48,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
-| `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table. Needs Edge or Chrome |
+| `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
 | `release` | Maintainers only, see below |
 
 On Windows, `test` and `capture` run VPX on a hidden desktop, so you can keep working. On other systems a window opens.
@@ -66,7 +66,7 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 | `dmd/` | Pictures and fonts of the score panel, made by `uv run art/dmd/build.py`. The script draws the score on them: see `PanelDraw` in `script.vbs` |
 | `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces |
-| `art/playfield/` | The script that composes the playfield print, and its data |
+| `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |

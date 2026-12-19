@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "pillow", "soundfile"]
+# dependencies = ["numpy", "pillow", "scipy", "soundfile"]
 # ///
 """Build, test and release Violet Core.
 
@@ -367,7 +367,11 @@ def render_art(a):
     print(f"rendered {png}")
     if a.apply:
         to = TABLE / "images" / "Playfield_Art.jpg"
+        before = Image.open(to).convert("RGB")
         Image.open(png).convert("RGB").save(to, quality=93)
+        sys.path.insert(0, str(ART))
+        from relight import relight
+        print(f"updated the baked light in {relight(TABLE, before, Image.open(to))} pictures")
         print(f"put it in the table: {to}")
 
 def make_sounds(a):

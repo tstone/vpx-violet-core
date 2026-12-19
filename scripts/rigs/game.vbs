@@ -82,7 +82,7 @@ Sub PT
 			If PTturns = " 1/1 2/1" Then
 				PTwarn = 0 : PTTo "tilt", 0
 			Else
-				PTCheck ShootAgain.State = 2, "ball save light blinks" : PTPut 480, 1780, 10, 8 : PTTo "saved", 1500
+				PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 250, "ball save light flashes" : PTPut 480, 1780, 10, 8 : PTTo "saved", 1500
 			End If
 		Case "saved"
 			If PTLive Is Nothing Then Exit Sub
@@ -124,6 +124,17 @@ Sub PT
 		Case "again"
 			If Not BallAtPlunger Then Exit Sub
 			PTCheck UBound(glf_playerState.Keys()) = 0 And GetPlayerState("score") = 0, "a new game starts clean"
+			PTTo "launch", 1200
+		Case "launch" : Set PTb = PTLive : PTb.VelY = -50 : PTTo "flying", 0
+		Case "flying"
+			If PTLive.Y > 1500 Then Exit Sub
+			PTwarn = GameTime : PTnudge = 0 : PTTo "saving", 0
+		Case "saving"           'nobody drains this time: the light flashes, hurries and goes out
+			If PTLive.Y > 1200 Then PTPut 450, 500, 0, 0
+			If PTnudge = 0 And GameTime > PTwarn + 4000 Then PTnudge = 1 : PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 250, "ball save flashes after 4 seconds"
+			If PTnudge = 1 And GameTime > PTwarn + 8500 Then PTnudge = 2 : PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 100, "faster after 8.5 seconds"
+			If GameTime < PTwarn + 11000 Then Exit Sub
+			PTCheck ShootAgain.State = 0, "and is out after 11 seconds"
 			Debug.Print "PT frames " & PTframes & ", slower than 25 ms: " & PTslow & ", worst " & Round(PTworst) & " ms"
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select

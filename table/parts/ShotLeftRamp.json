@@ -1,8 +1,8 @@
 {
   "$type": "light",
   "center": {
-    "x": 353.0,
-    "y": 464.0
+    "x": 371.0,
+    "y": 481.3
   },
   "timer_enabled": false,
   "timer_interval": 100,
@@ -14,8 +14,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 413.0,
-        "y": 464.0
+        "x": 431.0,
+        "y": 481.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -27,8 +27,8 @@
     },
     {
       "center": {
-        "x": 404.9615173339844,
-        "y": 494.0
+        "x": 422.9615173339844,
+        "y": 511.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -40,8 +40,8 @@
     },
     {
       "center": {
-        "x": 383.0,
-        "y": 515.9615478515625
+        "x": 401.0,
+        "y": 533.2615478515625
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -53,8 +53,8 @@
     },
     {
       "center": {
-        "x": 353.0,
-        "y": 524.0
+        "x": 371.0,
+        "y": 541.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -66,8 +66,8 @@
     },
     {
       "center": {
-        "x": 323.0,
-        "y": 515.9615478515625
+        "x": 341.0,
+        "y": 533.2615478515625
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -79,8 +79,8 @@
     },
     {
       "center": {
-        "x": 301.0384826660156,
-        "y": 494.0
+        "x": 319.0384826660156,
+        "y": 511.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -92,8 +92,8 @@
     },
     {
       "center": {
-        "x": 293.0,
-        "y": 464.0
+        "x": 311.0,
+        "y": 481.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -105,8 +105,8 @@
     },
     {
       "center": {
-        "x": 301.0384826660156,
-        "y": 434.0
+        "x": 319.0384826660156,
+        "y": 451.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -118,8 +118,8 @@
     },
     {
       "center": {
-        "x": 323.0,
-        "y": 412.0384826660156
+        "x": 341.0,
+        "y": 429.33848266601564
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -131,8 +131,8 @@
     },
     {
       "center": {
-        "x": 353.0,
-        "y": 404.0
+        "x": 371.0,
+        "y": 421.3
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -144,8 +144,8 @@
     },
     {
       "center": {
-        "x": 383.0,
-        "y": 412.0384826660156
+        "x": 401.0,
+        "y": 429.33848266601564
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -157,8 +157,8 @@
     },
     {
       "center": {
-        "x": 404.9615173339844,
-        "y": 434.0
+        "x": 422.9615173339844,
+        "y": 451.3
       },
       "ui_locked": false,
       "ui_visible": true,

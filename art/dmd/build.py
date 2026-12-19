@@ -73,7 +73,21 @@ def font(name, size, chars, top, bottom, rim):
         f'page id=0 file="{name}.png"', f"chars count={len(rows)}", *rows]) + "\n", encoding="ascii", newline="\n")
     print(f"{name}: sheet {sheet.size}, line {line}, figure {widths.get('0')}")
 
+def gem(name, colour, dim=1.0):
+    """A cut gem, the shape of the inserts on the playfield."""
+    k, shape = 8, [(-11, 15), (11, 15), (19, 5), (0, -19), (-19, 5)]
+    facets = (([(-11, 15), (11, 15), (8, 5), (-8, 5)], 1.25), ([(-19, 5), (-11, 15), (-8, 5)], .95), ([(19, 5), (11, 15), (8, 5)], .75),
+              ([(-19, 5), (-8, 5), (0, -19)], 1.05), ([(-8, 5), (8, 5), (0, -19)], .85), ([(8, 5), (19, 5), (0, -19)], .6))
+    at = lambda points, grow=1: [((26 + x * grow) * k, (24 - (y + 1) * grow) * k) for x, y in points]
+    im = Image.new("RGBA", (52 * k, 48 * k), (16, 8, 28, 0))
+    draw = ImageDraw.Draw(im)
+    draw.polygon(at(shape, 1.22), fill=(16, 8, 28, 255))
+    for points, light in facets:
+        draw.polygon(at(points), fill=tuple(min(255, int((c + max(0, light - 1) * 200) * min(light, 1) * dim)) for c in colour))
+    im.resize((68, 63), Image.LANCZOS).save(OUT / f"gem_{name}.png", optimize=True)
+
 OUT.mkdir(exist_ok=True)
+gem("gold", (255, 180, 40)); gem("green", (60, 235, 85)); gem("blue", (60, 150, 255)); gem("off", (120, 105, 140), .45)
 panel(True).save(OUT / "attract.png", optimize=True)
 panel(False).save(OUT / "game.png", optimize=True)
 VIOLET, AMBER, PALE = ((226, 190, 255), (150, 88, 226)), ((255, 226, 150), (240, 140, 40)), ((240, 232, 250), (186, 170, 214))

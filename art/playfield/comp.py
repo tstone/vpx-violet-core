@@ -2,6 +2,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from route import R_
 from flux import well
+import gems
 shots=json.load(open(A+'/data/shots43.json'))
 near=lambda x,y:float(np.hypot(*(R_-(x,y)).T).min())
 I=json.load(open(A+'/../raw/set1/cut/index.json')); INS=json.load(open(A+'/data/ins42.json')); R=random.Random(4)
@@ -83,7 +84,7 @@ def wob(a):
 crack=''
 # --- crystals, props
 cr=''.join(G('ds',img('crystal1_'+c,ar[c][0]+dx,ar[c][1]+dy,w,rot,fp)) for c,dx,dy,w,rot,fp in(('cobalt',0,-2,262,180,False),('teal',-14,-4,300,-14,True),('violet',14,-4,300,14,False)))
-sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',806,700,58,10),('cobalt',800,420,60,70),('teal',368,1122,42,20),('violet',566,1120,42,-20),('cobalt',540,822,48,30),('violet',268,1690,52,30),('teal',606,1690,54,-10))))
+sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70),('teal',368,1122,42,20),('violet',566,1120,42,-20),('cobalt',540,822,48,30),('violet',268,1690,52,30),('teal',606,1690,54,-10))))
 BR='style="filter:brightness(1.25) saturate(1.12)"'
 pr=G('ds',img('new8_1',462,806,50,0,False,None,BR)+img('new10_4',655,1452,74,0))+G('ds',img('props1_5',458,1728,122,38)+img('props1_5',416,1728,122,-38,True))
 plank=G('ds',img('props3_0',437,1596,66,90.6,False,290))
@@ -114,7 +115,7 @@ def beam(x,y,l,rot,w=17):
 RB=random.Random(5)
 def marks():
     o='<image href="../props/rope43.png" x="0" y="740" width="952" height="240" preserveAspectRatio="none" style="filter:brightness(1.15)"/>'
-    o=G('ds',o+img('props0_4',320,942,60,-30))
+    o=G('ds',o+img('props0_4',416,936,56,-30))
     P=[]; Q=random.Random(9)
     for cx,n in((532,30),(634,24)):
         for k in range(n): t=Q.random()**1.5; P.append((cx+Q.uniform(-24,24)*(1-.4*t),352+t*165,Q.uniform(26,50)*(1-.62*t)))
@@ -123,7 +124,7 @@ def marks():
     o+=G('ds',img('new9_3',531,497,150,122,False,None,TB)+beam(716,628,128,15)+beam(735,646,112,20.5,15))
     o+=G('ds2',img('props0_6',656,686,34,-52.5,False,134,'style="filter:brightness(1.75) saturate(.95)"'))
     ol=' '.join(f'drop-shadow({a}px {b}px 0 #0a070c)' for a,b in((2.4,0),(-2.4,0),(0,2.4),(0,-2.4)))
-    o+=G('ds',img('props0_2',458,566,122,-46,False,168,f'style="filter:brightness(1.75) saturate(.8) {ol}"'))
+    o+=G('ds',img('props0_2',520,636,122,-46,False,168,f'style="filter:brightness(1.75) saturate(.8) {ol}"'))
     return o
 KEY=os.environ.get('KEY','wb')
 def seat():
@@ -132,6 +133,7 @@ def seat():
         if 'rad' in d:
             c=lambda r,f:f'<circle cx="{d["x"]}" cy="{d["y"]}" r="{r}" fill="{f}"/>'; bl+=c(d['rad']+6.6,'#07050a'); wh+=c(d['rad']+3.2,'#fff')+c(d['rad']+.6,INK)
         else: q=[(d['x']+a,d['y']+b) for a,b in d['pts']]; bl+=P(q,'#07050a','#07050a',13.5); wh+=P(q,'#fff','#fff',6.6)+P(q,INK,INK,1.4)
+    for g in gems.places().values(): q=gems.outline(*g); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
     for n,(sz,c,x,y,h) in shots.items():
         l,w=(40,23) if sz=='Large' else (27,16.5); a=math.radians(h); u=np.array((math.sin(a),-math.cos(a))); v=np.array((-u[1],u[0])); e=np.array((x,y)); T=[e+u*l,e-u*l+v*w,e-u*l-v*w]; big=sz=='Large'; bl+=P(T,'#07050a','#07050a',(21.5 if big else 18) if KEY=='wb' else (17 if big else 14)); wh+=P(T,'#fff','#fff',10 if big else 8.5)+P(T,INK,INK,2.5) if KEY=='wb' else ''
     return f'<g opacity=".8" filter="url(#sh)">{o}{bl}</g>'+bl+o+wh

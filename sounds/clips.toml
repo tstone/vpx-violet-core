@@ -61,6 +61,12 @@ reverb = 0.5
 tail = 1.2
 
 [[clips]]
+name = "SFX_Gem"
+raw = "koiroylers-sparkle-355937.mp3"
+cuts = [[0.0, 1.6]]
+fade = 0.3
+
+[[clips]]
 name = "SFX_Slam"
 raw = "floraphonic-metal-slam-5-189786.mp3"
 cuts = [[0.0, 1.2]]
