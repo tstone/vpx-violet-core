@@ -201,7 +201,6 @@
     "Ramp15",
     "Ramp16",
     "Ramp17",
-    "BallRelease",
     "Wall5bottom",
     "Wall15",
     "BallControlTimer",
@@ -723,7 +722,15 @@
     "Decal001",
     "TriggerLF",
     "TriggerRF",
-    "CorTimer"
+    "CorTimer",
+    "swTrough1",
+    "swTrough2",
+    "swTrough3",
+    "TroughWallLow",
+    "TroughWallHigh",
+    "TroughDoor",
+    "Glf_GameTimer",
+    "ScoreTimer"
   ],
   "collections": [
     "GI",
@@ -736,7 +743,11 @@
     "Metals2",
     "Gates",
     "dPosts",
-    "dSleeves"
+    "dSleeves",
+    "glf_lights",
+    "glf_switches",
+    "glf_slingshots",
+    "glf_spinners"
   ],
   "custom_tags": {}
 }

@@ -1,8 +1,8 @@
 {
   "$type": "kicker",
   "center": {
-    "x": 840.8784790039063,
-    "y": 1844.4580078125
+    "x": 747.069,
+    "y": 1895.923
   },
   "timer_enabled": false,
   "timer_interval": 100,

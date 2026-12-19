@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "Violet Core"
 TABLE, BACKGLASS, ART = ROOT / "table", ROOT / "backglass", ROOT / "art" / "playfield"
+GLF = ROOT / "scripts" / "vpx-glf.vbs"     # the game library; VPX looks next to the table, then in a scripts folder there
 WORK = ROOT / ".work"      # scratch space, not checked in
 DIST = ROOT / "dist"       # built files, not checked in
 BUILT = DIST / f"{NAME}.vpx"
@@ -28,7 +29,7 @@ VPX_URL = f"https://github.com/vpinball/vpinball/releases/download/v10.9.0-7328-
 VPX_SHA256 = "bd078e4e521caf45343747c940f2b003a9378ebe70f330904987cadacdfc1430"
 
 # Highest ball position (maxZ) each ball test should reach, in order
-EXPECTED = {"plunge": [55, 65, 79], "reverse-ramp": [80, 80]}
+EXPECTED = {"plunge": [65, 79, 83], "reverse-ramp": [80, 80]}
 
 
 class Stop(Exception):
@@ -201,7 +202,7 @@ def build(a):
     convert(source, BUILT)
     write(BUILT_MARK, sha256(BUILT))
     files = [BUILT]
-    for f in sorted(BACKGLASS.iterdir()):
+    for f in [*sorted(BACKGLASS.iterdir()), GLF]:
         files.append(Path(shutil.copy2(f, DIST)))
     print(f"built {BUILT}  {mb(BUILT)}")
     if a.zip:
@@ -259,13 +260,15 @@ def test(a):
     hook = b"Cor.Update: End Sub"
     if hook not in script:
         raise Stop(f"script.vbs no longer has the line the ball tests hook into ({hook.decode()})")
-    (table / "script.vbs").write_bytes(script.replace(hook, b"Cor.Update: PT: End Sub") + b"\r\n" + rig.read_bytes())
+    (table / "script.vbs").write_bytes(script.replace(hook, b"Cor.Update: PT: End Sub") + b"\r\n"
+                                       + (rig.parent / "_start.vbs").read_bytes() + b"\r\n" + rig.read_bytes())
     vpx, log = WORK / "test.vpx", WORK / "prefs" / "vpinball.log"
     convert(table, vpx)
+    shutil.copy2(GLF, WORK)
     remove(log)
     lines = lambda: log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
-    play(["-Play", vpx], a.seconds, done=lambda: any("PT DONE" in x for x in lines()))
-    found, failed, heights = False, False, []
+    play(["-Play", vpx], a.seconds, done=lambda: any(re.search("PT DONE|(Compile|Runtime) error", x) for x in lines()))
+    found, failed, heights, errors = False, False, [], set()
     for line in lines():
         if m := re.search(r"(?<![A-Za-z])PT [^\r\n]*", line):
             print(m[0])
@@ -273,12 +276,16 @@ def test(a):
             failed |= "PT FAIL" in line
             if h := re.search(r"PT test \d+ maxZ=(-?\d+)", line):
                 heights.append(int(h[1]))
-        elif re.search(r"script error|runtime error", line, re.I):
-            print(line)
+        elif m := re.search(r"(script|runtime|compile) error.*", line, re.I):
+            if m[0] not in errors:      # an error in a timer repeats all the time
+                errors.add(m[0])
+                print(line)
     if not found:
         raise Stop(f"the test did not finish; see {log}")
     if failed:
         raise Stop("see the PT FAIL lines above")
+    if errors:
+        raise Stop("see the script errors above")
     want = EXPECTED.get(a.rig)
     if want and (len(want) != len(heights) or any(abs(w - h) > 2 for w, h in zip(want, heights))):
         raise Stop(f"ball heights {heights}, expected about {want}")
@@ -294,6 +301,7 @@ def capture(a):
     write(table / "table.json", text)
     vpx, shots = WORK / "capture.vpx", WORK / "Capture"
     convert(table, vpx)
+    shutil.copy2(GLF, WORK)
     remove(shots)
     play(["-CaptureAttract", 3, 10, vpx, "noloop"], 60)
     frames = sorted(shots.glob("VPX_Capture_Playfield_*.qoi"))

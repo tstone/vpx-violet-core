@@ -9,13 +9,9 @@ Function PTAlong(b)
 End Function
 Sub PT
 	Dim a, b, d
-	If GameTime < 1200 Then Exit Sub
+	If Not PTReady Then Exit Sub
 	If PTs = 0 Then
-		a = GetBalls
-		For Each b In a
-			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then Set PTb = b : PTs = 1
-		Next
-		If PTs = 0 Then Debug.Print "PT no spare ball, total " & (UBound(a) + 1) : Set PTb = Kicker001.CreateBall : Kicker001.Kick 0, 0 : PTs = 1
+		Set PTb = PTLive : PTs = 1
 		Debug.Print "PT captive rests at " & Round(CapS, 1) & " z " & Round(CaptiveBall.Z, 1)
 	End If
 	d = CapS : If d > PTcap Then PTcap = d

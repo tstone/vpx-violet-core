@@ -31,6 +31,8 @@ Edit the files in `table/` and build again, or use the VPX editor:
 4. `uv run scripts/vc.py test` checks that the plunger still sends the ball where it should.
 5. Commit, and open a pull request.
 
+To try the table without building it, choose **Open Pack Folder** in VPX 10.9 and pick the `table/` folder.
+
 `build` stops if the built table has edits you have not unpacked, and `unpack` stops if `table/` has uncommitted changes,
 so neither one overwrites your work.
 
@@ -43,7 +45,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table. Needs Edge or Chrome |
@@ -52,6 +54,8 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 On Windows, `test` and `capture` run VPX on a hidden desktop, so you can keep working. On other systems a window opens.
 
 To add a ball test, copy `scripts/rigs/plunge.vbs` and change its shots (`PTShoot x, y, speed x, speed y`).
+`_start.vbs` goes in front of every test: `PTReady` starts a game and `PTLive` is the ball in play. Let a ball roll off a switch
+before you move it, or VPX thinks it is still there and that ball won't trigger the switch again.
 
 ## What is where
 
@@ -63,7 +67,18 @@ To add a ball test, copy `scripts/rigs/plunge.vbs` and change its shots (`PTShoo
 | `art/playfield/` | The script that composes the playfield print, and its data |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
-| `scripts/` | `vc.py`, the ball tests, and the VPX settings the tests use |
+| `scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |
+
+## Game
+
+Players, balls, the trough, ball save and tilt are run by the [VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf)
+(GLF). `scripts/vpx-glf.vbs` is a fixed copy; the top of the file says which version, and what was changed in it. `build` puts it next
+to the table, where the table script loads it. If you open the `table/` folder itself in VPX, it is read from `scripts/`. Its settings for this table are in `table/script.vbs`, under "Game", together with
+the points. GLF saves the last scores in `VioletCore_glf.ini`.
+
+The trough is under the apron: kickers `swTrough1` to `swTrough3`, in a line from the drain to the plunger lane. GLF kicks the balls
+along it at a fixed angle, so keep them in line. GLF has its own `Hit` and `UnHit` code for `Drain`, the trough kickers and everything
+in the `glf_switches` collection, so `table/script.vbs` can't have those.
 
 ## Sounds
 

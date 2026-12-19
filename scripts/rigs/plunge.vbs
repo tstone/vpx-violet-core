@@ -9,13 +9,9 @@ Function PTAlong(b)
 End Function
 Sub PT
 	Dim a, b, d
-	If GameTime < 1200 Then Exit Sub
+	If Not PTReady Then Exit Sub
 	If PTs = 0 Then
-		a = GetBalls
-		For Each b In a
-			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then Set PTb = b : PTs = 1
-		Next
-		If PTs = 0 Then Debug.Print "PT no spare ball, total " & (UBound(a) + 1) : Set PTb = Kicker001.CreateBall : Kicker001.Kick 0, 0 : PTs = 1
+		Set PTb = PTLive : PTs = 1
 		Debug.Print "PT captive rests at " & Round(CapS, 1) & " z " & Round(CaptiveBall.Z, 1)
 	End If
 	d = CapS : If d > PTcap Then PTcap = d
@@ -29,9 +25,9 @@ Sub PT
 	If PTn > 0 Then Debug.Print "PT test " & PTn & " maxZ=" & Round(PTzm) & " captiveMax=" & Round(PTcap, 1) & " captiveNow=" & Round(CapS, 1) & " targetLit=" & PTlit & " magnetTicks=" & PTmag & " lift=" & LiftState & " path" & PTx
 	PTn = PTn + 1 : PTzm = 0 : PTcap = 0 : PTmag = 0 : PTlit = 0 : PTx = "" : PTlog = 0 : PTt = GameTime + 7000 : PTi = 0
 	Select Case PTn
-		Case 1 : PTShoot 894,1765,0,-28 : Debug.Print "PT -- plunge soft (tube down)"
-		Case 2 : PTShoot 894,1765,0,-38 : Debug.Print "PT -- plunge mid (tube down)"
-		Case 3 : PTShoot 894,1765,0,-50 : Debug.Print "PT -- plunge full (tube down)"
+		Case 1 : PTShoot 902,1765,0,-28 : Debug.Print "PT -- plunge soft (tube down)"
+		Case 2 : PTShoot 902,1765,0,-38 : Debug.Print "PT -- plunge mid (tube down)"
+		Case 3 : PTShoot 902,1765,0,-50 : Debug.Print "PT -- plunge full (tube down)"
 		Case Else : Debug.Print "PT DONE" : PTt = 1E9 : PTi = 1
 	End Select
 End Sub

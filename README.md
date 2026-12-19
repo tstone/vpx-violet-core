@@ -5,7 +5,8 @@ three crystal spires, a mine-shaft hoist, a clear ramp and a captive-ball tube.
 
 ![Violet Core with its backglass](docs/violet-core.png)
 
-**Status: early.** The layout, art and lighting are playable, but there are no rules or scoring goals yet.
+**Status: early.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, but the points are
+placeholders and there are no modes or goals yet.
 The plan is three crystals with three tiers each (nine modes), then a wizard mode.
 
 ## Play it
@@ -13,8 +14,11 @@ The plan is three crystals with three tiers each (nine modes), then a wizard mod
 1. Get [Visual Pinball X 10.9](https://github.com/vpinball/vpinball/releases).
    The table is made and tested with build `10.9.0-7328` on Windows.
 2. Download the newest `Violet-Core` zip from this repo's [Releases](../../releases) and unzip it.
-   Keep the three files together: the table, its backglass, and the backglass window settings.
+   Keep the files together: the table, its backglass, the backglass window settings, and `vpx-glf.vbs`, which runs the game.
 3. Open `Violet Core.vpx` in Visual Pinball X and press play.
+4. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
+
+Press F12 during play to choose 3 or 5 balls and how easily the table tilts.
 
 ## Report a problem
 
@@ -23,6 +27,10 @@ The plan is three crystals with three tiers each (nine modes), then a wizard mod
 - what happened, and what you expected
 - the table version (in the zip's name) and your VPX version
 - a screenshot, which helps most when a ball gets stuck or something looks wrong
+
+## Credits
+
+The game logic is the [VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf) by mpcarr, under the MIT License.
 
 ## Work on it
 

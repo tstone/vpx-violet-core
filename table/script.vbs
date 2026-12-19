@@ -20,20 +20,37 @@ ExecuteGlobal GetTextFile("controller.vbs")
 If Err Then MsgBox "You need the Controller.vbs file in order to run this table (installed with the VPX package in the scripts folder)"
 On Error Goto 0
 
-' Backglass: shows "Violet Core.directb2s", which must sit next to the table. Without that file nothing happens.
-Dim Backglass
+' The Game Logic Framework (GLF) runs the game: players, balls, ball save and tilt. VPX looks for vpx-glf.vbs
+' next to the table, or in a folder called scripts there (which is how it works from this project's table folder).
+Const cGameName = "VioletCore"  ' also the name of the small file GLF saves the last scores in
+Const tnob = 3                  ' balls in the trough
+Const lob = 2                   ' balls that never drain: the captive ball and the Newton ball
+Dim gBot, tablewidth, tableheight
+tablewidth = Table1.Width : tableheight = Table1.Height
+Dim GlfLoaded
+On Error Resume Next
+ExecuteGlobal GetTextFile("vpx-glf.vbs")
+GlfLoaded = (Err.Number = 0)
+On Error Goto 0
+If Not GlfLoaded Then       'stand-ins, so the score box can say what is wrong
+	ExecuteGlobal "Dim glf_gameStarted, glf_gameTilted, glf_BIP : glf_gameStarted = False : glf_gameTilted = False : glf_BIP = 0" & vbNewLine & _
+		"Sub Glf_KeyDown(k) : End Sub" & vbNewLine & "Sub Glf_KeyUp(k) : End Sub"
+End If
+
+' Backglass: shows "Violet Core.directb2s", which sits next to the table, or in the backglass folder
+' there if this project's table folder is opened in VPX. Without that file nothing happens.
+Dim Backglass, BackglassDir
 On Error Resume Next
 Set Backglass = CreateObject("B2S.Server")
 Backglass.B2SName = "Violet Core"
+BackglassDir = Backglass.B2SServerDirectory
+If Not CreateObject("Scripting.FileSystemObject").FileExists(BackglassDir & "\Violet Core.directb2s") Then
+	Backglass.TableName = "Violet Core"
+	Backglass.WorkingDir = BackglassDir & "\backglass"
+End If
 Backglass.Run
 Err.Clear
 On Error Goto 0
-
-
-'If using Visual PinMAME (VPM), place the ROM/game name in the constant below,
-'both for VPM, and DOF to load the right DOF config from the Configtool, whether it's a VPM or an Original table
-
-'Const cGameName = ""
 
 
 Dim EnableRetractPlunger
@@ -71,6 +88,8 @@ Select Case LCase(PlungerSpring)
 End Select
 
 Sub Table1_KeyDown(ByVal keycode)
+	Glf_KeyDown keycode      'Start, flippers, nudge and tilt
+
 	If keycode = PlungerKey Then
         If EnableRetractPlunger Then
             Plunger.PullBackandRetract
@@ -78,31 +97,6 @@ Sub Table1_KeyDown(ByVal keycode)
 		    Plunger.PullBack
         End If
 		PlaySound "plungerpull",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
-	End If
-
-	If keycode = LeftFlipperKey Then
-		FlipperActivate LeftFlipper, LFPress
-		LF.Fire 'nFozzy: replaces LeftFlipper.RotateToEnd
-		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
-	End If
-
-	If keycode = RightFlipperKey Then
-		FlipperActivate RightFlipper, RFPress
-		RF.Fire 'nFozzy: replaces RightFlipper.RotateToEnd
-		RightFlipper001.RotateToEnd
-		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
-	End If
-
-	If keycode = LeftTiltKey Then
-		Nudge 90, 2
-	End If
-
-	If keycode = RightTiltKey Then
-		Nudge 270, 2
-	End If
-
-	If keycode = CenterTiltKey Then
-		Nudge 0, 2
 	End If
 
     ' Manual Ball Control
@@ -129,22 +123,11 @@ Sub Table1_KeyDown(ByVal keycode)
 End Sub
 
 Sub Table1_KeyUp(ByVal keycode)
+	Glf_KeyUp keycode
+
 	If keycode = PlungerKey Then
 		Plunger.Fire
 		PlaySound "plunger",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
-	End If
-
-	If keycode = LeftFlipperKey Then
-		FlipperDeactivate LeftFlipper, LFPress
-		LeftFlipper.RotateToStart
-		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
-	End If
-
-	If keycode = RightFlipperKey Then
-		FlipperDeactivate RightFlipper, RFPress
-		RightFlipper.RotateToStart
-		RightFlipper001.RotateToStart
-		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
 	End If
 
     'Manual Ball Control
@@ -157,30 +140,197 @@ Sub Table1_KeyUp(ByVal keycode)
 End Sub
 
 
-Sub Drain_Hit()
-	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
-	Drain.DestroyBall
-	BIP = BIP - 1
-	If BIP = 0 then
-		MusicLive = False
-		'Plunger.CreateBall
-		BallRelease.CreateBall
-		BallRelease.Kick 90, 7
-		PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(BallRelease),0.25,0,0,1,AudioFade(BallRelease)
-		BIP = BIP + 1
+'*****************************************
+'   Game: players, balls, ball save, tilt, score
+'*****************************************
+' GLF (vpx-glf.vbs) deals the balls out, takes turns between 1 to 4 players and ends the game. 3 or 5 balls and the tilt
+' sensitivity are in the F12 menu. It is free play: Start begins a game, and during ball 1 it adds a player.
+' The three balls live in a trough under the apron (swTrough1 to 3) and are never destroyed.
+Const PTS_SPIN = 100            'placeholder points until the rules are in
+Const PTS_SLING = 500
+Const PTS_TARGET = 1000
+Const PTS_LANE = 1000
+Const PTS_SHOT = 5000
+Const PTS_MILL = 25000
+Const TILT_WARNINGS = 2         'warnings a player gets per ball; the next one tilts
+Const AUTO_PLUNGE = 50          'speed of a saved ball sent back into play by itself
+Dim BallSaveSeconds
+BallSaveSeconds = 10            'from the moment the ball leaves the plunger lane; 0 = no ball save
+
+Sub ConfigureGlfDevices
+	With CreateGlfBallDevice("plunger")
+		.BallSwitches = Array("SwShooterLane")
+		.EjectTimeout = 2000
+		.MechanicalEject = True
+		.DefaultDevice = True
+		.EjectCallback = "AutoPlunge"
+	End With
+	With CreateGlfFlipper("left")
+		.Switch = "s_left_flipper"
+		.ActionCallback = "LeftFlip"
+	End With
+	With CreateGlfFlipper("right")
+		.Switch = "s_right_flipper"
+		.ActionCallback = "RightFlip"
+	End With
+
+	CreateGlfInput 3 : CreateGlfInput 5         'both F12 choices for balls per game: GLF can't take a number later that it has not seen here
+	Glf_SetInitialPlayerVar "tilt_warnings", 0
+	With CreateGlfMode("tilt", 2000)
+		.StartEvents = Array("game_start")
+		.StopEvents = Array("game_ended")
+		With .Tilt
+			.WarningsToTilt = TILT_WARNINGS + 1
+			.SettleTime = 3000
+			.MultipleHitWindow = 500
+			.ResetWarningEvents = Array("ball_started")
+		End With
+	End With
+
+	If BallSaveSeconds > 0 Then
+		With CreateGlfMode("base", 100)
+			.StartEvents = Array("ball_started")
+			.StopEvents = Array("ball_will_end", "tilt")
+			With .BallSaves("new_ball")
+				.ActiveTime = BallSaveSeconds * 1000
+				.GracePeriod = 2000         'a little longer than the light shows
+				.BallsToSave = 1
+				.AutoLaunch = True
+				.EnableEvents = Array("mode_base_started")
+				.TimerStartEvents = Array("balldevice_plunger_ball_exiting")
+			End With
+		End With
+	End If
+
+	AddPinEventListener "game_start", "vc_game_start", "OnGameStart", 100, Null
+	AddPinEventListener "ball_started", "vc_ball_started", "OnBallStarted", 100, Null
+	AddPinEventListener "ball_drain", "vc_drain", "OnDrain", 2000000, Null
+	AddPinEventListener "ball_will_end", "vc_ball_will_end", "OnBallWillEnd", 100, Null
+	AddPinEventListener "game_ended", "vc_game_ended", "OnGameEnded", 100, Null
+	AddPinEventListener "trough_eject", "vc_trough", "OnTroughEject", 100, Null
+	AddPinEventListener "tilt_warning", "vc_warning", "OnTiltWarning", 100, Null
+	AddPinEventListener "tilt", "vc_tilt", "OnTilt", 100, Null
+	AddPinEventListener "ball_save_new_ball_enabled", "vc_save_on", "OnSaveLight", 100, 2
+	AddPinEventListener "ball_save_new_ball_grace_period", "vc_save_grace", "OnSaveLight", 100, 0
+	AddPinEventListener "ball_save_new_ball_saving_ball", "vc_saved", "OnBallSaved", 100, Null
+End Sub
+
+Sub Table1_Exit
+	On Error Resume Next        'GLF writes its file here, which fails in a folder that is read-only
+	Glf_Exit
+End Sub
+
+Sub Table1_OptionEvent(ByVal eventId)
+	If GlfLoaded Then
+		If Not IsEmpty(glf_game) Then Glf_Options eventId
 	End If
 End Sub
 
+' GLF calls these when things happen. args(1) is what it passes along the line, so it must be handed back.
+Function OnGameStart(args) : ShootAgain.State = 0 : GameMessage "" : OnGameStart = args(1) : End Function
+Function OnTroughEject(args)
+	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(swTrough1),0.25,0,0,1,AudioFade(swTrough1)
+End Function
+Function OnDrain(args)
+	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
+	OnDrain = args(1)
+End Function
+Function OnBallStarted(args) : CoilsOff 0 : End Function
+Function OnBallWillEnd(args) : MusicLive = False : SaveOver : End Function
+Function OnGameEnded(args) : ShootAgain.State = INSERTS_AT_START : CoilsOff 0 : GameMessage "GAME OVER" : End Function
+Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
+Function OnTilt(args) : CoilsOff 1 : ShootAgain.State = 0 : GameMessage "TILT" : End Function
+Function OnSaveLight(args) : ShootAgain.State = args(0) : End Function
+Function OnBallSaved(args) : GameMessage "BALL SAVED" : SaveOver : End Function
+Sub SaveOver                    'GLF does not say when a save is used up, and its old timer could end the save of the next ball
+	ShootAgain.State = 0
+	RemoveDelay "ball_save_new_ball_disable"
+End Sub
 
-Dim BIP
-BIP = 0
+Sub CoilsOff(off)               'a tilt also switches off the slingshots and the striker
+	LeftSlingShot.Disabled = off : RightSlingShot.Disabled = off : KickTarget.Disabled = off
+End Sub
 
-Sub Plunger_Init()
-	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(BallRelease),0.25,0,0,1,AudioFade(BallRelease)
-	'Plunger.CreateBall
-	BallRelease.CreateBall
-	BallRelease.Kick 90, 7
-	BIP = BIP + 1
+' The way from the drain into the trough is shut until a ball sits in the drain. Otherwise a ball that rolls in from the
+' left would slip past the drain, and the game would never know that it was lost.
+Dim DoorShuts
+DoorShuts = 0
+Sub TroughDoorUpdate
+	If Drain.BallCntOver > 0 Then DoorShuts = GameTime + 300
+	TroughDoor.Collidable = (GameTime > DoorShuts)
+End Sub
+
+Sub AutoPlunge(ball)
+	If Not IsObject(ball) Then Exit Sub
+	ball.VelX = 0 : ball.VelY = -AUTO_PLUNGE
+	PlaySound "plunger",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
+End Sub
+
+' GLF switches the flippers on with the ball and off between balls, after a tilt and after the game.
+Dim LeftFlipUp, RightFlipUp
+LeftFlipUp = False : RightFlipUp = False
+Sub LeftFlip(on_)
+	If CBool(on_) = LeftFlipUp Then Exit Sub
+	LeftFlipUp = CBool(on_)
+	If LeftFlipUp Then
+		FlipperActivate LeftFlipper, LFPress
+		LF.Fire 'nFozzy: replaces LeftFlipper.RotateToEnd
+		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
+	Else
+		FlipperDeactivate LeftFlipper, LFPress
+		LeftFlipper.RotateToStart
+		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(LeftFlipper), 0.05,0,0,1,AudioFade(LeftFlipper)
+	End If
+End Sub
+
+Sub RightFlip(on_)
+	If CBool(on_) = RightFlipUp Then Exit Sub
+	RightFlipUp = CBool(on_)
+	If RightFlipUp Then
+		FlipperActivate RightFlipper, RFPress
+		RF.Fire 'nFozzy: replaces RightFlipper.RotateToEnd
+		RightFlipper001.RotateToEnd
+		PlaySound SoundFX("fx_flipperup",DOFFlippers), 0, .67, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
+	Else
+		FlipperDeactivate RightFlipper, RFPress
+		RightFlipper.RotateToStart
+		RightFlipper001.RotateToStart
+		PlaySound SoundFX("fx_flipperdown",DOFFlippers), 0, 1, AudioPan(RightFlipper), 0.05,0,0,1,AudioFade(RightFlipper)
+	End If
+End Sub
+
+Sub AddScore(points)
+	If Not glf_gameStarted Or glf_gameTilted Or glf_BIP = 0 Then Exit Sub
+	SetPlayerState "score", GetPlayerState("score") + points
+End Sub
+
+' A plain score display on the desktop view, until there is a real one.
+Dim ScoreShown, MessageText, MessageEnd
+ScoreShown = "" : MessageText = "" : MessageEnd = 0
+Sub GameMessage(text)
+	MessageText = text : MessageEnd = GameTime + 3000
+End Sub
+
+Sub ScoreTimer_Timer
+	Dim t, i, mark
+	If Not GlfLoaded Then ScoreText.Text = "CAN'T START" & vbNewLine & "vpx-glf.vbs is missing." & vbNewLine & "Put it next to the table." : Exit Sub
+	If GameTime > MessageEnd Then MessageText = ""
+	If glf_gameStarted And Not IsNull(glf_currentPlayer) Then
+		t = "BALL " & GetPlayerState("ball")
+		For i = 0 To UBound(glf_playerState.Keys())
+			If glf_currentPlayer = "PLAYER " & (i + 1) Then mark = "> " Else mark = "   "
+			t = t & vbNewLine & mark & "P" & (i + 1) & "  " & FormatNumber(GetPlayerStateForPlayer(i, "score"), 0, -1, 0, -1)
+		Next
+	Else
+		t = "PRESS START"
+		If glf_machine_vars.Exists("last_game_players") Then
+			For i = 1 To glf_machine_vars("last_game_players").Value
+				t = t & vbNewLine & "   P" & i & "  " & FormatNumber(glf_machine_vars("player" & i & "_score").Value, 0, -1, 0, -1)
+			Next
+		End If
+	End If
+	If MessageText <> "" Then t = t & vbNewLine & MessageText
+	If t <> ScoreShown Then ScoreShown = t : ScoreText.Text = t
 End Sub
 
 
@@ -195,6 +345,7 @@ For each xx in GI:xx.State = 1: Next
 Dim RStep, Lstep
 
 Sub RightSlingShot_Slingshot
+	AddScore PTS_SLING
     PlaySound SoundFX("right_slingshot",DOFContactors), 0,1, 0.05,0.05 '0,1, AudioPan(RightSlingShot), 0.05,0,0,1,AudioFade(RightSlingShot)
     RSling.Visible = 0
     RSling1.Visible = 1
@@ -213,6 +364,7 @@ Sub RightSlingShot_Timer
 End Sub
 
 Sub LeftSlingShot_Slingshot
+	AddScore PTS_SLING
     PlaySound SoundFX("left_slingshot",DOFContactors), 0,1, -0.05,0.05 '0,1, AudioPan(LeftSlingShot), 0.05,0,0,1,AudioFade(LeftSlingShot)
     LSling.Visible = 0
     LSling1.Visible = 1
@@ -492,6 +644,7 @@ KTFace = Array(StrikerF_Face, StrikerF_Rivet, StrikerF_Iron, Spot5_Kick)
 KTStep = 99
 
 Sub KickTarget_Slingshot
+	AddScore PTS_SLING
 	PlaySound SoundFX("right_slingshot",DOFContactors), 0, 1, AudioPan(StrikerF_Iron), 0.05, 0, 0, 1, AudioFade(StrikerF_Iron)
 	PlaySoundAt "target", StrikerF_Iron
 	Zap StrikerF_Iron
@@ -559,6 +712,8 @@ Sub Target001_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBo
 Sub Target002_Hit : PlaySoundAt "target", AnvilMagnet : Zap AnvilMagnet : FluxBolt4.State = 1 : MagnetFire : End Sub
 
 Sub MagnetFire
+	AddScore PTS_TARGET
+	If glf_gameTilted Then Exit Sub
 	If Not AnvilMagnetTimer.Enabled Then FluxWell.State = FluxIdle
 	If FluxBig Then Exit Sub
 	If FluxCount = 4 Then
@@ -678,6 +833,7 @@ Sub Target005_Hit : DigHit : End Sub
 Sub Target006_Hit : DigHit : End Sub
 Sub Target007_Hit : DigHit : End Sub
 Sub DigHit
+	AddScore PTS_TARGET
 	PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, -0.3
 End Sub
 
@@ -705,8 +861,9 @@ End Sub
 '   Music
 '*****************************************
 ' The Mus_ sounds are 8-bar clips from the Ableton set in music/. They start together and ring out over the next section.
-' Idle repeats until the ball leaves the plunger lane, and then plays to the end of its phrase. After that a new section starts every 21.3 seconds: always the bed
-' (drone and pulse), the picked guitar unless it rests under the main motif, a lead about half the time (every other lead is the main motif),
+' The music starts with the game and fades out when the game is over; in between games there is only the cave.
+' Idle plays until the ball leaves the plunger lane, and then to the end of its phrase. Each time it picks the next of the shuffled MusicOpenings. After that a new section starts every 21.3 seconds: always the bed
+' (drone and pulse), the picked guitar unless it rests under the main motif, a lead about half the time (every other lead is the main motif, but never right after an opening with the same riff),
 ' and now and then the groove (bass and drums). After a drain, idle comes back on the next bar.
 Const MusicLevel = 0.3          'the whole layer: 0 (off) to 1. Effects are louder, the cave is quieter
 Const MUSIC_SECTION = 21333.333 '8 bars at 90 beats per minute, in milliseconds
@@ -716,20 +873,31 @@ Const MUSIC_FADE = 2000         'how long the old music takes to fade when idle 
 Dim MusicVariations, MusicLive, MusicMode, MusicStart, MusicNow, MusicOld, MusicFadeEnd, MusicCopy
 Dim MusicLeadTurn, MusicMotifTurn, MusicLastLead, MusicGroove, MusicCount
 MusicVariations = Array("Mus_Spaced", "Mus_Answer", "Mus_LowRiff", "Mus_LongCall")
-MusicLive = False               'the ball is in play; Drain_Hit sets it back
+' What can play while the ball waits. # is for clips that come in two copies. Mus_Idle has its own bed, and the same riff as Mus_Motif and Mus_Spaced.
+Dim MusicOpenings, MusicDeck, MusicDeckNext, MusicBusy
+MusicOpenings = Array("Mus_Idle#", "Mus_Bed# Mus_Picked#", "Mus_Bed# Mus_LowRiff", "Mus_Bed# Mus_Picked# Mus_LongCall", _
+	"Mus_Bed# Mus_Picked# Mus_Answer", "Mus_Bed# Mus_Picked# Mus_Yangqin")
+MusicDeck = MusicOpenings : MusicDeckNext = 99 : MusicBusy = ""
+Randomize
+MusicLive = False               'the ball is in play; OnBallWillEnd sets it back
 MusicMode = "" : MusicNow = "" : MusicOld = "" : MusicStart = 0 : MusicFadeEnd = 0 : MusicCopy = 1
 MusicLastLead = "" : MusicCount = 0
+Dim MusicLastOpening : MusicLastOpening = ""
 
 Sub MusicTimer_Timer
 	Dim want, b, phrase
 	If GameTime < 500 Then Exit Sub
-	If Not MusicLive Then
+	If Not MusicLive And glf_gameStarted And Not glf_gameTilted Then
 		For Each b In GetBalls
-			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then If b.X < 800 Or b.Y < 300 Then MusicLive = True
+			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then If b.Y < 1700 And (b.X < 800 Or b.Y < 300) Then MusicLive = True
 		Next
 	End If
 	If MusicLive Then want = "playing" Else want = "idle"
-	If MusicMode = "" Then
+	If Not glf_gameStarted Then
+		If MusicMode <> "" And MusicOld = "" Then      'a change that is still fading gets to finish first
+			MusicOld = MusicNow : MusicNow = "" : MusicMode = "" : MusicFadeEnd = GameTime + MUSIC_FADE
+		End If
+	ElseIf MusicMode = "" Then
 		MusicStart = GameTime : MusicSection want
 	ElseIf GameTime >= MusicStart + MUSIC_SECTION Then
 		MusicStart = MusicStart + MUSIC_SECTION : MusicSection want
@@ -751,26 +919,61 @@ Sub MusicTimer_Timer
 	End If
 End Sub
 
+' Clips that still ring from the last section can't start again: that would cut off their echo, or fade the new one.
+Function MusicFree(clip)
+	MusicFree = (InStr(MusicBusy, clip) = 0)
+	If clip = "Mus_Motif" Or clip = "Mus_Spaced" Or clip = "Mus_Idle" Then MusicFree = (InStr(MusicBusy, "Mus_Motif") + InStr(MusicBusy, "Mus_Spaced") + InStr(MusicBusy, "Mus_Idle") = 0)
+End Function
+
+' Deals the openings like cards: all of them come by before the pile is shuffled again.
+Function MusicOpening
+	Dim i, j, k, s, ok
+	For k = 1 To 2 * (UBound(MusicDeck) + 1)
+		If MusicDeckNext > UBound(MusicDeck) Then
+			For i = UBound(MusicDeck) To 1 Step -1
+				j = Int(Rnd * (i + 1)) : s = MusicDeck(i) : MusicDeck(i) = MusicDeck(j) : MusicDeck(j) = s
+			Next
+			MusicDeckNext = 0
+		End If
+		For i = MusicDeckNext To UBound(MusicDeck)         'the next card that has nothing still ringing
+			ok = True
+			For Each s In Split(MusicDeck(i))
+				If InStr(s, "#") = 0 Or s = "Mus_Idle#" Then If Not MusicFree(Replace(s, "#", "")) Then ok = False
+			Next
+			If MusicDeck(i) = MusicLastOpening Then ok = False
+			If ok Then
+				s = MusicDeck(i) : MusicDeck(i) = MusicDeck(MusicDeckNext) : MusicDeck(MusicDeckNext) = s
+				MusicDeckNext = MusicDeckNext + 1 : MusicLastOpening = s
+				MusicOpening = Replace(s, "#", MusicCopy) : Exit Function
+			End If
+		Next
+		MusicDeckNext = 99
+	Next
+	MusicOpening = "Mus_Bed" & MusicCopy & " Mus_Picked" & MusicCopy
+End Function
+
 ' Starts the next 8 bars.
 Sub MusicSection(mode)
 	Dim lead, s, first
 	first = (MusicMode <> "playing")
-	If mode = "playing" And MusicMode <> "playing" Then MusicLeadTurn = True : MusicMotifTurn = True : MusicGroove = -2 - Int(Rnd * 2)
+	MusicBusy = MusicNow & " " & MusicOld
+	If mode = "playing" And MusicMode <> "playing" Then MusicLeadTurn = True : MusicMotifTurn = (Rnd < 0.5) : MusicGroove = -2 - Int(Rnd * 2)
 	MusicMode = mode : MusicCount = MusicCount + 1
 	MusicCopy = 3 - MusicCopy                 'clips that follow themselves come in two copies, so a fade never catches the echo of the last one
 	If mode = "idle" Then
-		MusicNow = "Mus_Idle" & MusicCopy
+		MusicNow = MusicOpening
 	Else
 		lead = ""
 		If MusicLeadTurn Then
-			If MusicMotifTurn Then
+			If MusicMotifTurn And MusicFree("Mus_Motif") Then
 				lead = "Mus_Motif"
 			Else
-				Do : lead = MusicVariations(Int(Rnd * 4)) : Loop While lead = MusicLastLead
+				MusicMotifTurn = False
+				Do : lead = MusicVariations(Int(Rnd * 4)) : Loop While lead = MusicLastLead Or Not MusicFree(lead)
 				MusicLastLead = lead
 			End If
 			MusicMotifTurn = Not MusicMotifTurn
-		ElseIf Rnd < 0.4 Then
+		ElseIf Rnd < 0.4 And MusicFree("Mus_Yangqin") Then
 			lead = "Mus_Yangqin"
 		End If
 		MusicLeadTurn = Not MusicLeadTurn
@@ -796,8 +999,8 @@ End Sub
 '   LeftRamp     counts at the top, once the ball has made it over
 '   RightLane    up past the pistons and around the violet spire; a plunged ball does not count
 '   ClearRamp    the clear ramp on the right, down to the right inlane
-Dim LastShot, BallAtPlunger
-LastShot = "" : BallAtPlunger = False
+Dim LastShot
+LastShot = ""
 
 Sub SwLeftOrbit_Hit
 	If ActiveBall.VelY < 0 Then Shot_LeftOrbit
@@ -828,19 +1031,19 @@ Sub LeftInlane_Hit : Lane_Rolled "LeftInlane" : End Sub
 Sub RightInlane_Hit : Lane_Rolled "RightInlane" : End Sub
 Sub SwLeftOutlane_Hit : Lane_Rolled "LeftOutlane" : End Sub
 Sub SwRightOutlane_Hit : Lane_Rolled "RightOutlane" : End Sub
-Sub SwShooterLane_Hit : BallAtPlunger = True : End Sub
-Sub SwShooterLane_Unhit : BallAtPlunger = False : End Sub
+Function BallAtPlunger : BallAtPlunger = (SwShooterLane.BallCntOver > 0) : End Function    'its Hit event belongs to GLF
 
 ' Hooks for the rules.
-Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : End Sub
-Sub Shot_UpperLoop : LastShot = "UpperLoop" : End Sub
-Sub Shot_LeftRamp : LastShot = "LeftRamp" : End Sub
-Sub Shot_RightLane : LastShot = "RightLane" : End Sub
-Sub Shot_ClearRamp : LastShot = "ClearRamp" : End Sub
-Sub Lane_Rolled(lane) : LastShot = lane : End Sub
+Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : AddScore PTS_SHOT : End Sub
+Sub Shot_UpperLoop : LastShot = "UpperLoop" : AddScore PTS_SHOT : End Sub
+Sub Shot_LeftRamp : LastShot = "LeftRamp" : AddScore PTS_SHOT : End Sub
+Sub Shot_RightLane : LastShot = "RightLane" : AddScore PTS_SHOT : End Sub
+Sub Shot_ClearRamp : LastShot = "ClearRamp" : AddScore PTS_SHOT : End Sub
+Sub Lane_Rolled(lane) : LastShot = lane : AddScore PTS_LANE : End Sub
 
 Sub Shot_CenterOrbit
 	LastShot = "CenterOrbit"
+	AddScore PTS_SHOT
 	Rockslide
 End Sub
 
@@ -951,13 +1154,13 @@ End Sub
 '      JP's VP10 Rolling Sounds (+rothbauerw's Dropping Sounds)
 '********************************************************************
 
-Const tnob = 5 ' total number of balls
-ReDim rolling(tnob)
+Const ALL_BALLS = 5 ' tnob + lob
+ReDim rolling(ALL_BALLS)
 InitRolling
 
 Sub InitRolling
     Dim i
-    For i = 0 to tnob
+    For i = 0 to ALL_BALLS
         rolling(i) = False
     Next
 End Sub
@@ -967,7 +1170,7 @@ Sub RollingTimer_Timer()
     BOT = GetBalls
 
     ' stop the sound of deleted balls
-    For b = UBound(BOT) + 1 to tnob
+    For b = UBound(BOT) + 1 to ALL_BALLS
         rolling(b) = False
         StopSound("fx_ballrolling" & b)
     Next
@@ -1038,8 +1241,8 @@ Sub BallShadowUpdate_timer()
     Dim BOT, b
     BOT = GetBalls
     ' hide shadow of deleted balls
-    If UBound(BOT)<(tnob-1) Then
-        For b = (UBound(BOT) + 1) to (tnob-1)
+    If UBound(BOT)<(ALL_BALLS-1) Then
+        For b = (UBound(BOT) + 1) to (ALL_BALLS-1)
             BallShadow(b).visible = 0
         Next
     End If
@@ -1127,6 +1330,7 @@ End Sub
 Sub Spinner001_Spin : SpinnerClick Spinner001 : End Sub
 Sub Spinner002_Spin : SpinnerClick Spinner002 : End Sub
 Sub SpinnerClick(s)
+	AddScore PTS_SPIN
 	PlaySound "fx_spinner", 0, .25, AudioPan(s), 0.25, 0, 0, 1, AudioFade(s)
 End Sub
 
@@ -1184,6 +1388,10 @@ Sub Table1_Init()
 	Set CaptiveBall = Kicker001.CreateBall          ' the loose ball in the lane
 	NewtonInit
     Kicker001.Kick 0, 0          ' angle (degrees, 0 = up/north), force
+	If GlfLoaded Then
+		ConfigureGlfDevices
+		Glf_Init Table1
+	End If
 End Sub
 
 
@@ -1382,7 +1590,7 @@ End Sub
 
 ' A hit started driving piston i into the mill.
 Sub Piston_Driven(i)
-	' e.g. AddScore 5000 : PlaySound "fx_..."
+	AddScore PTS_SHOT
 End Sub
 
 ' Piston i started back out, because its time ran out or the mill fired.
@@ -1392,7 +1600,7 @@ End Sub
 
 ' Both pistons are in: the stamp starts to lift.
 Sub Mill_Fired
-	' e.g. AddScore 250000
+	AddScore PTS_MILL
 End Sub
 
 ' The stamp hit the die.
@@ -2336,4 +2544,4 @@ End Sub
 
 'The CorTimer interval should be 10. Its sole purpose is to update the Cor calculations
 CorTimer.Interval = 10
-Sub CorTimer_Timer(): Cor.Update: End Sub
+Sub CorTimer_Timer(): TroughDoorUpdate: Cor.Update: End Sub

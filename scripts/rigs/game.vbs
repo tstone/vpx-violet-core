@@ -1,0 +1,115 @@
+' Plays a whole game with two players: every ball scores once, is saved once and then drains. Player 2 tilts the first ball.
+Dim PTnudge, PTclock, PTslow, PTworst, PTframes
+PTnudge = 0 : PTclock = 0 : PTslow = 0 : PTworst = 0 : PTframes = 0
+Dim PTpath, PTlog
+PTpath = "" : PTlog = 0
+Dim PTstate, PTt, PTdead, PTwhere, PTbad, PTturns, PTsaves, PTb, PTpts, PTwarn
+BallSaveSeconds = 10
+PTstate = "boot" : PTt = 0 : PTdead = 30000 : PTbad = 0 : PTturns = "" : PTsaves = 0 : PTpts = 0 : PTwarn = 0
+Const PTwantTurns = " 1/1 2/1 1/2 2/2 1/3 2/3"
+Sub PTCheck(ok, what)
+	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
+End Sub
+Sub PTTo(s, ms)
+	If PTstate = "done" Then Exit Sub
+	PTstate = s : PTt = GameTime + ms : PTdead = GameTime + ms + 20000
+End Sub
+Sub PTPut(x, y, vx, vy)
+	Set PTb = PTLive
+	If PTb Is Nothing Then PTStop "no ball to move" : Exit Sub
+	PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = vx : PTb.VelY = vy : PTb.VelZ = 0
+	PTb.AngMomX = 0 : PTb.AngMomY = 0 : PTb.AngMomZ = 0
+End Sub
+Sub PTStop(why)
+	If PTstate = "done" Then Exit Sub
+	PTCheck False, why & " at " & PTstate & ", turns" & PTturns & ", in play " & glf_BIP & ", tilted " & glf_gameTilted & ", in trough " & PTTrough & ", drain " & Drain.BallCntOver & ", path" & PTpath
+	Debug.Print "PT DONE" : PTstate = "done"
+End Sub
+Function PTTrough : PTTrough = swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver : End Function
+Sub PTFlip(want, what)
+	Glf_KeyDown LeftFlipperKey : PTCheck LeftFlipUp = want, what : Glf_KeyUp LeftFlipperKey
+End Sub
+Sub PT
+	Dim turn, gap
+	If GameTime < 2500 Or PTstate = "done" Then Exit Sub
+	gap = SystemTime - PTclock                       'real time between frames
+	If PTclock > 0 And gap > 4 Then PTframes = PTframes + 1 : If gap > 25 Then PTslow = PTslow + 1
+	If PTclock > 0 And gap > PTworst Then PTworst = gap
+	PTclock = SystemTime
+	If GameTime > PTdead Then PTStop "stuck" : Exit Sub
+	If GameTime > PTlog Then
+		PTlog = GameTime + 100
+		If Not PTLive Is Nothing Then PTpath = Right(PTpath & " " & Round(PTLive.X) & "," & Round(PTLive.Y) & "," & Round(PTLive.Z), 300)
+	End If
+	If GameTime < PTt Then Exit Sub
+	Select Case PTstate
+		Case "boot"
+			PTCheck PTTrough = 3, "three balls in the trough"
+			glf_game.BallsPerGame = 5 : PTCheck glf_game.BallsPerGame = 5, "5 balls can be chosen while the table runs"
+			glf_game.BallsPerGame = 3 : PTCheck glf_game.BallsPerGame = 3, "and 3 balls again"
+			PTFlip False, "flippers are off before the game"
+			Glf_KeyUp StartGameKey : PTTo "serve", 500
+		Case "serve"            'a new ball for somebody
+			If Not BallAtPlunger Then Exit Sub
+			turn = " " & GetPlayerState("number") & "/" & GetPlayerState("ball")
+			PTturns = PTturns & turn : Debug.Print "PT -- player/ball" & turn
+			If PTturns = turn Then
+				Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey
+				PTCheck UBound(glf_playerState.Keys()) = 1, "Start during ball 1 adds a player"
+				PTFlip True, "flippers work"
+			End If
+			PTpts = GetPlayerState("score") : PTTo "settle", 1200
+		Case "settle" : Set PTb = PTLive : PTb.VelY = -50 : PTTo "plunged", 0       'a real plunge: GLF has to see it leave the lane
+		Case "plunged"
+			If PTLive.Y > 1500 Then Exit Sub
+			PTpts = GetPlayerState("score")
+			PTPut 130, 1440, 0, 2 : PTTo "scored", 0
+		Case "scored"
+			If GetPlayerState("score") = PTpts And PTdead - GameTime > 18500 Then Exit Sub
+			PTTo "rolled", 200                      'off the switch before it is moved: VPX would think this ball is still on it
+		Case "rolled"
+			PTCheck GetPlayerState("score") = PTpts + PTS_LANE, "the inlane scores once, total " & GetPlayerState("score")
+			If PTturns = " 1/1 2/1" Then
+				PTwarn = 0 : PTTo "tilt", 0
+			Else
+				PTCheck ShootAgain.State = 2, "ball save light blinks" : PTPut 480, 1780, 10, 8 : PTTo "saved", 1500
+			End If
+		Case "saved"
+			If PTLive Is Nothing Then Exit Sub
+			If PTLive.Y > 1500 Then Exit Sub
+			PTsaves = PTsaves + 1 : PTCheck ShootAgain.State = 0 And glf_BIP = 1, "saved, and back in play by itself"
+			PTTo "drain", 300
+		Case "drain"
+			If PTLive Is Nothing Then Exit Sub
+			PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
+		Case "tilt"
+			If Not glf_gameTilted Then
+				If Not PTLive Is Nothing Then If PTLive.Y > 1200 Then PTPut 450, 500, 0, 0
+				If GameTime > PTnudge Then PTnudge = GameTime + 600 : PTwarn = PTwarn + 1 : Glf_KeyDown LeftTiltKey
+				Exit Sub
+			End If
+			Debug.Print "PT tilted after " & PTwarn & " quick nudges"
+			PTFlip False, "flippers are off after a tilt"
+			PTpts = GetPlayerState("score") : AddScore 1000
+			PTCheck GetPlayerState("score") = PTpts, "no score after a tilt"
+			PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
+		Case "ended"
+			If Not glf_gameStarted Then
+				PTCheck PTturns = PTwantTurns, "turns" & PTturns
+				PTCheck PTsaves = 5, "saves " & PTsaves
+				PTTo "over", 1500
+			ElseIf BallAtPlunger Then
+				PTTo "serve", 0
+			End If
+		Case "over"
+			If PTTrough < 3 Then Exit Sub
+			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & Replace(ScoreText.Text, vbNewLine, " | ")
+			PTFlip False, "flippers are off after the game"
+			Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey : PTTo "again", 500
+		Case "again"
+			If Not BallAtPlunger Then Exit Sub
+			PTCheck UBound(glf_playerState.Keys()) = 0 And GetPlayerState("score") = 0, "a new game starts clean"
+			Debug.Print "PT frames " & PTframes & ", slower than 25 ms: " & PTslow & ", worst " & Round(PTworst) & " ms"
+			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
+	End Select
+End Sub

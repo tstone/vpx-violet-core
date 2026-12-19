@@ -7,14 +7,11 @@ Sub PTGo(want, x, y, z, vx, vy)
 	PTb.AngMomX = 0 : PTb.AngMomY = 0 : PTb.AngMomZ = 0
 End Sub
 Sub PTFind      'the loose ball; a drained one has been replaced by a new one
-	Dim b
-	For Each b In GetBalls
-		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then Set PTb = b : PTs = 1
-	Next
+	Set PTb = PTLive : PTs = 1
 End Sub
 Sub PT
 	Dim n, want
-	If GameTime < 1200 Then Exit Sub
+	If Not PTReady Then Exit Sub
 	PTFind
 	If PTs = 0 Then Exit Sub
 	If BallAtPlunger Then PTseen = True
@@ -44,8 +41,8 @@ Sub PT
 		Case 14 : PTGo "RightLane", 795, 620, 25, 10, -34
 		Case 15 : PTGo "ClearRamp", 690, 848, 25, 22, 10
 		Case 16 : PTGo "RightInlane", 690, 848, 25, 26, 12
-		Case 17 : PTGo "-RightLane", 894, 1765, 25, 0, -50      'plunged
-		Case 18 : PTGo "-RightLane", 894, 1765, 25, 0, -38
+		Case 17 : PTGo "-RightLane", 902, 1765, 25, 0, -50      'plunged
+		Case 18 : PTGo "-RightLane", 902, 1765, 25, 0, -38
 		Case Else : Debug.Print "PT DONE" : PTt = 1E9
 	End Select
 End Sub

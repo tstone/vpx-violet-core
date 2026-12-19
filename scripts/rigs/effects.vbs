@@ -6,13 +6,10 @@ Sub PTShoot(x, y, vx, vy)
 	PTb.AngMomX = 0 : PTb.AngMomY = 0 : PTb.AngMomZ = 0
 End Sub
 Sub PTFind      'the loose ball; a drained one has been replaced by a new one
-	Dim b
-	For Each b In GetBalls
-		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then Set PTb = b : PTs = 1
-	Next
+	Set PTb = PTLive : PTs = 1
 End Sub
 Sub PT
-	If GameTime < 1200 Then Exit Sub
+	If Not PTReady Then Exit Sub
 	If PTs = 0 Then
 		PTFind
 	End If

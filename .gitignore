@@ -23,3 +23,6 @@ __pycache__/
 /music/**/Desktop.ini
 /music/**/AProject.ico
 /music/**/Samples/Recorded/Bounce *
+
+# last scores, saved by the game library next to the table
+*_glf.ini

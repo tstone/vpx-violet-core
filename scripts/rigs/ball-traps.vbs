@@ -17,13 +17,9 @@ Function PTInside(x, y)
 End Function
 Sub PT
 	Dim a, b, k, s, h, w
-	If GameTime < 1200 Then Exit Sub
+	If Not PTReady Then Exit Sub
 	If PTs = 0 Then
-		a = GetBalls
-		For Each b In a
-			If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then Set PTb = b : PTs = 1
-		Next
-		If PTs = 0 Then Set PTb = Kicker001.CreateBall : Kicker001.Kick 0, 0 : PTs = 1
+		Set PTb = PTLive : PTs = 1
 	End If
 	If PTn > 0 And PTi = 0 Then
 		If PTb.Z > PTz Then PTz = PTb.Z
