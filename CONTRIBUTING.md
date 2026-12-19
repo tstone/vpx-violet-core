@@ -62,8 +62,8 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 | Folder | What it holds |
 |---|---|
 | `table/` | The table: `script.vbs`, one JSON file per part in `parts/`, and the pictures, 3D models, sounds and materials |
-| `backglass/` | The backglass and its window settings |
-| `table.ini` | The same window settings, for **Open Pack Folder** |
+| `backglass/` | The backglass, 16:9. It comes without window settings, so everybody keeps their own screen setup |
+| `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces |
 | `art/playfield/` | The script that composes the playfield print, and its data |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |

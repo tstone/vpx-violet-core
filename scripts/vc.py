@@ -199,7 +199,13 @@ def build(a):
         stamped = re.sub(r'("table_version": ")[^"]*', lambda m: m[1] + a.version, read(source / "table.json"))
         write(source / "table.json", stamped)
     DIST.mkdir(exist_ok=True)
+    ini = BUILT.with_suffix(".ini")     # VPX copies your own table.ini here: keep what was there instead
+    kept = ini.read_bytes() if ini.exists() else None
     convert(source, BUILT)
+    if kept is None:
+        ini.unlink(missing_ok=True)
+    else:
+        ini.write_bytes(kept)
     write(BUILT_MARK, sha256(BUILT))
     files = [BUILT]
     for f in [*sorted(BACKGLASS.iterdir()), GLF]:

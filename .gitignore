@@ -26,3 +26,6 @@ __pycache__/
 
 # last scores, saved by the game library next to the table
 *_glf.ini
+
+# your own VPX settings for the opened table folder
+/table.ini

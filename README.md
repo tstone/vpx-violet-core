@@ -14,7 +14,7 @@ The plan is three crystals with three tiers each (nine modes), then a wizard mod
 1. Get [Visual Pinball X 10.9](https://github.com/vpinball/vpinball/releases).
    The table is made and tested with build `10.9.0-7328` on Windows.
 2. Download the newest `Violet-Core` zip from this repo's [Releases](../../releases) and unzip it.
-   Keep the files together: the table, its backglass, the backglass window settings, and `vpx-glf.vbs`, which runs the game.
+   Keep the files together: the table, its backglass, and `vpx-glf.vbs`, which runs the game.
 3. Open `Violet Core.vpx` in Visual Pinball X and press play.
 4. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
 
