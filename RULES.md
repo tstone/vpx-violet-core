@@ -5,20 +5,25 @@ All points and times are first guesses and will be tuned.
 
 Parts marked **planned** are not in the table yet.
 
-## The goal (planned)
+## The goal
 
-Three crystals, teal, violet and cobalt, with three modes each. Finish all nine modes to reach the wizard mode.
-The three modes of one crystal go in order, 1, 2, 3, and get harder. You can switch between crystals whenever you like.
+Three crystals, teal, violet and cobalt, with three modes each: tiers 1, 2 and 3, which go in order and get harder.
+You can switch between crystals whenever you like. **So far only tier 1 is in the table.**
+
+**Planned:** tiers 2 and 3, and a wizard mode for finishing all nine. Multiballs: an energy multiball from the High Voltage target and
+the Flux Well, and an easy two-ball multiball after 5 hits on the captive ball.
 
 ## What the colors mean
 
 | Color | Meaning |
 |---|---|
 | Red | Always bad: the outlanes and TOO DARK |
-| Cobalt blue | Your ball: Shoot Again, ball save, and the extra ball at the hoist |
+| White | Arrows to shoot for, to get to the next crystal |
+| Teal, violet, cobalt arrows | Flashing: shoot here to start that crystal. During a mode: its shots |
+| Cobalt blue circle | Your ball: Shoot Again and ball save |
+| Cobalt blue that takes turns with another color, at the hoist | The extra ball is lit |
 | Amber | The lantern: its bonus, and the arrows that flash when it needs light |
 | Gold, green, blue | Gems, always on the gem-shaped inserts |
-| Teal and violet arrows | Shots. They are kept for the modes |
 
 The pistons' lights are the exception: red is out, green is in.
 
@@ -26,8 +31,53 @@ The pistons' lights are the exception: red is out, green is in.
 
 - 1 to 4 players, 3 or 5 balls (F12 menu), free play.
 - **Ball save:** 10 seconds from the moment the ball drops out of the helix onto the playfield, plus a hidden 2 seconds. It saves one ball. Shoot Again flashes, and flashes faster for the last 3 seconds.
+- **The striker saves too:** the first 3 hits on the kicking target each turn on a ball save of 3 seconds, plus a hidden second. That is per player
+  and game. A hit while a longer ball save is running does not use one up.
 - **Shoot Again lit steadily:** you have an extra ball.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
+
+## The crystals
+
+**Start a mode**
+
+1. The six large arrows are lit white. Hit any three different ones; each goes out when you hit it.
+2. The white arrows go off and three others flash. Shoot the one you want:
+
+| Shot | Flashes | Starts |
+|---|---|---|
+| Hoist (the mine head shaft) | teal | the teal crystal |
+| Center scoop | cobalt | the cobalt crystal |
+| Right lane (into the helix) | violet | the violet crystal |
+
+- **Your first mode of the game is easier to light:** one white arrow is enough.
+- This starts the next tier of that crystal. A crystal with nothing left to play does not flash.
+- The score display does not explain any of this. The arrows and the spires show where you are.
+- White arrows you have hit, and a start that is ready, carry over to your next ball.
+- When the lantern is empty or a gem rush is on, the starts don't flash and nothing starts.
+
+**During a mode**
+
+A mode starts with a light show of about 2 seconds in the color of its crystal. The hoist and the scoop hold the ball until it is over; in the
+helix the ball goes on, so your first violet combo gets 2 extra seconds.
+
+The crystal's tier light flashes, and its spire goes dark and fills up again as you make progress. There is no time limit.
+The mode runs until you finish the tier or lose the ball. Losing the ball keeps your progress: light the starts
+again, shoot the same crystal, and you go on where you were. You can also do another crystal first.
+
+| Crystal | Skill | Tier 1 | Each shot | Finished |
+|---|---|---|---|---|
+| **Teal** | flow | All five flowing shots are lit. Make each one once, in any order | 3,000,000 | 30,000,000 |
+| **Cobalt** | aim | One target at a time, in this order: captive ball, either piston, hoist, Flux Well, scoop. A wrong target does nothing | 3,000,000 | 45,000,000 |
+| **Violet** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
+
+The three modes of tier 1 pay about 175 million together. The plan is 225 million for tier 2 and 300 million for tier 3, so that beating the
+game gives more than 1 billion.
+
+The flowing shots are the left orbit, left ramp, upper loop, right orbit and right lane.
+In violet the arrows flash while the 7 seconds run, and faster at the end. The shot that starts the mode counts as the first one, the same
+shot twice in a row counts as a combo, and the third shot in a row is the second combo.
+
+The Flux Well has no arrow. The lamp above it flashes cobalt when it is next.
 
 ## The lantern
 
@@ -42,7 +92,7 @@ The lantern in the middle burns down while the ball is in play, and the general 
 | 80% or more | all points +10%, the insert with **one flame** is lit |
 | 90% or more | all points +15%, the insert with **two flames** is lit |
 | Below 25% | the flame flickers |
-| Empty | **TOO DARK** flashes red, and no mode can start (modes are planned) |
+| Empty | **TOO DARK** flashes red, and no mode can start |
 | Back to 10% | modes can start again |
 
 - It does not burn at the plunger, or while the hoist or the center spire holds the ball.
@@ -55,26 +105,26 @@ The lantern in the middle burns down while the ball is in play, and the general 
 Every player starts the game with two lit gems, both in one color. After that:
 
 1. Light more gems. Knocking down **D-I-G** adds 3, and the stamp mill adds 2 when it strikes. Gems that light together share one color:
-   gold, green or blue. There are six gems at most; with all six lit, nothing is added.
+   gold, green or blue. All gems flash twice in that color, and then the new ones are lit. There are six gems at most; with all six lit, nothing is added.
 2. Make a shot with a lit gem to collect it. Lit gems stay until you collect them, also on your next ball.
 
 There are six gem shots: left orbit, hoist, left ramp, upper loop, right orbit and right lane.
 
-**Sets.** A gold, a green and a blue gem make a set. The first set pays 50,000, the second 100,000, the third 150,000 and so on.
+**Sets.** A gold, a green and a blue gem make a set. The first set pays 3,000,000, the second 4,000,000, the third 5,000,000 and so on.
 
-**Mine cart.** Every gem also goes into the cart. The score display counts them as GEMS, up to 20:
+**Mine cart.** Every gem also goes into the cart. The score display counts them as GEMS. There is no limit, and the first 20 bring rewards:
 
 | Gems in the cart | Reward |
 |---|---|
-| 5 | bonus multiplier up by one, to 5X at most, for the rest of the game |
-| 10 | extra ball lit at the hoist, whose arrow flashes cobalt blue |
-| 20 | 250,000, and the cart starts again |
+| 5, 10, 15 and 20 | bonus multiplier up by one, to 5X at 20, for the rest of the game |
+| 10 | extra ball lit at the hoist, whose arrow takes turns between cobalt blue and another color |
+| 20 | 20,000,000 |
 
 ## Gem rush
 
 Every third set earns a gem rush. The crystal in the mine cart at the back left flashes, and 3 seconds later all six gems flash for 20 seconds.
 
-- Every gem shot pays 30,000, as often as you make it.
+- Every gem shot pays 2,000,000, as often as you make it.
 - These gems fill the cart and count for the bonus, but not for sets.
 - If a mode is running, the rush waits until it is over, and then 3 seconds more.
 - If the ball drains before the rush starts, it waits for your next ball. A drain during the rush ends it.
@@ -86,11 +136,12 @@ Four targets, one bolt each. Every hit makes the magnet throw the ball around. W
 ## Stamp mill
 
 Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 11 seconds; its light turns green, and blinks for the last 3 seconds.
-With both pistons in at the same time, the mill strikes, pays 25,000 and lights 2 gems.
+Both pistons also come back out when the ball is over.
+With both pistons in at the same time, the mill strikes, pays 3,000,000 and lights 2 gems.
 
 ## End of the ball
 
-Bonus: 1,000 for every gem collected on this ball, times the bonus multiplier.
+Bonus: 250,000 for every gem collected on this ball, times the bonus multiplier.
 
 After a drain the score display shows the gems of this ball, the multiplier, and the bonus running into the score. Then it shows the
 total score, or the final score after the last ball, and the next ball comes up. Hold both flippers to skip to the total.
@@ -100,10 +151,11 @@ After a tilt there is no bonus, and the next ball comes up right away.
 
 | | |
 |---|---|
-| Spinner, per turn | 100 |
-| Slingshots and the striker | 500 |
-| Targets and lanes | 1,000 |
-| Shots, and driving in a piston | 5,000 |
-| D-I-G completed | 10,000 |
-| Gem | 15,000 |
-| Stamp mill | 25,000 |
+| Spinner, per turn | 10,000 |
+| Slingshots and the striker | 50,000 |
+| Targets and lanes | 100,000 |
+| Shots, and driving in a piston | 500,000 |
+| D-I-G completed | 1,000,000 |
+| Gem | 1,000,000 |
+| Shot of a crystal mode | 3,000,000 and up, see above |
+| Stamp mill | 3,000,000 |

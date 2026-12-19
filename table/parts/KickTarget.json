@@ -80,7 +80,7 @@
   "side_material": "Metal0.2",
   "side_image": "",
   "slingshot_animation": false,
-  "slingshot_force": 80.0,
+  "slingshot_force": 60.0,
   "sling_shot_material": "",
   "slingshot_threshold": 3.0,
   "side_visible": false,

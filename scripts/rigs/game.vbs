@@ -4,10 +4,11 @@ PTnudge = 0 : PTclock = 0 : PTslow = 0 : PTworst = 0 : PTframes = 0
 Dim PTpath, PTlog
 PTpath = "" : PTlog = 0
 Dim PTstate, PTt, PTdead, PTwhere, PTbad, PTturns, PTsaves, PTb, PTpts, PTwarn
-BallSaveSeconds = 10 : BallEndShow = True
+BallSaveSeconds = 10 : BallEndShow = True : ModesOn = True
+Dim PTminers, PTsound : PTminers = 0 : PTsound = 0
 Dim PTsteps, PTstep, PTends, PTshown, PTendAt, PTendMs          'what the panel says at the end of a ball, without the counting
 PTsteps = "" : PTends = 0 : PTstep = 0 : PTshown = "" : PTendAt = 0 : PTendMs = 0
-Const PTbonus = 6000             '3 gems at 2X, for the second ball of player 1
+Const PTbonus = 1500000             '3 gems at 2X, for the second ball of player 1
 PTstate = "boot" : PTt = 0 : PTdead = 30000 : PTbad = 0 : PTturns = "" : PTsaves = 0 : PTpts = 0 : PTwarn = 0
 Const PTwantTurns = " 1/1 2/1 1/2 2/2 1/3 2/3"
 Sub PTCheck(ok, what)
@@ -54,6 +55,7 @@ Sub PT
 	If PTclock > 0 And gap > 4 Then PTframes = PTframes + 1 : If gap > 25 Then PTslow = PTslow + 1
 	If PTclock > 0 And gap > PTworst Then PTworst = gap
 	PTclock = SystemTime
+	If SfxCount <> PTsound Then PTsound = SfxCount : If SfxName = "VO_Miner1" Then PTminers = PTminers + 1
 	If GameTime > PTdead Then PTStop "stuck" : Exit Sub
 	If GameTime > PTlog Then
 		PTlog = GameTime + 100
@@ -67,6 +69,7 @@ Sub PT
 		If EndStep = 1 And Right(PTturns, 4) = " 2/2" Then Table1_KeyDown LeftFlipperKey : Table1_KeyDown RightFlipperKey
 	End If
 	If EndStep = 4 And PanelScore.Text <> ScoreString(EndFrom) And PanelScore.Text <> ScoreString(EndFrom + EndPoints) Then PTshown = PanelScore.Text & " " & PanelMessage.Text
+	If (PTstate = "wait" Or PTstate = "next") And Not PTLive Is Nothing Then If PTLive.Y > 1200 Then PTPut 450, 500, 0, 0      'kept in play
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "boot"
@@ -87,7 +90,7 @@ Sub PT
 				Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey
 				PTCheck UBound(glf_playerState.Keys()) = 1, "Start during ball 1 adds a player"
 				PTFlip True, "flippers work"
-				PTCheck UBound(Split(PTLit)) = 2 And UBound(Split(PTLit, " Gem")) = 2, "two gems and no other insert are lit while the ball waits at the plunger:" & PTLit
+				PTCheck UBound(Split(PTLit)) = 8 And UBound(Split(PTLit, " Gem")) = 2 And UBound(Split(PTLit, " Shot")) = 6, "two gems, the six large arrows and no other insert are lit while the ball waits at the plunger:" & PTLit
 				PTCheck PTCrystals = 0, "all crystals are back to normal, " & PTCrystals & " are not"
 			End If
 			If GetPlayerState("ball") <= 2 Then PTCheck UBound(Split(PTLit, " Gem")) = 2, "two gems for this player:" & PTLit
@@ -120,6 +123,7 @@ Sub PT
 		Case "drain"
 			If PTLive Is Nothing Then Exit Sub
 			If Right(PTturns, 4) = " 1/2" Then SetPlayerState "gems_ball", 3 : SetPlayerState "bonus_x", 2
+			PS_Init : PS_In(0) = True : PS_InTime(0) = GameTime : PistonTimer.Enabled = True      'a piston goes in just before the ball is lost
 			PTsteps = "" : PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
 		Case "tilt"
 			If Not glf_gameTilted Then
@@ -137,7 +141,7 @@ Sub PT
 			Select Case Right(PTturns, 4)
 				Case " 1/1" : PTCheck PTsteps = "BALL 1 OVER|TOTAL SCORE|", "end of the ball: " & PTsteps & " " & PTendMs & " ms"
 				Case " 2/1" : PTCheck PTsteps = "", "nothing after a tilt: " & PTsteps
-				Case " 1/2" : PTCheck PTsteps = "BALL 2 OVER|3 GEMS  3,000|BONUS 2X  6,000|TOTAL SCORE|", "with a bonus: " & PTsteps & " " & PTendMs & " ms"
+				Case " 1/2" : PTCheck PTsteps = "BALL 2 OVER|3 GEMS  750,000|BONUS 2X  1,500,000|TOTAL SCORE|", "with a bonus: " & PTsteps & " " & PTendMs & " ms"
 					PTCheck PTshown <> "", "the bonus runs into the score: " & PTshown
 				Case " 2/2" : PTCheck PTsteps = "BALL 2 OVER|TOTAL SCORE|" And PTendMs < 2500, "both flippers skip it: " & PTsteps & " " & PTendMs & " ms"
 					Table1_KeyUp LeftFlipperKey : Table1_KeyUp RightFlipperKey
@@ -146,6 +150,7 @@ Sub PT
 			If Not glf_gameStarted Then
 				PTCheck PTturns = PTwantTurns, "turns" & PTturns
 				PTCheck PTsaves = 5, "saves " & PTsaves
+				PTCheck PTminers = 1, "another miner is greeted " & PTminers & " time(s)"
 				PTCheck PTends = 5, "the sound played at the end of " & PTends & " balls, not after the tilt"
 				PTTo "over", 1500
 			ElseIf BallAtPlunger Then
@@ -158,6 +163,7 @@ Sub PT
 			PTCheck PanelAttract.Visible And PanelScores(1).Visible And PanelScores(1).Text = ScoreString(3 * PTS_LANE), "the panel shows them too"
 			PTFlip False, "flippers are off after the game"
 			PTCheck AttractTimer.Enabled And PTLit <> "", "the show is back"
+			PTCheck Not PS_In(0) And Not PS_In(1) And PS_Shown(0) + PS_Shown(1) = 0 And HM_State = 0, "the pistons are out after the game"
 			Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey : PTTo "again", 500
 		Case "again"
 			If Not BallAtPlunger Then Exit Sub
@@ -174,6 +180,24 @@ Sub PT
 			If PTnudge = 1 And GameTime > PTwarn + 8500 Then PTnudge = 2 : PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 100, "faster after 8.5 seconds"
 			If GameTime < PTwarn + 11000 Then Exit Sub
 			PTCheck ShootAgain.State = 0, "and is out after 11 seconds"
+			KickTarget_Slingshot : PTturns = "" : PTwarn = 1 : PTTo "kick", 300
+		Case "kick"             'the first three hits on the striker save the ball for 3 seconds
+			PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 100 And CLng(GetPlayerState("kick_saves")) = PTwarn, "the striker turns on a ball save, number " & GetPlayerState("kick_saves")
+			If PTwarn <> 2 Then PTPut 527, 1780, 0, 8 : PTTo "kicked", 1500 : Exit Sub
+			KickTarget_Slingshot : PTCheck CLng(GetPlayerState("kick_saves")) = 2, "a second hit in the same 3 seconds uses none up"
+			PTTo "wait", 2850
+		Case "wait"             'the second one runs out
+			PTCheck ShootAgain.State = 0, "the light is out after 3 seconds" : PTPut 450, 500, 0, 0 : PTTo "next", 1000
+		Case "kicked"
+			If PTLive Is Nothing Then Exit Sub
+			If PTLive.Y > 1500 Then Exit Sub
+			PTCheck ShootAgain.State = 0 And glf_BIP = 1 And CLng(GetPlayerState("ball")) = 1, "and the ball came back"
+			PTPut 450, 500, 0, 0 : PTTo "next", 300
+		Case "next"
+			PTPut 450, 500, 0, 0 : PTwarn = PTwarn + 1 : KickTarget_Slingshot
+			If PTwarn <= KICK_SAVES Then PTTo "kick", 300 Else PTTo "none", 300
+		Case "none"
+			PTCheck ShootAgain.State = 0 And CLng(GetPlayerState("kick_saves")) = KICK_SAVES, "the fourth hit gives none"
 			Debug.Print "PT frames " & PTframes & ", slower than 25 ms: " & PTslow & ", worst " & Round(PTworst) & " ms"
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select

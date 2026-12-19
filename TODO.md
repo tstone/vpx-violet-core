@@ -1,3 +1,11 @@
+- Crystal modes tier 2
+- Crystal modes tier 3
+- Wizard mode
+- Miner's multiball (captive ball) - 2 ball
+- Energy multiball - 3 ball
+
 - Gem grab/dash music
-- Replace default music with something more upbeat and slightly happier
-- 
+- Default music needs to be more sparse, focus on low melody, drop dulcimer
+- Each crystal should have a unique music track
+- Energy multiball music
+- Miner's multiball music

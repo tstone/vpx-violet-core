@@ -1,4 +1,4 @@
-# Effects and cave ambience, cut from the recordings in sounds/raw/ by "vc.py sounds".
+# Effects, callouts and cave ambience, cut from the recordings in sounds/raw/ by "vc.py sounds".
 # Machine sounds (flippers, slings, ball hits) are not in here: they stay as they are in table/sounds/, without reverb.
 #
 #   name     clip name in the table; clips are numbered: Amb_Drip1, Amb_Drip2 ...
@@ -68,10 +68,60 @@ fade = 0.3
 
 [[clips]]
 name = "SFX_BallEnd"
-raw = "freesound_community-game-over-arcade-6435.mp3"
-cuts = [[0.0, 1.39]]
-reverb = 0.35
-tail = 2.0
+raw = "freesound_community-machine-powering-down-84722.mp3"
+cuts = [[0.0, 4.8]]     # 8.4 s in all: the slowing down, without the rattle at the end
+reverb = 0.3
+tail = 1.5
+fade = 2.4
+
+# Callouts: somebody who has been down here for a long time. Only a little echo, so the words stay clear.
+[[clips]]
+name = "VO_Start"
+raw = "so-you-finally-used-the-key.mp3"
+cuts = [[0.0, 2.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Start"
+raw = "been-quiet-down-here-for-a-long-time.mp3"
+cuts = [[0.0, 2.9]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Start"
+raw = "theres-the-spark-lets-see-whats-left.mp3"
+cuts = [[0.0, 3.0]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Coils"
+raw = "careful-them-coils-still-got-a-bite.mp3"
+cuts = [[0.0, 3.2]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Lantern"
+raw = "keeping-your-lantern-lit-lets-you-explore-more.mp3"
+cuts = [[0.0, 2.95]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Crystals"
+raw = "i-always-wanted-to-power-up-those-crystals.mp3"
+cuts = [[0.0, 2.95]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
 
 [[clips]]
 name = "SFX_Slam"
@@ -123,3 +173,37 @@ reverb = 1.0
 dry = 0.15
 lowpass = 1800
 fade = 0.3
+
+[[clips]]
+name = "VO_Gems"
+raw = "keep-digging-for-more-gems.mp3"
+cuts = [[0.0, 2.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Miner"
+raw = "another-miner.mp3"
+cuts = [[0.0, 1.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+# No echo on these, like the gem sparkle.
+[[clips]]
+name = "SFX_GemSet"
+raw = "universfield-magic-spell-02-250240.mp3"
+cuts = [[0.0, 1.9]]
+fade = 0.6
+
+[[clips]]
+name = "SFX_ModeStart"
+raw = "koiroylers-magic-spell-353606.mp3"
+cuts = [[0.0, 2.9]]
+fade = 0.6
+
+[[clips]]
+name = "SFX_ModeShot"
+raw = "liecio-collect-points-190037.mp3"
+cuts = [[0.0, 0.65]]

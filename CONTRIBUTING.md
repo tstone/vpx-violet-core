@@ -45,7 +45,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps` and `test music` run the others (give those last two `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
@@ -87,7 +87,7 @@ in the `glf_switches` collection, so `table/script.vbs` can't have those.
 
 The machine's own sounds (flippers, slings, ball hits) are plain files in `table/sounds/` and stay without reverb.
 
-Effects and ambience (`SFX_` and `Amb_`) are cut from longer recordings. `sounds/clips.toml` says where each cut goes and how
+Effects, callouts and ambience (`SFX_`, `VO_` and `Amb_`) are cut from longer recordings. `sounds/clips.toml` says where each cut goes and how
 much of the shared cave reverb it gets. That reverb is `sounds/cave.flac`, a click recorded through a reverb plugin, so you
 don't need the plugin. Change the list, then run `uv run scripts/vc.py sounds`. You only need this to change the
 clips: the finished ones are already in `table/sounds/`. The recordings are not in the repo, because their license does

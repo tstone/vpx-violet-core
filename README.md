@@ -5,9 +5,9 @@ three crystal spires, a mine-shaft hoist, a clear ramp and a captive-ball tube.
 
 ![Violet Core with its backglass](docs/violet-core.png)
 
-**Status: early.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, but the points are
-placeholders and there are no modes or goals yet.
-The plan is three crystals with three tiers each (nine modes), then a wizard mode.
+**Status: early.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, collect gems and play
+the first mode of each of the three crystals. The points are first guesses.
+The plan is three tiers per crystal (nine modes), then a wizard mode.
 
 ## Play it
 

@@ -45,7 +45,7 @@ Sub PT
 			PTCheck Not ModeMayStart And ShotLeftOrbit.State = 2 And ShotRightOrbit.State = 2, "no modes, both spinner arrows flash"
 			PTTo "panel", 8000
 		Case "panel"
-			PTCheck PanelMessage.Text = "HIT A SPINNER" And PanelMessage.Width < 1280, "the panel says " & PanelMessage.Text
+			PTCheck Not PanelMessage.Visible, "the panel says nothing about it, the red insert does"
 			For i = 1 To 4 : LampCharge : Next : PTCheck LampOut, "four turns are not enough"
 			LampGlass_Timer : PTCheck LampFlame_Lit.Opacity > 150 And LampFlame.State > 0.7, "the lantern flares with a spinner, " & Round(LampFlame_Lit.Opacity) & "%"
 			LampCharge : LampCharge : PTTo "back", 150

@@ -91,11 +91,10 @@ gem("gold", (255, 180, 40)); gem("green", (60, 235, 85)); gem("blue", (60, 150, 
 panel(True).save(OUT / "attract.png", optimize=True)
 panel(False).save(OUT / "game.png", optimize=True)
 VIOLET, AMBER, PALE = ((226, 190, 255), (150, 88, 226)), ((255, 226, 150), (240, 140, 40)), ((240, 232, 250), (186, 170, 214))
-font("score", 190, "0123456789,", *VIOLET, 7)
-font("score_small", 124, "0123456789,", *VIOLET, 5)
+font("score", 150, "0123456789,", *VIOLET, 7)
 font("message", 84, TEXT, *AMBER, 5)
 font("label", 50, TEXT, *PALE, 3)
-font("label_small", 36, "0123456789,", *PALE, 3)
+font("label_small", 32, "0123456789,", *PALE, 3)
 
 if "--mockup" in sys.argv:
     to = Path(sys.argv[sys.argv.index("--mockup") + 1])
@@ -115,12 +114,12 @@ if "--mockup" in sys.argv:
             x += g["xadvance"]
     a, b, c = (Image.open(OUT / f"{n}.png").convert("RGB") for n in ("attract", "game", "game"))
     write(a, "message", "PRESS START", 640, 515, "m")
-    for im, score, name, players in ((b, "1,234,560", "score", 1), (c, "1,234,567,890", "score_small", 4)):
+    for im, score, name, players in ((b, "34,560,000", "score", 1), (c, "1,234,567,890", "score", 4)):
         write(im, "label", "PLAYER 1", 50, 60, "l"); write(im, "label", "BALL 2", W - 50, 60, "r")
         write(im, name, score, 640, 280, "m")
         write(im, "message", "BALL SAVED", 640, 460, "m")
         for i in range(players if players > 1 else 0):
-            write(im, "label", f"P{i + 1}", 272 + i * 245, 608, "m"); write(im, "label_small", "12,345,600", 272 + i * 245, 658, "m")
+            write(im, "label", f"P{i + 1}", 272 + i * 245, 608, "m"); write(im, "label_small", "1,234,567,890", 272 + i * 245, 658, "m")
     sheet = Image.new("RGB", (W, H * 3 + 40))
     for i, im in enumerate((a, b, c)):
         sheet.paste(im, (0, i * (H + 20)))

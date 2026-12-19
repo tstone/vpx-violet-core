@@ -1,6 +1,7 @@
 ' Knocks down D-I-G with a ball, then makes the shot of every lit gem. Also checks what carries over from ball to ball.
 Dim PTsound, PTsounds : PTsound = 0 : PTsounds = 0
 Dim PTscore, PTwant : PTscore = 0 : PTwant = 0
+Dim PTsets, PTon, PTflashes : PTsets = 0 : PTon = False : PTflashes = 0      'PTflashes: how often all gems lit up at once
 Dim PTstate, PTt, PTbad, PTb, PTn, PTr, PTi, PTlit, PTdead, PTpts, PTuppers, PTwas
 PTstate = "deal" : PTt = 0 : PTbad = 0 : PTn = 0 : PTr = 0 : PTdead = 60000
 Sub PTCheck(ok, what)
@@ -40,7 +41,12 @@ End Sub
 Sub PT
 	Dim i, n, was, last, same, mixed, seen(2)
 	If PTstate = "done" Then Exit Sub
-	If SfxName = "SFX_Gem1" And SfxCount <> PTsound Then PTsound = SfxCount : PTsounds = PTsounds + 1
+	If SfxCount <> PTsound Then
+		PTsound = SfxCount
+		If SfxName = "SFX_Gem1" Then PTsounds = PTsounds + 1
+		If SfxName = "SFX_GemSet1" Then PTsets = PTsets + 1
+	End If
+	If (PTShown = 63) <> PTon Then PTon = Not PTon : If PTon Then PTflashes = PTflashes + 1
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If Not PTReady And PTstate <> "next" And PTstate <> "end" Then Exit Sub
 	If GameTime < PTt Then Exit Sub
@@ -82,18 +88,20 @@ Sub PT
 			PTCheck BonusX = 1 And Bonus2X.State = 0, "no multiplier after 4 gems"
 			PTGem 1 : PTCheck BonusX = 2 And Bonus2X.State = 1 And Bonus3X.State = 0, "2X after 5"
 			PTpts = GetPlayerState("score") : PTGem 2
-			PTCheck GetPlayerState("score") = PTpts + PTS_GEM + 2 * PTS_SET, "a second set pays double"
+			PTCheck GetPlayerState("score") = PTpts + PTS_GEM + PTS_SET + PTS_SET_MORE, "a second set pays more"
 			For i = 7 To 9 : PTGem 0 : Next
 			PTCheck PTNum("extra_lit") = 0 And ShotHoist.State = 0, "no extra ball after 9"
-			PTGem 0 : PTCheck PTNum("extra_lit") = 1 And ShotHoist.State = 2, "extra ball lit at the hoist after 10"
+			PTGem 0 : PTCheck PTNum("extra_lit") = 1 And ShotHoist.State = 1 And ArrowTwo(1) = COBALT, "extra ball lit at the hoist after 10"
 			For i = 11 To 19 : PTGem 0 : Next
 			PTpts = GetPlayerState("score") : PTGem 0
-			PTCheck PTNum("cart") = 0 And GetPlayerState("score") = PTpts + PTS_GEM + PTS_CART, "20 gems fill the cart, and it starts again"
+			PTCheck PTNum("cart") = 20 And GetPlayerState("score") = PTpts + PTS_GEM + PTS_CART And BonusX = 5, "20 gems fill the cart, and the bonus is at 5X"
+			SetPlayerState "extra_lit", 0 : PTpts = GetPlayerState("score") : For i = 21 To 40 : PTGem 0 : Next
+			PTCheck PTNum("cart") = 40 And PTNum("extra_lit") = 0 And GetPlayerState("score") = PTpts + 20 * PTS_GEM, "after that the count goes on, and only the gems pay"
 			For i = 1 To 100 : PTGem 0 : Next
 			PTCheck BonusX = 5 And Bonus5X.State = 1, "the multiplier stops at 5X"
 			SetPlayerState "bonus_x", 2 : BonusShow : SetPlayerState "cart", 0 : SetPlayerState "gem_sets", 0
 			For i = 0 To 2 : SetPlayerState "gem_have" & i, 0 : Next
-			MessageQueue = "" : PTsound = SfxCount : PTsounds = 0
+			MessageQueue = "" : PTsound = SfxCount : PTsounds = 0 : PTsets = 0
 			SetPlayerState "gems_lit", 0 : GemsShow : PTi = 0 : PTTo "dig", 0
 		Case "dig"              'a ball at D, then I, then G
 			If PTi = 3 Then PTTo "bank", 0 : Exit Sub
@@ -108,11 +116,13 @@ Sub PT
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
 			PTCheck DigD.State + DigI.State + DigG.State = 0, "and its letters are dark"
-			SetPlayerState "gems_lit", 1 : GemsShow : PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTTo "mill", 1000
+			SetPlayerState "gems_lit", 1 : GemsShow : PTon = False : PTflashes = 0 : GemFlashes = 2
+			PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTTo "mill", 1700
 		Case "mill"
+			PTCheck PTflashes = 2, "all gems flash " & PTflashes & " times before the new ones are there" : GemFlashes = 0
 			PTCheck PTCount(PTMask) = 3 And GemIsLit(0) And PTShown = PTMask, "the stamp mill adds 2 gems to the one that was lit"
 			For i = 0 To 5 : SetPlayerState "gem_color" & i, i Mod 3 : Next
-			SetPlayerState "extra_balls", 0 : SetPlayerState "extra_lit", 1 : HoistShow : ShootAgainRest
+			SetPlayerState "extra_balls", 0 : SetPlayerState "extra_lit", 1 : ArrowsShow : ShootAgainRest
 			SetPlayerState "cart", 0 : SetPlayerState "gem_sets", 0
 			For i = 0 To 2 : SetPlayerState "gem_have" & i, 0 : Next
 			SetPlayerState "gems_lit", 63 : GemsShow : PTi = 0 : PTTo "shoot", 0      'then every gem once
@@ -130,8 +140,8 @@ Sub PT
 			If PTi = 3 Then PTCheck PanelGemOn(0).Visible And PanelGemOff(1).Visible And PanelGemOff(2).Visible And Not PanelGemOn(1).Visible, "the panel shows a gold gem towards the next set"
 			PTi = PTi + 1 : PTstate = "shoot"
 		Case "carry"
-			PTCheck PTsounds = 6, "the sparkle played " & PTsounds & " times"
-			PTCheck PanelCart.Text = "GEMS 6/20", "the panel says " & PanelCart.Text
+			PTCheck PTsounds = 4 And PTsets = 2, "the sparkle played " & PTsounds & " times, the spell of a set " & PTsets & " times"
+			PTCheck PanelCart.Text = "GEMS 6", "the panel says " & PanelCart.Text
 			SetPlayerState "gems_lit", 18 : SetPlayerState "gem_color1", 1 : SetPlayerState "gem_color4", 2 : GemsShow : DigHit 1 : DigTargets(1).IsDropped = True
 			SetPlayerState "extra_balls", 1            'the one from the hoist is gone if the ball drained since
 			PTn = GetPlayerState("ball") : PTscore = GetPlayerState("score") : PTwant = PTNum("gems_ball") * PTS_BONUS * BonusX : PTPut 527, 1780, 0, 8 : PTTo "next", 1000
