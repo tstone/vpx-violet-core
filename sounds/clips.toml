@@ -67,15 +67,6 @@ cuts = [[0.0, 1.6]]
 fade = 0.3
 
 [[clips]]
-name = "SFX_BallEnd"
-raw = "freesound_community-machine-powering-down-84722.mp3"
-cuts = [[0.0, 4.8]]     # 8.4 s in all: the slowing down, without the rattle at the end
-reverb = 0.3
-tail = 1.5
-fade = 2.4
-
-# Callouts: somebody who has been down here for a long time. Only a little echo, so the words stay clear.
-[[clips]]
 name = "VO_Start"
 raw = "so-you-finally-used-the-key.mp3"
 cuts = [[0.0, 2.4]]
@@ -190,7 +181,7 @@ reverb = 0.15
 tail = 1.2
 fade = 0.1
 
-# No echo on these, like the gem sparkle.
+# No echo on the next two, like the gem sparkle.
 [[clips]]
 name = "SFX_GemSet"
 raw = "universfield-magic-spell-02-250240.mp3"
@@ -207,3 +198,53 @@ fade = 0.6
 name = "SFX_ModeShot"
 raw = "liecio-collect-points-190037.mp3"
 cuts = [[0.0, 0.65]]
+reverb = 0.5
+tail = 2.0
+
+[[clips]]
+name = "VO_Drain"
+raw = "whoops.mp3"
+cuts = [[0.0, 0.95]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Drain"
+raw = "mine-collapse.mp3"
+cuts = [[0.0, 1.35]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Drain"
+raw = "do-not-go-in-there.mp3"
+cuts = [[0.0, 1.85]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Drain"
+raw = "look-out-below.mp3"
+cuts = [[0.0, 1.65]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Spinners"
+raw = "spinners-light-lantern.mp3"
+cuts = [[0.0, 1.95]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ExtraBall"
+raw = "extra-ball.mp3"
+cuts = [[0.0, 2.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1

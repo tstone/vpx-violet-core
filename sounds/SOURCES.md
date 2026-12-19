@@ -14,7 +14,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 | `freesound_community-electricity-sound-6066.mp3` | freesound_community | SFX_Zap |
 | `freesound_community-game-over-arcade-6435.mp3` | freesound_community | not used any more (was SFX_BallEnd) |
 | `freesound_community-gravel-stone-dirt-debris-falling-small-1-3-36216.mp3` | freesound_community | Amb_Slide |
-| `freesound_community-machine-powering-down-84722.mp3` | freesound_community | SFX_BallEnd |
+| `freesound_community-machine-powering-down-84722.mp3` | freesound_community | not used any more (was SFX_BallEnd) |
 | `freesound_community-simple-zaps-48138.mp3` | freesound_community | SFX_Zap |
 | `freesound_community-stones-falling-6375.mp3` | freesound_community | SFX_Rockslide |
 | `herrparadox-mining_pickaxe_hit_crystal_rock_sharp-514333.mp3` | herrparadox | Amb_Pickaxe, SFX_Pickaxe |
@@ -39,3 +39,6 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `i-always-wanted-to-power-up-those-crystals.mp3` | VO_Crystals |
 | `keep-digging-for-more-gems.mp3` | VO_Gems |
 | `another-miner.mp3` | VO_Miner |
+| `whoops.mp3`, `mine-collapse.mp3`, `do-not-go-in-there.mp3`, `look-out-below.mp3` | VO_Drain |
+| `spinners-light-lantern.mp3` | VO_Spinners |
+| `extra-ball.mp3` | VO_ExtraBall |

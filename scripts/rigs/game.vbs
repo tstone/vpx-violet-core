@@ -5,7 +5,7 @@ Dim PTpath, PTlog
 PTpath = "" : PTlog = 0
 Dim PTstate, PTt, PTdead, PTwhere, PTbad, PTturns, PTsaves, PTb, PTpts, PTwarn
 BallSaveSeconds = 10 : BallEndShow = True : ModesOn = True
-Dim PTminers, PTsound : PTminers = 0 : PTsound = 0
+Dim PTdrains(1), PTminers, PTsound : PTminers = 0 : PTsound = 0
 Dim PTsteps, PTstep, PTends, PTshown, PTendAt, PTendMs          'what the panel says at the end of a ball, without the counting
 PTsteps = "" : PTends = 0 : PTstep = 0 : PTshown = "" : PTendAt = 0 : PTendMs = 0
 Const PTbonus = 1500000             '3 gems at 2X, for the second ball of player 1
@@ -55,7 +55,13 @@ Sub PT
 	If PTclock > 0 And gap > 4 Then PTframes = PTframes + 1 : If gap > 25 Then PTslow = PTslow + 1
 	If PTclock > 0 And gap > PTworst Then PTworst = gap
 	PTclock = SystemTime
-	If SfxCount <> PTsound Then PTsound = SfxCount : If SfxName = "VO_Miner1" Then PTminers = PTminers + 1
+	If SfxCount <> PTsound Then
+		PTsound = SfxCount : If SfxName = "VO_Miner1" Then PTminers = PTminers + 1
+		If Left(SfxName, 8) = "VO_Drain" Then
+			PTends = PTends + 1 : If InStr(PTdrains(CLng(GetPlayerState("number")) - 1), SfxName) > 0 Then PTbad = PTbad + 1 : Debug.Print "PT FAIL heard twice: " & SfxName
+			PTdrains(CLng(GetPlayerState("number")) - 1) = PTdrains(CLng(GetPlayerState("number")) - 1) & " " & SfxName
+		End If
+	End If
 	If GameTime > PTdead Then PTStop "stuck" : Exit Sub
 	If GameTime > PTlog Then
 		PTlog = GameTime + 100
@@ -65,7 +71,6 @@ Sub PT
 		If PTstep = 0 Then PTsteps = "" : PTendAt = GameTime
 		If EndStep = 0 Then PTendMs = GameTime - PTendAt
 		PTstep = EndStep : If EndStep > 0 And EndStep <> 4 Then PTsteps = PTsteps & EndText & "|"
-		If EndStep = 1 And SfxName = "SFX_BallEnd1" Then PTends = PTends + 1
 		If EndStep = 1 And Right(PTturns, 4) = " 2/2" Then Table1_KeyDown LeftFlipperKey : Table1_KeyDown RightFlipperKey
 	End If
 	If EndStep = 4 And PanelScore.Text <> ScoreString(EndFrom) And PanelScore.Text <> ScoreString(EndFrom + EndPoints) Then PTshown = PanelScore.Text & " " & PanelMessage.Text
@@ -90,7 +95,7 @@ Sub PT
 				Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey
 				PTCheck UBound(glf_playerState.Keys()) = 1, "Start during ball 1 adds a player"
 				PTFlip True, "flippers work"
-				PTCheck UBound(Split(PTLit)) = 8 And UBound(Split(PTLit, " Gem")) = 2 And UBound(Split(PTLit, " Shot")) = 6, "two gems, the six large arrows and no other insert are lit while the ball waits at the plunger:" & PTLit
+				PTCheck UBound(Split(PTLit)) = 13 And UBound(Split(PTLit, " Gem")) = 2 And UBound(Split(PTLit, " Shot")) = 8 And UBound(Split(PTLit, " ShotPiston")) = 2 And UBound(Split(PTLit, " Dig")) = 3, "two gems, the six large arrows, the stamp mill, D-I-G and no other insert are lit while the ball waits at the plunger:" & PTLit
 				PTCheck PTCrystals = 0, "all crystals are back to normal, " & PTCrystals & " are not"
 			End If
 			If GetPlayerState("ball") <= 2 Then PTCheck UBound(Split(PTLit, " Gem")) = 2, "two gems for this player:" & PTLit
@@ -151,7 +156,7 @@ Sub PT
 				PTCheck PTturns = PTwantTurns, "turns" & PTturns
 				PTCheck PTsaves = 5, "saves " & PTsaves
 				PTCheck PTminers = 1, "another miner is greeted " & PTminers & " time(s)"
-				PTCheck PTends = 5, "the sound played at the end of " & PTends & " balls, not after the tilt"
+				PTCheck PTends = 5, "a callout at the end of " & PTends & " balls, not after the tilt"
 				PTTo "over", 1500
 			ElseIf BallAtPlunger Then
 				PTTo "serve", 0

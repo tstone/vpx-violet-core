@@ -27,7 +27,7 @@ Sub PT
 	Select Case PTstate
 		Case "lane"
 			If Not BallAtPlunger Then Exit Sub
-			PTCheck LampLevel = LAMP_START And PTNear(GIWarm.State, 0.76) And PTNear(gi1.State, 0.76), "starts at " & LampLevel & " and waits at the plunger, light " & GIWarm.State
+			PTCheck LampLevel = LAMP_START And PTNear(GIWarm.State, GI_DARKEST + (1 - GI_DARKEST) * 0.7) And PTNear(gi1.State, GIWarm.State), "starts at " & LampLevel & " and waits at the plunger, light " & GIWarm.State
 			PTHold : PTTo "burn", 1000
 		Case "burn" : PTfrom = GameTime : PTlamp = LampLevel : PTTo "burned", 9000
 		Case "burned"
@@ -41,7 +41,7 @@ Sub PT
 			PTCheck PTPoints(1000) = 1150 And PTPoints(100) = 115 And LampTen.State = 0 And LampFifteen.State = 1, "15% more from 90%"
 			For i = 1 To 20 : LampCharge : Next : PTCheck LampLevel = 1, "never more than full" : PTSet 0.01 : PTTo "out", 1600
 		Case "out"
-			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State
+			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And PTNear(Spot1.State, SPOT_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State
 			PTCheck Not ModeMayStart And ShotLeftOrbit.State = 2 And ShotRightOrbit.State = 2, "no modes, both spinner arrows flash"
 			PTTo "panel", 8000
 		Case "panel"

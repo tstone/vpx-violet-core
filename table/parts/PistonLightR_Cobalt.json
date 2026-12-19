@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "PistonLight_Red",
+  "image": "PistonLight_Cobalt",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",
@@ -53,8 +53,8 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 649.5741577148438,
-    "y": 529.6200561523438,
+    "x": 704.0763549804688,
+    "y": 549.4572143554688,
     "z": 0.0,
     "w": 0.0
   },
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": true,
-  "mesh": "meshes/PistonLightL_Red.glb"
+  "mesh": "meshes/PistonLightR_Cobalt.glb"
 }

@@ -75,15 +75,15 @@ Sub PT
 				If was = last Then same = same + 1
 				last = was : seen(was) = seen(was) + 1
 			Next
-			PTCheck same = 0 And mixed = 0 And seen(0) > 60 And seen(1) > 60 And seen(2) > 60, "gold, green, blue: " & seen(0) & ", " & seen(1) & ", " & seen(2) & ", never mixed or twice in a row"
+			PTCheck same = 0 And mixed = 0 And seen(0) > 60 And seen(1) > 60 And seen(2) > 60, "yellow, green, white: " & seen(0) & ", " & seen(1) & ", " & seen(2) & ", never mixed or twice in a row"
 			SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", last : GemsShow : GemsDeal 1
 			For n = 1 To 5 : If GemIsLit(n) Then was = GemPainted(n)
 			Next
 			PTCheck GemPainted(0) = last And was <> last, "an added gem has its own color, the old one keeps its color"
 			PTpts = GetPlayerState("score") : PTGem 0 : PTGem 0 : PTGem 1
-			PTCheck PTNum("gem_sets") = 0 And PTNum("gem_have0") = 2 And PTNum("gem_have1") = 1, "two gold and a green are no set yet"
+			PTCheck PTNum("gem_sets") = 0 And PTNum("gem_have0") = 2 And PTNum("gem_have1") = 1, "two yellow and a green are no set yet"
 			PTGem 2
-			PTCheck PTNum("gem_sets") = 1 And PTNum("gem_have0") = 1 And PTNum("gem_have1") = 0 And PTNum("gem_have2") = 0, "with a blue they are, and one gold is left over"
+			PTCheck PTNum("gem_sets") = 1 And PTNum("gem_have0") = 1 And PTNum("gem_have1") = 0 And PTNum("gem_have2") = 0, "with a white they are, and one yellow is left over"
 			PTCheck GetPlayerState("score") = PTpts + 4 * PTS_GEM + PTS_SET, "a first set pays " & PTS_SET
 			PTCheck BonusX = 1 And Bonus2X.State = 0, "no multiplier after 4 gems"
 			PTGem 1 : PTCheck BonusX = 2 And Bonus2X.State = 1 And Bonus3X.State = 0, "2X after 5"
@@ -108,14 +108,14 @@ Sub PT
 			PTPut DigTargets(PTi).X + 45, DigTargets(PTi).Y + 8, -22, -4 : PTTo "dug", 350
 		Case "dug"
 			PTCheck DigDown(PTi), "target " & Mid("DIG", PTi + 1, 1) & " goes down"
-			If PTi < 2 Then PTCheck DigLights(PTi).State = 1 And DigTargets(PTi).IsDropped, "and lights its letter"
+			If PTi < 2 Then PTCheck DigLights(PTi).State = 0 And DigLights(PTi + 1).State = 1 And DigTargets(PTi).IsDropped, "and its letter goes dark"
 			PTi = PTi + 1 : PTstate = "dig"
 		Case "bank"
 			PTlit = PTMask : PTCheck PTCount(PTlit) = 3 And PTShown = PTlit, "gems lit: " & PTCount(PTlit) & ", number " & PTlit
 			PTPut 450, 700, 0, 0 : PTTo "up", 1500
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
-			PTCheck DigD.State + DigI.State + DigG.State = 0, "and its letters are dark"
+			PTCheck DigD.State + DigI.State + DigG.State = 3, "and its letters are lit"
 			SetPlayerState "gems_lit", 1 : GemsShow : PTon = False : PTflashes = 0 : GemFlashes = 2
 			PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTTo "mill", 1700
 		Case "mill"
@@ -137,7 +137,7 @@ Sub PT
 			PTCheck GemLights(PTi).State = 0, "and its insert is dark"
 			If PTi = 1 Then PTCheck PTNum("extra_balls") = 1 And PTNum("extra_lit") = 0 And ShootAgain.State = 1 And ShotHoist.State = 0, "the hoist gives the extra ball, and Shoot Again is lit: " & PTNum("extra_balls") & PTNum("extra_lit") & " lights " & ShootAgain.State & ShotHoist.State & " ball " & GetPlayerState("ball")
 			If PTi = 2 Or PTi = 5 Then PTCheck PTNum("gem_sets") = (PTi + 1) / 3, "sets " & PTNum("gem_sets")
-			If PTi = 3 Then PTCheck PanelGemOn(0).Visible And PanelGemOff(1).Visible And PanelGemOff(2).Visible And Not PanelGemOn(1).Visible, "the panel shows a gold gem towards the next set"
+			If PTi = 3 Then PTCheck PanelGemOn(0).Visible And PanelGemOff(1).Visible And PanelGemOff(2).Visible And Not PanelGemOn(1).Visible, "the panel shows a yellow gem towards the next set"
 			PTi = PTi + 1 : PTstate = "shoot"
 		Case "carry"
 			PTCheck PTsounds = 4 And PTsets = 2, "the sparkle played " & PTsounds & " times, the spell of a set " & PTsets & " times"

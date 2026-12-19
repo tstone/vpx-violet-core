@@ -87,7 +87,7 @@ def gem(name, colour, dim=1.0):
     im.resize((68, 63), Image.LANCZOS).save(OUT / f"gem_{name}.png", optimize=True)
 
 OUT.mkdir(exist_ok=True)
-gem("gold", (255, 180, 40)); gem("green", (60, 235, 85)); gem("blue", (60, 150, 255)); gem("off", (120, 105, 140), .45)
+gem("yellow", (255, 232, 40)); gem("green", (60, 235, 85)); gem("white", (238, 240, 250)); gem("off", (120, 105, 140), .45)
 panel(True).save(OUT / "attract.png", optimize=True)
 panel(False).save(OUT / "game.png", optimize=True)
 VIOLET, AMBER, PALE = ((226, 190, 255), (150, 88, 226)), ((255, 226, 150), (240, 140, 40)), ((240, 232, 250), (186, 170, 214))

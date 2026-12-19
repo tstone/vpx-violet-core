@@ -17,15 +17,15 @@ the Flux Well, and an easy two-ball multiball after 5 hits on the captive ball.
 
 | Color | Meaning |
 |---|---|
+| **Lit** | Shoot here. What you have hit goes dark |
 | Red | Always bad: the outlanes and TOO DARK |
 | White | Arrows to shoot for, to get to the next crystal |
 | Teal, violet, cobalt arrows | Flashing: shoot here to start that crystal. During a mode: its shots |
 | Cobalt blue circle | Your ball: Shoot Again and ball save |
 | Cobalt blue that takes turns with another color, at the hoist | The extra ball is lit |
-| Amber | The lantern: its bonus, and the arrows that flash when it needs light |
-| Gold, green, blue | Gems, always on the gem-shaped inserts |
-
-The pistons' lights are the exception: red is out, green is in.
+| Orange gold | The lantern: its bonus, and the arrows that flash when it needs light |
+| Green | Gems, and what brings them: D-I-G, the stamp mill and the bonus multiplier |
+| Yellow, green, white | The gems themselves, always on the gem-shaped inserts |
 
 ## Game basics
 
@@ -66,14 +66,21 @@ again, shoot the same crystal, and you go on where you were. You can also do ano
 
 | Crystal | Skill | Tier 1 | Each shot | Finished |
 |---|---|---|---|---|
-| **Teal** | flow | All five flowing shots are lit. Make each one once, in any order | 3,000,000 | 30,000,000 |
-| **Cobalt** | aim | One target at a time, in this order: captive ball, either piston, hoist, Flux Well, scoop. A wrong target does nothing | 3,000,000 | 45,000,000 |
+| **Teal** | flow | Left orbit, hoist, right orbit and right lane are lit. Make each one once, in any order | 3,000,000 | 35,000,000 |
+| **Cobalt** | aim | One target at a time, in this order: captive ball, either piston, hoist, Flux Well. A wrong target does nothing | 3,000,000 | 50,000,000 |
 | **Violet** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
 
 The three modes of tier 1 pay about 175 million together. The plan is 225 million for tier 2 and 300 million for tier 3, so that beating the
 game gives more than 1 billion.
 
-The flowing shots are the left orbit, left ramp, upper loop, right orbit and right lane.
+**How many shots.** Tier 1 takes 4 shots, tier 2 will take 5 and tier 3 will take 6. In violet the shot that starts the mode is one of them.
+
+**The upper flipper.** Tier 1 never needs it. Tier 2 (medium) may ask for the left ramp, and tier 3 (hard) for the upper loop, the shot that comes
+out at the left orbit.
+
+An idea for tier 2 or 3 of teal: a lit arrow that wanders slowly from shot to shot.
+
+The flowing shots of violet are the left orbit, left ramp, upper loop, right orbit and right lane.
 In violet the arrows flash while the 7 seconds run, and faster at the end. The shot that starts the mode counts as the first one, the same
 shot twice in a row counts as a combo, and the third shot in a row is the second combo.
 
@@ -81,7 +88,7 @@ The Flux Well has no arrow. The lamp above it flashes cobalt when it is next.
 
 ## The lantern
 
-The lantern in the middle burns down while the ball is in play, and the general lighting dims with it.
+The lantern in the middle burns down while the ball is in play, and the general lighting and the spotlights dim with it.
 **Either spinner charges it**, and it flares up with every turn. Every player has their own lantern, and it carries over from ball to ball.
 
 | | |
@@ -104,13 +111,13 @@ The lantern in the middle burns down while the ball is in play, and the general 
 
 Every player starts the game with two lit gems, both in one color. After that:
 
-1. Light more gems. Knocking down **D-I-G** adds 3, and the stamp mill adds 2 when it strikes. Gems that light together share one color:
-   gold, green or blue. All gems flash twice in that color, and then the new ones are lit. There are six gems at most; with all six lit, nothing is added.
+1. Light more gems. Knocking down **D-I-G** adds 3 (its letters are lit green, and each goes dark when its target is down), and the stamp mill adds 2 when it strikes. Gems that light together share one color:
+   yellow, green or white. All gems flash twice in that color, and then the new ones are lit. There are six gems at most; with all six lit, nothing is added.
 2. Make a shot with a lit gem to collect it. Lit gems stay until you collect them, also on your next ball.
 
 There are six gem shots: left orbit, hoist, left ramp, upper loop, right orbit and right lane.
 
-**Sets.** A gold, a green and a blue gem make a set. The first set pays 3,000,000, the second 4,000,000, the third 5,000,000 and so on.
+**Sets.** A yellow, a green and a white gem make a set. The first set pays 3,000,000, the second 4,000,000, the third 5,000,000 and so on.
 
 **Mine cart.** Every gem also goes into the cart. The score display counts them as GEMS. There is no limit, and the first 20 bring rewards:
 
@@ -135,7 +142,9 @@ Four targets, one bolt each. Every hit makes the magnet throw the ball around. W
 
 ## Stamp mill
 
-Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 11 seconds; its light turns green, and blinks for the last 3 seconds.
+Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 11 seconds.
+A piston that is out is lit green, and so is its arrow; one that is in is dark. For the last 3 seconds the other one blinks: be quick.
+When the cobalt crystal wants a piston, both are cobalt blue instead.
 Both pistons also come back out when the ball is over.
 With both pistons in at the same time, the mill strikes, pays 3,000,000 and lights 2 gems.
 
