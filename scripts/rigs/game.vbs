@@ -45,6 +45,8 @@ Sub PT
 	Select Case PTstate
 		Case "boot"
 			PTCheck PTTrough = 3, "three balls in the trough"
+			PTCheck PanelUp, "the score panel is up"
+			If Not PanelUp Then Debug.Print "PT DONE" : PTstate = "done" : Exit Sub
 			glf_game.BallsPerGame = 5 : PTCheck glf_game.BallsPerGame = 5, "5 balls can be chosen while the table runs"
 			glf_game.BallsPerGame = 3 : PTCheck glf_game.BallsPerGame = 3, "and 3 balls again"
 			PTFlip False, "flippers are off before the game"
@@ -78,6 +80,9 @@ Sub PT
 			If PTLive Is Nothing Then Exit Sub
 			If PTLive.Y > 1500 Then Exit Sub
 			PTsaves = PTsaves + 1 : PTCheck ShootAgain.State = 0 And glf_BIP = 1, "saved, and back in play by itself"
+			PTCheck PanelMessage.Visible And PanelMessage.Text = "BALL SAVED", "the panel says BALL SAVED"
+			PTCheck PanelScore.Visible And PanelScore.Text = ScoreString(GetPlayerState("score")), "the panel shows the score, " & PanelScore.Text
+			PTCheck PanelPlayer.Text & "/" & PanelBall.Text = "PLAYER " & GetPlayerState("number") & "/BALL " & GetPlayerState("ball"), "and " & PanelPlayer.Text & ", " & PanelBall.Text
 			PTTo "drain", 300
 		Case "drain"
 			If PTLive Is Nothing Then Exit Sub
@@ -103,7 +108,8 @@ Sub PT
 			End If
 		Case "over"
 			If PTTrough < 3 Then Exit Sub
-			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & Replace(ScoreText.Text, vbNewLine, " | ")
+			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & PanelScores(0).Text & " and " & PanelScores(1).Text
+			PTCheck PanelAttract.Visible And PanelScores(1).Visible And PanelScores(1).Text = ScoreString(3 * PTS_LANE), "the panel shows them too"
 			PTFlip False, "flippers are off after the game"
 			Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey : PTTo "again", 500
 		Case "again"

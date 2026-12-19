@@ -217,6 +217,7 @@ End Sub
 
 Sub Table1_Exit
 	On Error Resume Next        'GLF writes its file here, which fails in a folder that is read-only
+	If PanelUp Then Panel.Run = False
 	Glf_Exit
 End Sub
 
@@ -304,35 +305,128 @@ Sub AddScore(points)
 	SetPlayerState "score", GetPlayerState("score") + points
 End Sub
 
-' A plain score display on the desktop view, until there is a real one.
+' The score panel: a full DMD of 1280x720, drawn by VPX's own FlexDMD with the pictures and fonts in the dmd folder. VPX shows
+' it on the ScoreView display (the third screen of a cabinet). If that is off, ScoreText shows the same picture on the desktop view.
+' Without the dmd folder, ScoreText shows the score as plain text.
+Dim Panel, PanelUp, PanelGame, PanelAttract, PanelPlayer, PanelBall, PanelScore, PanelScoreSmall, PanelMessage, PanelNames(3), PanelScores(3)
 Dim ScoreShown, MessageText, MessageEnd
-ScoreShown = "" : MessageText = "" : MessageEnd = 0
+ScoreShown = "" : MessageText = "" : MessageEnd = 0 : PanelUp = False
+PanelStart
+
+Sub PanelStart
+	Dim folder, i, f
+	On Error Resume Next
+	folder = BackglassDir & "\dmd\"
+	If Not CreateObject("Scripting.FileSystemObject").FileExists(folder & "game.png") Then Exit Sub
+	Set Panel = CreateObject("FlexDMD.FlexDMD")
+	If Err Then Exit Sub
+	Panel.GameName = cGameName
+	Panel.RenderMode = 2 : Panel.Width = 1280 : Panel.Height = 720 : Panel.Clear = True        '2 = full colour
+	Panel.Run = True : Panel.Show = True
+	Panel.LockRenderThread
+	Set PanelAttract = Panel.NewImage("attract", folder & "attract.png") : Panel.Stage.AddActor PanelAttract
+	Set PanelGame = Panel.NewImage("game", folder & "game.png") : Panel.Stage.AddActor PanelGame
+	Set f = Panel.NewFont(folder & "label.fnt", RGB(255, 255, 255), RGB(0, 0, 0), 0)
+	Set PanelPlayer = PanelLabel("player", f) : Set PanelBall = PanelLabel("ball", f)
+	For i = 0 To 3 : Set PanelNames(i) = PanelLabel("name" & i, f) : Next
+	Set f = Panel.NewFont(folder & "label_small.fnt", RGB(255, 255, 255), RGB(0, 0, 0), 0)
+	For i = 0 To 3 : Set PanelScores(i) = PanelLabel("score" & i, f) : Next
+	Set PanelScore = PanelLabel("score", Panel.NewFont(folder & "score.fnt", RGB(255, 255, 255), RGB(0, 0, 0), 0))
+	Set PanelScoreSmall = PanelLabel("scoresmall", Panel.NewFont(folder & "score_small.fnt", RGB(255, 255, 255), RGB(0, 0, 0), 0))
+	Set PanelMessage = PanelLabel("message", Panel.NewFont(folder & "message.fnt", RGB(255, 255, 255), RGB(0, 0, 0), 0))
+	Panel.UnlockRenderThread
+	PanelUp = (Err.Number = 0)
+	If Not PanelUp Then Panel.Run = False : Exit Sub
+	ScoreText.DMD = True
+	If Setting("ScoreView", "ScoreViewOutput") <> "" And Setting("ScoreView", "ScoreViewOutput") <> "0" Then ScoreText.Visible = False        'VPX shows the panel itself: once is enough
+End Sub
+
+Function PanelLabel(name, font)
+	Set PanelLabel = Panel.NewLabel(name, font, " ")
+	Panel.Stage.AddActor PanelLabel
+End Function
+
+' Writes a label at a spot: 3 = x is the left edge, 4 = the middle, 5 = the right edge. An empty text hides it.
+Sub PanelWrite(label, text, x, y, align)
+	label.Visible = (text <> "")
+	If text = "" Then Exit Sub
+	label.Text = text : label.SetAlignedPosition x, y, align
+End Sub
+
 Sub GameMessage(text)
 	MessageText = text : MessageEnd = GameTime + 3000
 End Sub
 
+Function ScoreString(n) : ScoreString = FormatNumber(n, 0, -1, 0, -1) : End Function
+
 Sub ScoreTimer_Timer
-	Dim t, i, mark
-	If Not GlfLoaded Then ScoreText.Text = "CAN'T START" & vbNewLine & "vpx-glf.vbs is missing." & vbNewLine & "Put it next to the table." : Exit Sub
+	Dim playing, player, ball, message, count, scores(3), i, t
 	If GameTime > MessageEnd Then MessageText = ""
-	If glf_gameStarted And Not IsNull(glf_currentPlayer) Then
-		t = "BALL " & GetPlayerState("ball")
-		For i = 0 To UBound(glf_playerState.Keys())
-			If glf_currentPlayer = "PLAYER " & (i + 1) Then mark = "> " Else mark = "   "
-			t = t & vbNewLine & mark & "P" & (i + 1) & "  " & FormatNumber(GetPlayerStateForPlayer(i, "score"), 0, -1, 0, -1)
+	message = MessageText : player = 0 : ball = "" : count = 0 : playing = False
+	If Not GlfLoaded Then
+		message = "CAN'T START"
+	ElseIf glf_gameStarted And Not IsNull(glf_currentPlayer) Then
+		playing = True : ball = GetPlayerState("ball") : count = UBound(glf_playerState.Keys()) + 1
+		For i = 0 To count - 1
+			scores(i) = ScoreString(GetPlayerStateForPlayer(i, "score"))
+			If glf_currentPlayer = "PLAYER " & (i + 1) Then player = i + 1
 		Next
 	Else
-		t = "PRESS START"
-		If glf_machine_vars.Exists("last_game_players") Then
-			For i = 1 To glf_machine_vars("last_game_players").Value
-				t = t & vbNewLine & "   P" & i & "  " & FormatNumber(glf_machine_vars("player" & i & "_score").Value, 0, -1, 0, -1)
-			Next
-		End If
+		If glf_machine_vars.Exists("last_game_players") Then count = glf_machine_vars("last_game_players").Value
+		For i = 0 To count - 1 : scores(i) = ScoreString(glf_machine_vars("player" & (i + 1) & "_score").Value) : Next
+		If message = "" And (Not PanelUp Or GameTime Mod 1800 < 1200) Then message = "PRESS START"       'the panel blinks it
 	End If
-	If MessageText <> "" Then t = t & vbNewLine & MessageText
-	If t <> ScoreShown Then ScoreShown = t : ScoreText.Text = t
+
+	t = playing & "|" & player & "|" & ball & "|" & message & "|" & Join(scores, "|")
+	If t = ScoreShown Then Exit Sub
+	ScoreShown = t
+	If PanelUp Then
+		PanelDraw playing, player, ball, message, count, scores
+	Else
+		t = message
+		If playing Then t = "BALL " & ball
+		For i = 0 To count - 1
+			If player = i + 1 Then t = t & vbNewLine & "> " Else t = t & vbNewLine & "   "
+			t = t & "P" & (i + 1) & "  " & scores(i)
+		Next
+		If playing And message <> "" Then t = t & vbNewLine & message
+		If Not GlfLoaded Then t = t & vbNewLine & "vpx-glf.vbs is missing." & vbNewLine & "Put it next to the table."
+		ScoreText.Text = t
+	End If
 End Sub
 
+Sub PanelDraw(playing, player, ball, message, count, scores)
+	Dim i, x, score
+	Panel.LockRenderThread
+	PanelGame.Visible = playing : PanelAttract.Visible = Not playing
+	If player > 0 Then
+		score = scores(player - 1)
+		PanelWrite PanelPlayer, "PLAYER " & player, 50, 60, 3
+		PanelWrite PanelBall, "BALL " & ball, 1230, 60, 5
+	Else
+		score = ""
+		PanelWrite PanelPlayer, "", 0, 0, 3 : PanelWrite PanelBall, "", 0, 0, 5
+	End If
+	If Len(score) > 9 Then
+		PanelWrite PanelScore, "", 0, 0, 4 : PanelWrite PanelScoreSmall, score, 640, 280, 4
+	Else
+		PanelWrite PanelScore, score, 640, 280, 4 : PanelWrite PanelScoreSmall, "", 0, 0, 4
+	End If
+	If playing Then PanelWrite PanelMessage, message, 640, 455, 4 Else PanelWrite PanelMessage, message, 640, 510, 4
+	For i = 0 To 3                       'everybody's score along the bottom; a single player only sees it after the game
+		x = 640 + (i - (count - 1) / 2) * 245
+		If i < count And (count > 1 Or Not playing) Then
+			PanelWrite PanelNames(i), "P" & (i + 1), x, 608, 4 : PanelWrite PanelScores(i), scores(i), x, 658, 4
+		Else
+			PanelWrite PanelNames(i), "", 0, 0, 4 : PanelWrite PanelScores(i), "", 0, 0, 4
+		End If
+	Next
+	If Not GlfLoaded Then
+		PanelWrite PanelNames(0), "VPX-GLF.VBS IS MISSING.", 640, 608, 4
+		PanelWrite PanelNames(1), "PUT IT NEXT TO THE TABLE.", 640, 660, 4
+	End If
+	Panel.UnlockRenderThread
+End Sub
 
 '*****GI Lights On
 dim xx

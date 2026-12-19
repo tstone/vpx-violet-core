@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "Violet Core"
-TABLE, BACKGLASS, ART = ROOT / "table", ROOT / "backglass", ROOT / "art" / "playfield"
+TABLE, BACKGLASS, DMD, ART = ROOT / "table", ROOT / "backglass", ROOT / "dmd", ROOT / "art" / "playfield"
 GLF = ROOT / "scripts" / "vpx-glf.vbs"     # the game library; VPX looks next to the table, then in a scripts folder there
 WORK = ROOT / ".work"      # scratch space, not checked in
 DIST = ROOT / "dist"       # built files, not checked in
@@ -190,6 +190,12 @@ def setup(a):
     write(VPX_PATH, str(exe))
     print(f"using {exe}")
 
+def companions(to):
+    """The game library and the score panel go next to the table."""
+    remove(to / "dmd")
+    shutil.copytree(DMD, to / "dmd")
+    return [Path(shutil.copy2(GLF, to)), *sorted((to / "dmd").iterdir())]
+
 def build(a):
     if BUILT.exists() and not a.force and (not BUILT_MARK.exists() or sha256(BUILT) != read(BUILT_MARK).strip()):
         raise Stop(f"{BUILT} has edits that are not in table/. Run unpack to keep them, or build --force to drop them.")
@@ -207,15 +213,13 @@ def build(a):
     else:
         ini.write_bytes(kept)
     write(BUILT_MARK, sha256(BUILT))
-    files = [BUILT]
-    for f in [*sorted(BACKGLASS.iterdir()), GLF]:
-        files.append(Path(shutil.copy2(f, DIST)))
+    files = [BUILT, *[Path(shutil.copy2(f, DIST)) for f in sorted(BACKGLASS.iterdir())], *companions(DIST)]
     print(f"built {BUILT}  {mb(BUILT)}")
     if a.zip:
         out = DIST / f"{NAME.replace(' ', '-')}{'-' + a.version if a.version else ''}.zip"
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for f in files:
-                z.write(f, f.name)
+                z.write(f, f.relative_to(DIST))
         print(f"zipped {out}  {mb(out)}")
         return out
 
@@ -270,7 +274,7 @@ def test(a):
                                        + (rig.parent / "_start.vbs").read_bytes() + b"\r\n" + rig.read_bytes())
     vpx, log = WORK / "test.vpx", WORK / "prefs" / "vpinball.log"
     convert(table, vpx)
-    shutil.copy2(GLF, WORK)
+    companions(WORK)
     remove(log)
     lines = lambda: log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
     play(["-Play", vpx], a.seconds, done=lambda: any(re.search("PT DONE|(Compile|Runtime) error", x) for x in lines()))
@@ -307,7 +311,7 @@ def capture(a):
     write(table / "table.json", text)
     vpx, shots = WORK / "capture.vpx", WORK / "Capture"
     convert(table, vpx)
-    shutil.copy2(GLF, WORK)
+    companions(WORK)
     remove(shots)
     play(["-CaptureAttract", 3, 10, vpx, "noloop"], 60)
     frames = sorted(shots.glob("VPX_Capture_Playfield_*.qoi"))

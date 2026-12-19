@@ -14,9 +14,11 @@ The plan is three crystals with three tiers each (nine modes), then a wizard mod
 1. Get [Visual Pinball X 10.9](https://github.com/vpinball/vpinball/releases).
    The table is made and tested with build `10.9.0-7328` on Windows.
 2. Download the newest `Violet-Core` zip from this repo's [Releases](../../releases) and unzip it.
-   Keep the files together: the table, its backglass, and `vpx-glf.vbs`, which runs the game.
+   Keep the files together: the table, its backglass, the `dmd` folder (the score panel), and `vpx-glf.vbs`, which runs the game.
 3. Open `Violet Core.vpx` in Visual Pinball X and press play.
-4. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
+4. On a cabinet, give the backglass and the score view their own screens in the settings of Visual Pinball X.
+   The score panel is made for a full DMD screen (16:9). On a normal computer it shows at the top right by itself.
+5. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
 
 Press F12 during play to choose 3 or 5 balls and how easily the table tilts.
 
@@ -31,6 +33,8 @@ Press F12 during play to choose 3 or 5 balls and how easily the table tilts.
 ## Credits
 
 The game logic is the [VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf) by mpcarr, under the MIT License.
+
+The score panel uses the typeface Fredoka One by Milena Brandao, under the SIL Open Font License.
 
 ## Work on it
 
