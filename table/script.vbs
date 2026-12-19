@@ -228,7 +228,7 @@ Sub Table1_OptionEvent(ByVal eventId)
 End Sub
 
 ' GLF calls these when things happen. args(1) is what it passes along the line, so it must be handed back.
-Function OnGameStart(args) : ShootAgain.State = 0 : GameMessage "" : OnGameStart = args(1) : End Function
+Function OnGameStart(args) : AttractTimer.Enabled = False : ClearInserts : GameMessage "" : OnGameStart = args(1) : End Function
 Function OnTroughEject(args)
 	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(swTrough1),0.25,0,0,1,AudioFade(swTrough1)
 End Function
@@ -238,7 +238,7 @@ Function OnDrain(args)
 End Function
 Function OnBallStarted(args) : CoilsOff 0 : End Function
 Function OnBallWillEnd(args) : MusicLive = False : SaveOver : End Function
-Function OnGameEnded(args) : ShootAgain.State = INSERTS_AT_START : CoilsOff 0 : GameMessage "GAME OVER" : End Function
+Function OnGameEnded(args) : AttractTimer.Enabled = True : CoilsOff 0 : GameMessage "GAME OVER" : End Function
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
 Function OnTilt(args) : CoilsOff 1 : ShootAgain.State = 0 : GameMessage "TILT" : End Function
 Function OnSaveLight(args) : ShootAgain.State = args(0) : End Function
@@ -653,9 +653,7 @@ End Sub
 ' Mode lights: ModeTeal1-3, ModeViolet1-3, ModeCobalt1-3 (the number is the tier), CoreLight = wizard mode.
 ' Others: DigD DigI DigG, Bonus2X-5X, LaneLeftOut LaneLeftIn LaneRightIn LaneRightOut, ShootAgain.
 Const SPOTS_AT_START = 1     '0 = off, 1 = on
-Const SHOTS_AT_START = 1     '0 = off, 1 = on, 2 = blinking
-Const INSERTS_AT_START = 1   'all other inserts: 0 = off, 1 = on, 2 = blinking
-Dim SpotLights, ShotLights, ModeLights, DigLights, BonusLights, LaneLights
+Dim SpotLights, ShotLights, FluxLights, ModeLights, DigLights, BonusLights, LaneLights
 SpotLights = Array(Spot1, Spot2, Spot3, Spot4, Spot5, Spot6, Spot7, Spot8, Spot9)
 ShotLights = Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED, _
 	ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED)
@@ -664,13 +662,10 @@ ModeLights = Array(ModeTeal1, ModeTeal2, ModeTeal3, ModeViolet1, ModeViolet2, Mo
 DigLights = Array(DigD, DigI, DigG)
 BonusLights = Array(Bonus2X, Bonus3X, Bonus4X, Bonus5X)
 LaneLights = Array(LaneLeftOut, LaneLeftIn, LaneRightIn, LaneRightOut)
-SetLights ModeLights, INSERTS_AT_START : SetLights DigLights, INSERTS_AT_START
-SetLights BonusLights, INSERTS_AT_START : SetLights LaneLights, INSERTS_AT_START
-ShootAgain.State = INSERTS_AT_START
+FluxLights = Array(FluxBolt1, FluxBolt2, FluxBolt3, FluxBolt4)
 SetLights SpotLights, SPOTS_AT_START
 GIState 1
 SpireLevel "L", 1 : SpireLevel "C", 1 : SpireLevel "R", 1
-SetLights ShotLights, SHOTS_AT_START
 Spot4.TimerInterval = 15 : Spot4.TimerEnabled = True
 
 Sub ArrowColor(n, c)
@@ -708,6 +703,76 @@ Sub SetLights(group, s)
 	Dim l
 	For Each l In group : l.State = s : Next
 End Sub
+
+' All inserts dark. Every game starts like this; from there the rules light what they need. GI, spires and mine lamps stay on.
+Sub ClearInserts
+	SetLights ShotLights, 0 : SetLights ModeLights, 0 : SetLights DigLights, 0 : SetLights BonusLights, 0
+	SetLights LaneLights, 0 : SetLights FluxLights, 0 : ShootAgain.State = 0
+End Sub
+
+'*****************************************
+'   Attract mode: the insert light show
+'*****************************************
+' Runs while nobody plays. The scenes take turns, and each one fades in and out:
+'   0 rings spread from the core | 1 a band sweeps up and down the table | 2 a beam turns around the core
+'   3 the crystals fill up, teal, violet, cobalt, and then the core goes off | 4 twinkles
+' A light's State can be anything from 0 to 1 here: that is how bright it is.
+Const ATTRACT_SCENE = 8         'seconds per scene
+Const ATTRACT_FADE = 0.5
+Dim AttractLights(), AttractFar(), AttractHigh(), AttractAngle(), AttractCrystal(), AttractTwinkle(), AttractCount
+AttractCount = 0
+AttractAdd Array(ModeTeal1, ModeTeal2, ModeTeal3, ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED), 0
+AttractAdd Array(ModeViolet1, ModeViolet2, ModeViolet3, ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED), 1
+AttractAdd FluxLights, 1 : AttractAdd Array(ModeCobalt1, ModeCobalt2, ModeCobalt3), 2 : AttractAdd Array(CoreLight), 4
+AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd Array(ShootAgain), 3
+
+Sub AttractAdd(group, crystal)              'crystal: 0 teal, 1 violet, 2 cobalt, 3 none, 4 the core
+	Dim l, n, dx, dy
+	For Each l In group
+		n = AttractCount : AttractCount = n + 1
+		ReDim Preserve AttractLights(n), AttractFar(n), AttractHigh(n), AttractAngle(n), AttractCrystal(n), AttractTwinkle(n)
+		Set AttractLights(n) = l
+		dx = l.X - CoreLight.X : dy = l.Y - CoreLight.Y
+		AttractFar(n) = Sqr(dx * dx + dy * dy) / 1000
+		AttractHigh(n) = (1950 - l.Y) / 1600                          '0 at the flippers, 1 at the far shots
+		If Abs(dx) < 1 Then AttractAngle(n) = Sgn(dy) * 1.5708 Else AttractAngle(n) = Atn(dy / dx)
+		If dx < 0 Then AttractAngle(n) = AttractAngle(n) + 3.14159
+		AttractTwinkle(n) = 0 : AttractCrystal(n) = crystal
+	Next
+End Sub
+
+Sub AttractTimer_Timer
+	Dim t, scene, i, b, level, q
+	t = GameTime / 1000 : scene = Int(t / ATTRACT_SCENE) Mod 5 : t = t - Int(t / ATTRACT_SCENE) * ATTRACT_SCENE
+	level = 1
+	If t < ATTRACT_FADE Then level = t / ATTRACT_FADE
+	If t > ATTRACT_SCENE - ATTRACT_FADE Then level = (ATTRACT_SCENE - t) / ATTRACT_FADE
+	For i = 0 To AttractCount - 1
+		Select Case scene
+			Case 0 : b = (0.5 + 0.5 * Cos(6.28319 * (t * 0.75 - AttractFar(i) * 1.6))) ^ 3
+			Case 1 : q = t / 2 - Int(t / 2) : q = 1.3 * (1 - Abs(2 * q - 1)) - 0.15        'up and down in 2 seconds
+				b = 1 - Abs(q - AttractHigh(i)) * 4
+			Case 2 : b = (0.5 + 0.5 * Cos(2 * (AttractAngle(i) - t * 2))) ^ 2
+				If AttractCrystal(i) = 4 Then b = 1
+			Case 3 : b = AttractFill(i, t)
+			Case 4 : If Rnd < 0.02 Then AttractTwinkle(i) = 1 Else AttractTwinkle(i) = AttractTwinkle(i) * 0.93
+				b = AttractTwinkle(i)
+		End Select
+		If b < 0.02 Then b = 0
+		If b > 1 Then b = 1
+		AttractLights(i).State = b * level
+	Next
+End Sub
+
+' Scene 3: each crystal gets 1.7 seconds, from the far shots down to the core, and stays lit; then everything flashes.
+Function AttractFill(i, t)
+	AttractFill = 0
+	If t > 5.1 Then
+		If AttractCrystal(i) = 4 Or t > 5.5 Then AttractFill = 0.5 + 0.5 * Cos((t - 5.5) * 12.566)
+	ElseIf AttractCrystal(i) < 3 Then
+		AttractFill = (t - AttractCrystal(i) * 1.7) * 2.5 - (1.5 - AttractFar(i)) * 1.8 + 0.5
+	End If
+End Function
 
 ' The light on each drop target goes down and comes up with it.
 Sub Spot4_Timer

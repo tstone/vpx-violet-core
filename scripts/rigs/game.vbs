@@ -26,6 +26,12 @@ Sub PTStop(why)
 	Debug.Print "PT DONE" : PTstate = "done"
 End Sub
 Function PTTrough : PTTrough = swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver : End Function
+Function PTLit           'the inserts that are lit
+	Dim i : PTLit = ""
+	For i = 0 To AttractCount - 1
+		If AttractLights(i).State > 0 Then PTLit = PTLit & " " & AttractLights(i).Name
+	Next
+End Function
 Sub PTFlip(want, what)
 	Glf_KeyDown LeftFlipperKey : PTCheck LeftFlipUp = want, what : Glf_KeyUp LeftFlipperKey
 End Sub
@@ -50,6 +56,7 @@ Sub PT
 			glf_game.BallsPerGame = 5 : PTCheck glf_game.BallsPerGame = 5, "5 balls can be chosen while the table runs"
 			glf_game.BallsPerGame = 3 : PTCheck glf_game.BallsPerGame = 3, "and 3 balls again"
 			PTFlip False, "flippers are off before the game"
+			PTCheck PTLit <> "", "the inserts play their show"
 			Glf_KeyUp StartGameKey : PTTo "serve", 500
 		Case "serve"            'a new ball for somebody
 			If Not BallAtPlunger Then Exit Sub
@@ -59,6 +66,7 @@ Sub PT
 				Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey
 				PTCheck UBound(glf_playerState.Keys()) = 1, "Start during ball 1 adds a player"
 				PTFlip True, "flippers work"
+				PTCheck PTLit = " ShootAgain", "only the ball save light is lit when the game starts:" & PTLit
 			End If
 			PTpts = GetPlayerState("score") : PTTo "settle", 1200
 		Case "settle" : Set PTb = PTLive : PTb.VelY = -50 : PTTo "plunged", 0       'a real plunge: GLF has to see it leave the lane
@@ -111,6 +119,7 @@ Sub PT
 			PTCheck glf_machine_vars("player1_score").Value = 3 * PTS_LANE And glf_machine_vars("player2_score").Value = 3 * PTS_LANE, "final scores are kept: " & PanelScores(0).Text & " and " & PanelScores(1).Text
 			PTCheck PanelAttract.Visible And PanelScores(1).Visible And PanelScores(1).Text = ScoreString(3 * PTS_LANE), "the panel shows them too"
 			PTFlip False, "flippers are off after the game"
+			PTCheck AttractTimer.Enabled And PTLit <> "", "the show is back"
 			Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey : PTTo "again", 500
 		Case "again"
 			If Not BallAtPlunger Then Exit Sub
