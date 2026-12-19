@@ -2,7 +2,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from route import R_
 from flux import well
-import gems
+import gems,lantern
 shots=json.load(open(A+'/data/shots43.json'))
 near=lambda x,y:float(np.hypot(*(R_-(x,y)).T).min())
 I=json.load(open(A+'/../raw/set1/cut/index.json')); INS=json.load(open(A+'/data/ins42.json')); R=random.Random(4)
@@ -78,15 +78,16 @@ rub=[];
 for y in range(320,1400,30):
     l,r=edges(y); rub+=[(l+12+R.uniform(0,12),y),(r-12-R.uniform(0,12),y+12)]
 rub=[q for q in rub if near(*q)>44]; edge=G('ds2',pile(rub,15,38,small))
-stray=G('ds2',pile([(118,1440),(148,1462),(752,1448),(722,1474),(282,1700),(262,1722),(300,1738),(590,1700),(612,1722),(566,1742),(330,1672),(548,1668),(360,1850),(520,1848)],12,30,small)+pile([(700,950),(740,872),(300,1112),(262,1088),(335,1060),(372,1084),(420,778),(300,765),(596,1108),(590,848),(745,905)],11,27,small))
+stray=G('ds2',pile([(118,1440),(148,1462),(752,1448),(722,1474),(282,1700),(262,1722),(300,1738),(590,1700),(612,1722),(566,1742),(330,1672),(548,1668),(360,1850),(520,1848)],12,30,small)+pile([(700,950),(740,872),(300,1112),(262,1088),(335,1060),(372,1084),(618,1012),(300,765),(596,1108),(590,848),(745,905)],11,27,small))
 def wob(a):
     q=np.array(a).T; t=np.gradient(q,axis=0); n=np.stack((-t[:,1],t[:,0]),1)/(np.hypot(*t.T)[:,None]+1e-6); k=np.array([R.uniform(3,11)*(1 if i%2 else -1)*(R.random()<.75) for i in range(len(q))]); return q+n*k[:,None]+t*np.array([R.uniform(-.3,.3) for _ in q])[:,None]
 crack=''
 # --- crystals, props
 cr=''.join(G('ds',img('crystal1_'+c,ar[c][0]+dx,ar[c][1]+dy,w,rot,fp)) for c,dx,dy,w,rot,fp in(('cobalt',0,-2,262,180,False),('teal',-14,-4,300,-14,True),('violet',14,-4,300,14,False)))
-sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70),('teal',368,1122,42,20),('violet',566,1120,42,-20),('cobalt',540,822,48,30),('violet',268,1690,52,30),('teal',606,1690,54,-10))))
+sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70),('teal',368,1122,42,20),('violet',566,1120,42,-20),('cobalt',408,792,48,30),('violet',268,1690,52,30),('teal',606,1690,54,-10))))
 BR='style="filter:brightness(1.25) saturate(1.12)"'
-pr=G('ds',img('new8_1',462,806,50,0,False,None,BR)+img('new10_4',655,1452,74,0))+G('ds',img('props1_5',458,1728,122,38)+img('props1_5',416,1728,122,-38,True))
+LN=json.load(open(A+'/data/lantern.json'))
+pr=G('ds',f'<image href="../props/lantern.png" x="{LN["x"]}" y="{LN["y"]}" width="{LN["w"]}" height="{LN["h"]}" preserveAspectRatio="none" {BR}/>'+img('new10_4',655,1452,74,0))+G('ds',img('props1_5',458,1728,122,38)+img('props1_5',416,1728,122,-38,True))
 plank=G('ds',img('props3_0',437,1596,66,90.6,False,290))
 # --- dark seat under every insert so it reads over busy art
 R2=random.Random(21)
@@ -114,8 +115,8 @@ def beam(x,y,l,rot,w=17):
     return f'<g transform="translate({x} {y}) rotate({rot})"><clipPath id="bm{x}"><rect x="{-k}" y="{-h}" width="{w}" height="{l}"/></clipPath><rect x="{-k}" y="{-h}" width="{w}" height="{l}" fill="#6f7889" stroke="{INK}" stroke-width="6"/><g clip-path="url(#bm{x})">{t}<rect x="{-k}" y="{-h}" width="{w}" height="{l}" fill="#7f8aa0" opacity=".45"/>{rust}<rect x="{-2.6}" y="{-h}" width="5.2" height="{l}" fill="#2b2f3a" opacity=".75"/><rect x="{-k}" y="{-h}" width="1.8" height="{l}" fill="#dbe2ee" opacity=".8"/></g>{riv}</g>'
 RB=random.Random(5)
 def marks():
-    o='<image href="../props/rope43.png" x="0" y="740" width="952" height="240" preserveAspectRatio="none" style="filter:brightness(1.15)"/>'
-    o=G('ds',o+img('props0_4',416,936,56,-30))
+    o='<image href="../props/rope43.png" x="0" y="560" width="952" height="420" preserveAspectRatio="none" style="filter:brightness(1.15)"/>'
+    o=G('ds',o+img('props0_4',331,969,56,-30))
     P=[]; Q=random.Random(9)
     for cx,n in((532,30),(634,24)):
         for k in range(n): t=Q.random()**1.5; P.append((cx+Q.uniform(-24,24)*(1-.4*t),352+t*165,Q.uniform(26,50)*(1-.62*t)))
@@ -134,6 +135,7 @@ def seat():
             c=lambda r,f:f'<circle cx="{d["x"]}" cy="{d["y"]}" r="{r}" fill="{f}"/>'; bl+=c(d['rad']+6.6,'#07050a'); wh+=c(d['rad']+3.2,'#fff')+c(d['rad']+.6,INK)
         else: q=[(d['x']+a,d['y']+b) for a,b in d['pts']]; bl+=P(q,'#07050a','#07050a',13.5); wh+=P(q,'#fff','#fff',6.6)+P(q,INK,INK,1.4)
     for g in gems.places().values(): q=gems.outline(*g); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
+    for n in lantern.SIGNS: q=lantern.sign(n); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
     for n,(sz,c,x,y,h) in shots.items():
         l,w=(40,23) if sz=='Large' else (27,16.5); a=math.radians(h); u=np.array((math.sin(a),-math.cos(a))); v=np.array((-u[1],u[0])); e=np.array((x,y)); T=[e+u*l,e-u*l+v*w,e-u*l-v*w]; big=sz=='Large'; bl+=P(T,'#07050a','#07050a',(21.5 if big else 18) if KEY=='wb' else (17 if big else 14)); wh+=P(T,'#fff','#fff',10 if big else 8.5)+P(T,INK,INK,2.5) if KEY=='wb' else ''
     return f'<g opacity=".8" filter="url(#sh)">{o}{bl}</g>'+bl+o+wh

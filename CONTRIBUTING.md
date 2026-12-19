@@ -61,12 +61,13 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 
 | Folder | What it holds |
 |---|---|
+| `RULES.md` | How the game plays. Keep it in step with `table/script.vbs` |
 | `table/` | The table: `script.vbs`, one JSON file per part in `parts/`, and the pictures, 3D models, sounds and materials |
 | `backglass/` | The backglass, 16:9. It comes without window settings, so everybody keeps their own screen setup |
 | `dmd/` | Pictures and fonts of the score panel, made by `uv run art/dmd/build.py`. The script draws the score on them: see `PanelDraw` in `script.vbs` |
 | `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces |
-| `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts |
+| `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `lantern.py` the lantern and its inserts |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |

@@ -19,8 +19,8 @@ I=json.load(open(A+'raw/set1/cut/index.json'))
 r=cut('raw/set4/q2.png')
 # twist period of the plain rope, so it can repeat without a seam
 c=r[230:950,200:310,:3].mean(2); c=c-c.mean(); best=min(range(50,110),key=lambda k:float(((c[k:]-c[:-k])**2).mean())); n=8; v0=240; v1=v0+best*n; print('period',best)
-S=2; W=952*S; Y,X=np.mgrid[740*S:980*S,0:W].astype(np.float32); X/=S; Y/=S; out=np.zeros(X.shape+(4,),np.float32); wide=78; sc=544/wide
-PP=[[(258,770),(270,800),(277,832),(291,862),(296,893),(309,922)],[(336,762),(351,788),(358,818),(372,846),(379,876),(392,900)]]
+S=2; W=952*S; Y,X=np.mgrid[560*S:980*S,0:W].astype(np.float32); X/=S; Y/=S; out=np.zeros(X.shape+(4,),np.float32); wide=78; sc=544/wide
+PP=[[(206,618),(217,650),(225,681),(238,712),(245,742),(258,770),(270,800),(277,832),(291,862),(296,893),(309,922)],[(284,610),(297,641),(303,673),(316,704),(323,735),(336,762),(351,788),(358,818),(372,846),(379,876),(392,900)]]
 for P in PP:
     P=path(P); seg=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; D0=np.full(X.shape,1e9,np.float32); s_=np.zeros_like(D0); d=np.zeros_like(D0)
     for i in range(len(P)-1):

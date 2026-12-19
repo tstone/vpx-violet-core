@@ -127,7 +127,7 @@ Sub PT
 			PTi = PTi + 1 : PTstate = "shoot"
 		Case "carry"
 			PTCheck PTsounds = 6, "the sparkle played " & PTsounds & " times"
-			PTCheck PanelCart.Text = "CART 6/20", "the panel says " & PanelCart.Text
+			PTCheck PanelCart.Text = "GEMS 6/20", "the panel says " & PanelCart.Text
 			SetPlayerState "gems_lit", 18 : SetPlayerState "gem_color1", 1 : SetPlayerState "gem_color4", 2 : GemsShow : DigHit 1 : DigTargets(1).IsDropped = True
 			SetPlayerState "extra_balls", 1            'the one from the hoist is gone if the ball drained since
 			PTn = GetPlayerState("ball") : PTscore = GetPlayerState("score") : PTwant = PTNum("gems_ball") * PTS_BONUS * BonusX : PTPut 527, 1780, 0, 8 : PTTo "next", 1000

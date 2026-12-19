@@ -19,7 +19,7 @@
   "enabled": true,
   "end_radius": 11.765000343322754,
   "height": 50.0,
-  "flipper_radius_max": 114.5999984741211,
+  "flipper_radius_max": 118.0,
   "mass": 1.0,
   "friction": 0.8999999761581421,
   "flipper_radius_min": 0.0,

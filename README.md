@@ -20,6 +20,8 @@ The plan is three crystals with three tiers each (nine modes), then a wizard mod
    The score panel is made for a full DMD screen (16:9). On a normal computer it shows at the top right by itself.
 5. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
 
+[RULES.md](RULES.md) explains how to score, and what the lights mean.
+
 Press F12 during play to choose 3 or 5 balls and how easily the table tilts.
 
 ## Report a problem

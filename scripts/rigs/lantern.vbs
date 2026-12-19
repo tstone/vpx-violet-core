@@ -1,0 +1,60 @@
+' Lets the lantern burn down to nothing, and charges it again with both spinners: score bonus, TOO DARK, general illumination, modes.
+Dim PTstate, PTt, PTbad, PTb, PTpts, PTfrom, PTlamp
+PTstate = "lane" : PTt = 0 : PTbad = 0
+Sub PTCheck(ok, what)
+	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
+End Sub
+Sub PTHold
+	Set PTb = PTLive
+	If PTb Is Nothing Then Exit Sub
+	PTb.X = 450 : PTb.Y = 700 : PTb.Z = 25 : PTb.VelX = 0 : PTb.VelY = 0 : PTb.VelZ = 0
+End Sub
+Sub PTTo(s, ms) : PTstate = s : PTt = GameTime + ms : End Sub
+Sub PTSet(level) : SetPlayerState "lamp", level : End Sub
+Function PTPoints(n) : PTpts = GetPlayerState("score") : AddScore n : PTPoints = GetPlayerState("score") - PTpts : End Function
+Function PTNear(a, b) : PTNear = Abs(a - b) < 0.02 : End Function
+Sub PTShoot(x, y, vx, vy)
+	Set PTb = PTLive : PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = vx : PTb.VelY = vy : PTb.VelZ = 0
+	PTb.AngMomX = 0 : PTb.AngMomY = 0 : PTb.AngMomZ = 0
+End Sub
+Sub PT
+	Dim i
+	If PTstate = "done" Then Exit Sub
+	If GameTime > 110000 Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
+	If Not PTReady Then Exit Sub
+	If PTstate <> "lane" And PTstate <> "left" And PTstate <> "right" Then PTHold
+	If GameTime < PTt Then Exit Sub
+	Select Case PTstate
+		Case "lane"
+			If Not BallAtPlunger Then Exit Sub
+			PTCheck LampLevel = LAMP_START And PTNear(GIWarm.State, 0.76) And PTNear(gi1.State, 0.76), "starts at " & LampLevel & " and waits at the plunger, light " & GIWarm.State
+			PTHold : PTTo "burn", 1000
+		Case "burn" : PTfrom = GameTime : PTlamp = LampLevel : PTTo "burned", 9000
+		Case "burned"
+			PTCheck PTNear(PTlamp - LampLevel, (GameTime - PTfrom) / 1000 / LAMP_SECONDS), "burns " & Round(PTlamp - LampLevel, 3) & " in " & (GameTime - PTfrom) & " ms"
+			PTCheck PTPoints(1000) = 1000 And ModeMayStart, "normal points, modes may start"
+			PTSet 0.85 : PTTo "ten", 150
+		Case "ten"
+			PTCheck PTPoints(1000) = 1100 And PTPoints(500) = 550 And LampTen.State = 1 And LampFifteen.State = 0, "10% more from 80%"
+			PTSet 0.89 : LampCharge : PTTo "fifteen", 150
+		Case "fifteen"
+			PTCheck PTPoints(1000) = 1150 And PTPoints(100) = 115 And LampTen.State = 0 And LampFifteen.State = 1, "15% more from 90%"
+			For i = 1 To 20 : LampCharge : Next : PTCheck LampLevel = 1, "never more than full" : PTSet 0.01 : PTTo "out", 1600
+		Case "out"
+			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State
+			PTCheck Not ModeMayStart And ShotLeftOrbit.State = 2 And ShotRightOrbit.State = 2, "no modes, both spinner arrows flash"
+			PTTo "panel", 8000
+		Case "panel"
+			PTCheck PanelMessage.Text = "HIT A SPINNER" And PanelMessage.Width < 1280, "the panel says " & PanelMessage.Text
+			For i = 1 To 4 : LampCharge : Next : PTCheck LampOut, "four turns are not enough"
+			LampGlass_Timer : PTCheck LampFlame_Lit.Opacity > 150 And LampFlame.State > 0.7, "the lantern flares with a spinner, " & Round(LampFlame_Lit.Opacity) & "%"
+			LampCharge : LampCharge : PTTo "back", 150
+		Case "back"
+			PTCheck LampFlame_Lit.Opacity < 180, "and settles again"
+			PTCheck ModeMayStart And LampDark.State = 0 And ShotLeftOrbit.State = 0 And Not LampOut, "back after six"
+			PTSet 0.3 : PTlamp = 0.3 : PTShoot 148, 985, -5, -40 : PTTo "left", 1500
+		Case "left" : PTCheck LampLevel > 0.32, "the left spinner charges it from 0.3 to " & Round(LampLevel, 2) : PTSet 0.3 : PTShoot 600, 420, -4, -30 : PTTo "right", 1500
+		Case "right" : PTCheck LampLevel > 0.32, "the right spinner from 0.3 to " & Round(LampLevel, 2) : PTstate = "end"
+		Case "end" : Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
+	End Select
+End Sub

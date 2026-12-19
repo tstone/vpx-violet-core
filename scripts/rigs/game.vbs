@@ -32,6 +32,15 @@ Function PTLit           'the inserts that are lit
 		If AttractLights(i).State > 0 Then PTLit = PTLit & " " & AttractLights(i).Name
 	Next
 End Function
+Function PTCrystals      'how many of 10 small (the one in the shaft, number 0, breathes) crystals and 3 spires do not look the way they do during play
+	Dim i, z : PTCrystals = 0
+	For i = 1 To 10
+		If Abs(Crystals(i).BlendDisableLighting - CrystalRest(i)) > 0.01 Then PTCrystals = PTCrystals + 1
+	Next
+	For Each z In Array("SpireL_", "SpireC_", "SpireR_")
+		If Eval(z & "B").State + Eval(z & "M").State + Eval(z & "T").State + Eval(z & "Spill").State < 3.99 Then PTCrystals = PTCrystals + 1
+	Next
+End Function
 Sub PTFlip(want, what)
 	Glf_KeyDown LeftFlipperKey : PTCheck LeftFlipUp = want, what : Glf_KeyUp LeftFlipperKey
 End Sub
@@ -57,6 +66,7 @@ Sub PT
 			glf_game.BallsPerGame = 3 : PTCheck glf_game.BallsPerGame = 3, "and 3 balls again"
 			PTFlip False, "flippers are off before the game"
 			PTCheck PTLit <> "", "the inserts play their show"
+			PTCheck PTCrystals > 3, "and so do the crystals: " & PTCrystals & " of 13 are not as they are during play"
 			Glf_KeyUp StartGameKey : PTTo "serve", 500
 		Case "serve"            'a new ball for somebody
 			If Not BallAtPlunger Then Exit Sub
@@ -66,12 +76,15 @@ Sub PT
 				Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey
 				PTCheck UBound(glf_playerState.Keys()) = 1, "Start during ball 1 adds a player"
 				PTFlip True, "flippers work"
-				PTCheck PTLit = " ShootAgain", "only the ball save light is lit when the game starts:" & PTLit
+				PTCheck UBound(Split(PTLit)) = 2 And UBound(Split(PTLit, " Gem")) = 2, "two gems and no other insert are lit while the ball waits at the plunger:" & PTLit
+				PTCheck PTCrystals = 0, "all crystals are back to normal, " & PTCrystals & " are not"
 			End If
+			If GetPlayerState("ball") <= 2 Then PTCheck UBound(Split(PTLit, " Gem")) = 2, "two gems for this player:" & PTLit
 			PTpts = GetPlayerState("score") : PTTo "settle", 1200
-		Case "settle" : Set PTb = PTLive : PTb.VelY = -50 : PTTo "plunged", 0       'a real plunge: GLF has to see it leave the lane
+		Case "settle" : Set PTb = PTLive : PTb.VelY = -60 : PTTo "plunged", 0       'a real plunge: GLF has to see it leave the lane
 		Case "plunged"
 			If PTLive.Y > 1500 Then Exit Sub
+			PTCheck ShootAgain.State = 0, "no ball save in the plunger lane"
 			PTpts = GetPlayerState("score")
 			PTPut 130, 1440, 0, 2 : PTTo "scored", 0
 		Case "scored"
@@ -125,9 +138,10 @@ Sub PT
 			If Not BallAtPlunger Then Exit Sub
 			PTCheck UBound(glf_playerState.Keys()) = 0 And GetPlayerState("score") = 0, "a new game starts clean"
 			PTTo "launch", 1200
-		Case "launch" : Set PTb = PTLive : PTb.VelY = -50 : PTTo "flying", 0
+		Case "launch" : Set PTb = PTLive : PTb.VelY = -60 : PTTo "flying", 0
 		Case "flying"
-			If PTLive.Y > 1500 Then Exit Sub
+			If Not Served Then PTCheck ShootAgain.State = 0, "not served yet, at " & Round(PTLive.X) & "," & Round(PTLive.Y) : PTt = GameTime + 400 : Exit Sub
+			PTCheck PTLive.X < 830 And PTLive.Y > 570 And PTLive.Y < 720, "served below the helix, at " & Round(PTLive.X) & "," & Round(PTLive.Y)
 			PTwarn = GameTime : PTnudge = 0 : PTTo "saving", 0
 		Case "saving"           'nobody drains this time: the light flashes, hurries and goes out
 			If PTLive.Y > 1200 Then PTPut 450, 500, 0, 0
