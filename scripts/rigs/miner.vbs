@@ -72,7 +72,7 @@ Sub PT
 			If n = 0 Then Exit Sub
 			PThold = True : PTTo "first", 1500
 		Case "first"
-			PTCheck InStr(PTLights, "7") = 0 And PTDots = "0 0 0" And MinerLeft = 4, "four hits to go, the dots and the arrow are dark: " & PTDots
+			PTCheck InStr(PTLights, "7") = 0 And PTDots = "0 0 0" And MinerColor = GemColors(0) And MinerLeft = 4, "four hits to go, the dots and the arrow are dark: " & PTDots
 			PTMove PTa, 278, 1020, -9, -29 : PTTo "hit", 900
 		Case "hit"
 			PTCheck MinerLeft = 3 And PTDots = "1 0 0", "a real shot counts as one hit and lights one dot, left " & MinerLeft & ": " & PTDots

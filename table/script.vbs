@@ -782,7 +782,7 @@ End Sub
 ' Mode lights: ModeTeal1-3, ModeViolet1-3, ModeCobalt1-3 (the number is the tier), CoreLight = wizard mode.
 ' Gems: GemLeftOrbit, GemHoist, GemLeftRamp, GemUpperLoop, GemRightOrbit, GemRightLane, behind the large arrows.
 ' Their colors are in GemColors; GemPaint gives a gem one of them.
-' Miner: MinerDot1 to MinerDot3, behind the captive ball's arrow; the third one is the closest to it.
+' Miner: MinerDot1 to MinerDot3, clear RGB inserts behind the captive ball's arrow; the third one is the closest to it. MinerPaint sets their color.
 ' Others: DigD DigI DigG, Bonus2X-5X, LaneLeftOut LaneLeftIn LaneRightIn LaneRightOut, ShootAgain.
 Const SPOTS_AT_START = 1     '0 = off, 1 = on
 Dim SpotLights, ShotLights, GemLights, FluxLights, ModeLights, DigLights, BonusLights, LaneLights, MinerLights
@@ -907,9 +907,9 @@ Dim AttractCount, AttractSpires, AttractTotal       'in the lists: first the ins
 Const SPIRE_DARK = 0.2          'the spires never go out completely
 AttractTotal = 0
 AttractAdd Array(ModeTeal1, ModeTeal2, ModeTeal3, ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED), 0
-AttractAdd Array(ModeViolet1, ModeViolet2, ModeViolet3, ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED), 1
+AttractAdd Array(ModeViolet1, ModeViolet2, ModeViolet3, ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED), 1 : AttractAdd MinerLights, 1
 AttractAdd FluxLights, 1 : AttractAdd Array(ModeCobalt1, ModeCobalt2, ModeCobalt3), 2 : AttractAdd Array(CoreLight), 4
-AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd MinerLights, 3 : AttractAdd Array(ShootAgain, LampDark, LampTen, LampFifteen), 3
+AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd Array(ShootAgain, LampDark, LampTen, LampFifteen), 3
 AttractCount = AttractTotal
 AttractSpire "L", 142, 557, 0 : AttractSpire "C", 376, 262, 2 : AttractSpire "R", 773, 296, 1
 AttractSpires = AttractTotal
@@ -2015,6 +2015,7 @@ Sub ShowStart(which)
 		If which < 3 Then c = ShowColor(which) Else c = GemColors(Abs(MinerGear(i) Or i = 9 Or i = 10))
 		ArrowPaint i, c : Arrows(i).BlinkInterval = 220
 		If i < 6 And Not RushOn Then ArrowColor GemLights(i).Name, c
+		If i = 7 Then MinerPaint c
 	Next
 	ShowTick
 End Sub
@@ -2076,8 +2077,8 @@ Const MINER_HITS = 4
 Const MINER_MORE = 2
 Const MINER_SAVE_MS = 10000     'and a hidden 2 seconds on top
 Const MINER_DIM = 0.1           'how bright a dot is that has only just started to fill
-Dim MinerOn, MinerSaid
-MinerOn = False : MinerSaid = 0
+Dim MinerOn, MinerSaid, MinerColor
+MinerOn = False : MinerSaid = 0 : MinerColor = VIOLET
 
 Function MinerGear(shot) : MinerGear = (shot = 2 Or shot = 3 Or shot = 4) : End Function      'left ramp, upper loop, right orbit
 Function MinerLeft : MinerLeft = MINER_HITS + MINER_MORE * CLng(GetPlayerState("miner_done")) - CLng(GetPlayerState("miner_hits")) : End Function
@@ -2094,8 +2095,16 @@ Sub MinerHit
 	ShowStart 3
 End Sub
 
+Sub MinerPaint(c)               'yellow for the hits, the color of a light show, violet between games
+	Dim l
+	If c = MinerColor Then Exit Sub
+	MinerColor = c
+	For Each l In MinerLights : ArrowColor l.Name, c : Next
+End Sub
+
 Sub MinerShow(counts)            'the three dots fill up one after the other, and are full with one hit to go. Dark while hits do not count
 	Dim i, full
+	MinerPaint GemColors(0)
 	full = 3 * CLng(GetPlayerState("miner_hits")) / (MINER_HITS - 1 + MINER_MORE * CLng(GetPlayerState("miner_done")))
 	For i = 0 To 2
 		If Not counts Or full <= i Then
@@ -2147,6 +2156,7 @@ Sub ArrowsRest                  'for the light show between games
 	For i = 0 To 11
 		If i < 7 Then ArrowPaint i, TEAL Else ArrowPaint i, VIOLET
 	Next
+	MinerPaint VIOLET
 	ArrowsForget
 End Sub
 
@@ -2635,10 +2645,11 @@ End Sub
 
 Sub Spinner001_Spin : SpinnerClick Spinner001 : End Sub
 Sub Spinner002_Spin : SpinnerClick Spinner002 : End Sub
+Const SpinVolume = 1            'how loud the click of a spinner is, 0 to 1
 Sub SpinnerClick(s)
 	AddScore PTS_SPIN
 	LampCharge
-	PlaySound "fx_spinner", 0, .25, AudioPan(s), 0.25, 0, 0, 1, AudioFade(s)
+	PlaySound "fx_spinner", 0, SpinVolume, AudioPan(s), 0.25, 0, 0, 1, AudioFade(s)
 End Sub
 
 Sub Rubbers_Hit(idx)

@@ -103,9 +103,11 @@ Sub PT
 		Case "panel"
 			PTPut 450, 700, 0, 0 : ShowMs = 2400 : PTdark = 9 : PTbright = 0 : PTShoot 1 : PTTo "show", 1000
 		Case "show"
+			PTCheck MinerColor = TEAL, "the miner's dots are in it, in teal"
 			PTCheck ShowAt > 0 And PTheard And LiftState = 1, "the light show runs with its sound, and the hoist holds the ball: " & PTheard & " " & LiftState
 			PTpark = GameTime + 2600 : PTTo "teal", 3000
 		Case "teal"
+			PTCheck MinerColor = GemColors(0) And MinerDot1.State = 0, "and afterwards they are yellow and dark again"
 			PTCheck ShowAt = 0 And PTdark < 0.2 And PTbright > 0.6 And Abs(GIWarm.State - PTgi) < 0.15, "the show is over: the GI went from " & Round(PTgi, 2) & " down to " & Round(PTdark, 2) & ", flashed at " & Round(PTbright, 2) & ", now " & Round(GIWarm.State, 2)
 			was = 0 : For i = 0 To 5 : If GemLights(i).State <> Abs(GemIsLit(i)) Then was = was + 1
 			Next
