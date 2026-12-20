@@ -248,3 +248,202 @@ cuts = [[0.0, 2.3]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1
+
+# The recording has its own echo.
+[[clips]]
+name = "SFX_Chain"
+raw = "freesound_community-steel-chain-dragged-shower-reverb-106252.mp3"
+cuts = [[0.0, 1.9]]
+fade = 0.4
+
+[[clips]]
+name = "VO_Jackpot"
+raw = "jackpot1.mp3"
+cuts = [[0.0, 1.1]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Jackpot"
+raw = "jackpot2.mp3"
+cuts = [[0.0, 1.1]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Jackpot"
+raw = "eureka1.mp3"
+cuts = [[0.0, 1.1]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Jackpot"
+raw = "eureka2.mp3"
+cuts = [[0.0, 1.2]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Jackpot"
+raw = "theres-gold-in-them-hills.mp3"
+cuts = [[0.0, 2.1]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MinerBall"
+raw = "miners-multiball.mp3"
+cuts = [[0.0, 1.9]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "hit-it-like-it-owes-ya.mp3"
+cuts = [[0.0, 1.75]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "hold-tight.mp3"
+cuts = [[0.0, 2.35]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "keep-em-rolling.mp3"
+cuts = [[0.0, 1.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "line-her-up.mp3"
+cuts = [[0.0, 2.45]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "seal-that-seam.mp3"
+cuts = [[0.0, 1.55]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "thats-the-stuff.mp3"
+cuts = [[0.0, 1.5]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "up-the-hoist.mp3"
+cuts = [[0.0, 1.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "watch-out-its-getting-wild.mp3"
+cuts = [[0.0, 2.45]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MidMode"
+raw = "watch-them-sparks.mp3"
+cuts = [[0.0, 1.65]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode1-complete.mp3"
+cuts = [[0.0, 4.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode2-complete.mp3"
+cuts = [[0.0, 4.0]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode3-complete.mp3"
+cuts = [[0.0, 4.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode4-complete.mp3"
+cuts = [[0.0, 3.8]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode5-complete.mp3"
+cuts = [[0.0, 4.2]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode6-complete.mp3"
+cuts = [[0.0, 4.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode7-complete.mp3"
+cuts = [[0.0, 4.2]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode8-complete.mp3"
+cuts = [[0.0, 4.2]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_ModeDone"
+raw = "mode9-complete.mp3"
+cuts = [[0.0, 3.35]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1

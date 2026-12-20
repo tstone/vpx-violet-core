@@ -32,6 +32,7 @@ Sub PT
 		Case 8 : PTwant = "Amb_Pickaxe" : FarPickaxeNext = 0 : PTShoot 450, 1300, 0, 0 : Debug.Print "PT -- ambience: far pickaxe"
 		Case 9 : PTwant = "Amb_Drip" : PTt = GameTime + 7000 : PTShoot 450, 1300, 0, 0 : Debug.Print "PT -- ambience: drips"
 		Case 10 : PTwant = "SFX_Slam" : HM_State = 2 : PistonTimer.Interval = 10 : PistonTimer.Enabled = True : PTShoot 450, 1300, 0, 0 : Debug.Print "PT -- stamp mill"
+		Case 11 : PTwant = "SFX_Chain" : PTShoot 325, 850, -12, -30 : Debug.Print "PT -- hoist"
 		Case Else : Debug.Print "PT DONE" : PTt = 1E9
 	End Select
 End Sub

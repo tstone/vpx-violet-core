@@ -10,8 +10,8 @@ Parts marked **planned** are not in the table yet.
 Three crystals, teal, violet and cobalt, with three modes each: tiers 1, 2 and 3, which go in order and get harder.
 You can switch between crystals whenever you like. **So far only tier 1 is in the table.**
 
-**Planned:** tiers 2 and 3, and a wizard mode for finishing all nine. Multiballs: an energy multiball from the High Voltage target and
-the Flux Well, and an easy two-ball multiball after 5 hits on the captive ball.
+**Planned:** tiers 2 and 3, and a wizard mode for finishing all nine. An energy multiball from the High Voltage target and
+the Flux Well.
 
 ## What the colors mean
 
@@ -20,6 +20,7 @@ the Flux Well, and an easy two-ball multiball after 5 hits on the captive ball.
 | **Lit** | Shoot here. What you have hit goes dark |
 | Red | Always bad: the outlanes and TOO DARK |
 | White | Arrows to shoot for, to get to the next crystal |
+| Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
 | Teal, violet, cobalt arrows | Flashing: shoot here to start that crystal. During a mode: its shots |
 | Cobalt blue circle | Your ball: Shoot Again and ball save |
 | Cobalt blue that takes turns with another color, at the hoist | The extra ball is lit |
@@ -85,6 +86,29 @@ In violet the arrows flash while the 7 seconds run, and faster at the end. The s
 shot twice in a row counts as a combo, and the third shot in a row is the second combo.
 
 The Flux Well has no arrow. The lamp above it flashes cobalt when it is next.
+
+**Callouts.** Once in the second half of every mode, after a shot, the old miner says something. A player never hears the same line twice in a game.
+When you finish a mode there is a longer line: the first mode you finish always gets the first one, whichever crystal it is, the second mode the second one, and so on.
+
+## Miner's multiball
+
+Hit the captive ball to start a multiball with two balls: **4 hits** the first time, 6 the second time, then 8, and so on.
+
+- Three yellow dots behind the captive ball's arrow show how far you are. The first time, every hit lights one. Later they need more hits, so each
+  hit fills them a bit more. When all three are full, the arrow flashes: one more hit.
+- Hits don't count while a crystal mode or the multiball is running, and the dots are dark. The hits you have carry over to your next ball.
+- The second ball comes by itself. Both balls are saved for 10 seconds, plus a hidden 2 seconds.
+- It ends when only one ball is left, and that ball plays on.
+
+All six large arrows are jackpots, as often as you make them:
+
+| Arrow | Shots | Jackpot |
+|---|---|---|
+| Green | the three with the miner's gear: left ramp, upper loop, right orbit | 5,000,000 |
+| Yellow | left orbit, hoist, right lane | 2,500,000 |
+
+You can start a crystal mode during the multiball. The shots still count towards one, although the white arrows make way for the jackpots.
+Arrows that mean both take turns between the two colors, and such a shot pays both. The mode goes on when the multiball is over.
 
 ## The lantern
 
@@ -167,4 +191,5 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | D-I-G completed | 1,000,000 |
 | Gem | 1,000,000 |
 | Shot of a crystal mode | 3,000,000 and up, see above |
+| Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
 | Stamp mill | 3,000,000 |

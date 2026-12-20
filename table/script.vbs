@@ -163,6 +163,7 @@ Const PTS_RUSH = 2000000        'one gem during a gem rush
 Const PTS_SET = 3000000         'the first set of gold, green and blue
 Const PTS_SET_MORE = 1000000    'and this much more for every set after it
 Const PTS_CART = 20000000       'the mine cart is full
+Const PTS_JACKPOT = 2500000     'miner's multiball: a yellow arrow. Green pays twice as much
 Const PTS_BONUS = 250000          'at the end of a ball, for every gem of that ball, times the bonus multiplier
 Const TILT_WARNINGS = 2         'warnings a player gets per ball; the next one tilts
 Const KICK_GRACE = 1000         'a little longer than the light shows
@@ -203,10 +204,17 @@ Sub ConfigureGlfDevices
 		End With
 	End With
 
-	If BallSaveSeconds > 0 Then
-		With CreateGlfMode("base", 100)
-			.StartEvents = Array("ball_started")
-			.StopEvents = Array("ball_will_end", "tilt")
+	With CreateGlfMode("base", 100)
+		.StartEvents = Array("ball_started")
+		.StopEvents = Array("ball_will_end", "tilt")
+		With .Multiballs("miner")
+			.BallCount = 2
+			.ShootAgain = Abs(BallSaveSeconds > 0) * MINER_SAVE_MS
+			.GracePeriod = 2000
+			.HurryUp = 3000
+			.StartEvents = Array("vc_miner")
+		End With
+		If BallSaveSeconds > 0 Then
 			With .BallSaves("new_ball")
 				.ActiveTime = BallSaveSeconds * 1000
 				.GracePeriod = 2000         'a little longer than the light shows
@@ -224,8 +232,8 @@ Sub ConfigureGlfDevices
 				.EnableEvents = Array("vc_kick_save")
 				.TimerStartEvents = Array("ball_save_kicker_enabled")
 			End With
-		End With
-	End If
+		End If
+	End With
 
 	AddPinEventListener "game_start", "vc_game_start", "OnGameStart", 100, Null
 	AddPinEventListener "ball_started", "vc_ball_started", "OnBallStarted", 100, Null
@@ -243,6 +251,10 @@ Sub ConfigureGlfDevices
 	AddPinEventListener "ball_save_kicker_enabled", "vc_kick_on", "OnKickSave", 100, Null
 	AddPinEventListener "ball_save_kicker_grace_period", "vc_kick_grace", "OnSaveLight", 100, 0
 	AddPinEventListener "ball_save_kicker_saving_ball", "vc_kick_saved", "OnBallSaved", 100, "kicker"
+	AddPinEventListener "ball_save_miner_timer_start", "vc_miner_save", "OnMinerSave", 100, Null
+	AddPinEventListener "multiball_miner_hurry_up", "vc_miner_hurry", "OnSaveHurry", 100, Null
+	AddPinEventListener "multiball_miner_grace_period", "vc_miner_grace", "OnSaveLight", 100, 0
+	AddPinEventListener "multiball_miner_ended", "vc_miner_ended", "OnMinerEnded", 100, Null
 End Sub
 
 Sub Table1_Exit
@@ -267,10 +279,10 @@ Function OnDrain(args)
 	OnDrain = args(1)
 End Function
 Function OnBallStarted(args) : CoilsOff 0 : Served = False : MusicRest = False : NewBall : End Function
-Function OnBallWillEnd(args) : MusicLive = False : SaveOver : RushStop : ModeStop : MillReset : CalloutQueue = "" : BallEnd : End Function
+Function OnBallWillEnd(args) : MusicLive = False : SaveOver : RushStop : MinerOn = False : ModeStop : MillReset : CalloutQueue = "" : BallEnd : End Function
 Function OnGameEnded(args) : GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER" : End Function
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
-Function OnTilt(args) : CoilsOff 1 : RushStop : ModeStop : MillReset : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
+Function OnTilt(args) : CoilsOff 1 : RushStop : MinerOn = False : ModeStop : MillReset : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
 ' Ball save begins when a new ball drops out of the helix (SwServed), or at the first points if it got onto the playfield some other way.
 ' The ball that it sends back does not get another one.
 Dim Served
@@ -305,6 +317,10 @@ End Sub
 Function OnKickSave(args)
 	ShootAgain.BlinkInterval = 100 : ShootAgain.State = 2
 	SaveUntil = GameTime + KICK_SAVE_MS
+End Function
+Function OnMinerSave(args)
+	ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
+	SaveUntil = GameTime + MINER_SAVE_MS
 End Function
 Function OnSaveHurry(args) : If ShootAgain.State = 2 Then ShootAgain.BlinkInterval = 100
 End Function
@@ -692,11 +708,12 @@ End Sub
 ' In the real game: a standard vertical up-kicker under the playfield, and a small motor for the wheel.
 Const LIFT_HOLD_MS = 700
 Const LIFT_FORCE = 34        ' kick strength, straight up
-Dim LiftState, LiftTime, LiftSpin, LiftTurn   ' LiftState: 0 empty, 1 holding
-LiftState = 0 : LiftSpin = 0 : LiftTurn = 0
+Dim LiftState, LiftTime, LiftSpin, LiftTurn, LiftBall   ' LiftState: 0 empty, 1 holding. LiftBall: which ball it held last
+LiftBall = -1 : LiftState = 0 : LiftSpin = 0 : LiftTurn = 0
 
 Sub LiftKicker_Hit
-	Dim again : again = (GameTime - LiftTime < 2500)       'the same ball, dropped back from the top
+	Dim again : again = (GameTime - LiftTime < 2500 And ActiveBall.ID = LiftBall)       'the same ball, dropped back from the top
+	LiftBall = ActiveBall.ID
 	LiftState = 1
 	LiftTime = GameTime
 	If Not again Then AddScore PTS_SHOT
@@ -713,6 +730,7 @@ Sub LiftKicker_Timer
 		LiftState = 0
 		LiftSpin = 9
 		PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(LiftKicker), 0.05, 0, 0, 1, AudioFade(LiftKicker)
+		PlayClip 8, "SFX_Chain", 1, ChainVolume, AudioPan(LiftKicker)
 		LiftKicker.Kick 0, LIFT_FORCE, 1.5707
 		LiftKicker.Enabled = 0                ' otherwise the hole grabs the ball again as it leaves
 		LiftTime = GameTime
@@ -764,9 +782,10 @@ End Sub
 ' Mode lights: ModeTeal1-3, ModeViolet1-3, ModeCobalt1-3 (the number is the tier), CoreLight = wizard mode.
 ' Gems: GemLeftOrbit, GemHoist, GemLeftRamp, GemUpperLoop, GemRightOrbit, GemRightLane, behind the large arrows.
 ' Their colors are in GemColors; GemPaint gives a gem one of them.
+' Miner: MinerDot1 to MinerDot3, behind the captive ball's arrow; the third one is the closest to it.
 ' Others: DigD DigI DigG, Bonus2X-5X, LaneLeftOut LaneLeftIn LaneRightIn LaneRightOut, ShootAgain.
 Const SPOTS_AT_START = 1     '0 = off, 1 = on
-Dim SpotLights, ShotLights, GemLights, FluxLights, ModeLights, DigLights, BonusLights, LaneLights
+Dim SpotLights, ShotLights, GemLights, FluxLights, ModeLights, DigLights, BonusLights, LaneLights, MinerLights
 SpotLights = Array(Spot1, Spot2, Spot3, Spot4, Spot5, Spot6, Spot7, Spot8, Spot9)
 ShotLights = Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED, _
 	ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED)
@@ -774,6 +793,7 @@ ModeLights = Array(ModeTeal1, ModeTeal2, ModeTeal3, ModeViolet1, ModeViolet2, Mo
 	ModeCobalt1, ModeCobalt2, ModeCobalt3, CoreLight)
 DigLights = Array(DigD, DigI, DigG)
 BonusLights = Array(Bonus2X, Bonus3X, Bonus4X, Bonus5X)
+MinerLights = Array(MinerDot1, MinerDot2, MinerDot3)
 LaneLights = Array(LaneLeftOut, LaneLeftIn, LaneRightIn, LaneRightOut)
 FluxLights = Array(FluxBolt1, FluxBolt2, FluxBolt3, FluxBolt4)
 GemLights = Array(GemLeftOrbit, GemHoist, GemLeftRamp, GemUpperLoop, GemRightOrbit, GemRightLane)
@@ -867,7 +887,7 @@ End Sub
 ' All inserts dark. Every game starts like this; from there the rules light what they need. GI, spires and mine lamps stay on.
 Sub ClearInserts
 	SetLights ShotLights, 0 : SetLights ModeLights, 0 : SetLights DigLights, 0 : SetLights BonusLights, 0
-	SetLights LaneLights, 0 : SetLights FluxLights, 0 : SetLights GemLights, 0 : ShootAgain.State = 0
+	SetLights LaneLights, 0 : SetLights FluxLights, 0 : SetLights GemLights, 0 : SetLights MinerLights, 0 : ShootAgain.State = 0
 	SetLights Array(LampDark, LampTen, LampFifteen), 0
 	ArrowsForget
 End Sub
@@ -889,7 +909,7 @@ AttractTotal = 0
 AttractAdd Array(ModeTeal1, ModeTeal2, ModeTeal3, ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED), 0
 AttractAdd Array(ModeViolet1, ModeViolet2, ModeViolet3, ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED), 1
 AttractAdd FluxLights, 1 : AttractAdd Array(ModeCobalt1, ModeCobalt2, ModeCobalt3), 2 : AttractAdd Array(CoreLight), 4
-AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd Array(ShootAgain, LampDark, LampTen, LampFifteen), 3
+AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd MinerLights, 3 : AttractAdd Array(ShootAgain, LampDark, LampTen, LampFifteen), 3
 AttractCount = AttractTotal
 AttractSpire "L", 142, 557, 0 : AttractSpire "C", 376, 262, 2 : AttractSpire "R", 773, 296, 1
 AttractSpires = AttractTotal
@@ -1147,6 +1167,7 @@ Const ModeStartVolume = 0.8    'a crystal mode starts
 Const ModeShotVolume = 0.4     'a shot of a crystal mode
 
 Const SlamVolume = 1           'stamp mill
+Const ChainVolume = 0.5        'the hoist kicks the ball up
 
 Const DripVolume = 0.1         'cave ambience
 Const SlideVolume = 0.05
@@ -1219,7 +1240,8 @@ End Sub
 ' The VO_ clips. One of the three VO_Start at the start of a game; the others once per player and game: VO_Coils at the first hit on the
 ' striker, VO_Lantern when the lantern first drops to LAMP_CALLOUT, VO_Crystals when the crystal modes are first ready, VO_Gems at the first gem.
 ' VO_Spinners when the lantern is empty for the first time. VO_Miner greets every player who joins, VO_ExtraBall goes with
-' every extra ball, and a VO_Drain with every lost ball.
+' every extra ball, and a VO_Drain with every lost ball. VO_MidMode and VO_ModeDone belong to the crystal modes, VO_MinerBall and VO_Jackpot to
+' the miner's multiball.
 ' Two never talk at the same time: the second one waits. The music goes down to CALLOUT_DUCK while somebody talks.
 Const CalloutVolume = 0.9
 Const CALLOUT_DUCK = 0.4         'what is left of the music during a callout: 0 to 1
@@ -1230,6 +1252,13 @@ CalloutQueue = "" : CalloutEnd = 0 : MusicDuck = 1 : MusicDuckTime = 0
 
 Sub Callout(name, clips, ms, wait)      'ms: how long the longest of its clips is; wait: let a sound effect go first
 	CalloutQueue = CalloutQueue & name & "|" & clips & "|" & ms & "|" & (GameTime + wait) & ";"
+End Sub
+
+Sub CalloutDrop(name)                   'it has waited too long
+	Dim c, rest
+	For Each c In Split(CalloutQueue, ";") : If c <> "" And Left(c, Len(name) + 1) <> name & "|" Then rest = rest & c & ";"
+	Next
+	CalloutQueue = rest
 End Sub
 
 Sub CalloutOnce(name, ms, wait)         'once per player and game
@@ -1820,6 +1849,11 @@ Sub ModeShot(shot)
 	Dim n, c
 	If Not GlfLoaded Or Not ModesOn Then Exit Sub
 	If Not BallLive Then Exit Sub
+	If MinerOn Then
+		MinerJackpot shot
+	ElseIf shot = 7 And ModeNow < 0 Then
+		MinerHit
+	End If
 	If ModeNow >= 0 Then ModeHit shot : Exit Sub
 	If ModeReady Then
 		c = StartOf(shot)
@@ -1849,7 +1883,7 @@ Sub ModeStart(c)
 	MessageEnd = GameTime + ShowMs + 600
 	If c = 1 Then ComboLong = 1 : ComboLast = 5 : ComboAt = GameTime : ComboEnd = GameTime + COMBO_MS + COMBO_FIRST_MS
 	ModeShow
-	ShowStart
+	ShowStart c
 End Sub
 
 Sub ModeHit(shot)
@@ -1860,7 +1894,7 @@ Sub ModeHit(shot)
 			If Not IsLow(shot) Then Exit Sub
 			If HasBit(n, shot) Then Exit Sub
 			SetPlayerState "prog0", n + CLng(2 ^ shot)
-			ModePay "TEAL SHOT", 1
+			ModePay 1
 		Case 1
 			If Not IsFlow(shot) Then Exit Sub
 			If shot = ComboLast And GameTime - ComboAt < 1000 Then Exit Sub      'the same ball rolling back over the switch
@@ -1868,20 +1902,18 @@ Sub ModeHit(shot)
 			ComboLast = shot : ComboAt = GameTime : ComboEnd = GameTime + COMBO_MS
 			If ComboLong = 1 Then ArrowsShow : Exit Sub
 			SetPlayerState "prog1", n + 1
-			ModePay ComboLong & " SHOT COMBO", ComboLong - 1
+			ModePay ComboLong - 1
 		Case 2
 			If CobaltStep(shot) <> n Then Exit Sub
 			SetPlayerState "prog2", n + 1
-			ModePay "COBALT HIT", 1
+			ModePay 1
 	End Select
-	If ModePart >= 1 Then ModeDone Else ModeShow
+	If ModePart >= 1 Then ModeDone Else ModeShow : MidMode
 End Sub
 
-Sub ModePay(what, times)
+Sub ModePay(times)
 	AddScore PTS_MODE * times
 	PlayClip 7, "SFX_ModeShot", 1, ModeShotVolume, 0
-	GameMessage what & "  " & ScoreString(WithLamp(PTS_MODE * times))
-	MessageEnd = GameTime + 1200
 End Sub
 
 Function ModePart               'how much of the running tier is done, 0 to 1
@@ -1901,6 +1933,29 @@ Sub ModeDone
 	PlayClip 6, "SFX_Slam", 1, SlamVolume, 0
 	ModeStop
 	ModeFlash = GameTime + 2500 : ModeFlashCrystal = c
+	CalloutDrop "VO_MidMode"
+	c = PlayerAdd("modes_done", 1)      'the first mode a player finishes gets clip 1, whichever it was, the second one clip 2, and so on
+	If c <= MODE_CLIPS Then Callout "VO_ModeDone", -c, 4400, 900
+End Sub
+
+' One callout at a shot in the second half of every mode, at random, and only once for a mode that goes on after a drain.
+' A player never hears the same one twice in a game.
+Const MODE_CLIPS = 9            'one VO_MidMode and one VO_ModeDone for each of the nine modes
+Sub MidMode
+	Dim steps, made, said, i
+	If CLng(GetPlayerState("mid" & ModeNow)) > Tier(ModeNow) Then Exit Sub
+	steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_STEPS)(ModeNow)
+	made = CLng(ModePart * steps)
+	If made * 2 < steps Then Exit Sub
+	If Rnd * (steps - made) >= 1 Then Exit Sub        'the same chance for every shot that is left, so the last one before the end makes sure of it
+	SetPlayerState "mid" & ModeNow, Tier(ModeNow) + 1
+	said = CLng(GetPlayerState("mids_said"))
+	If said >= CLng(2 ^ MODE_CLIPS) - 1 Then said = 0
+	Do
+		i = Int(Rnd * MODE_CLIPS)
+	Loop While HasBit(said, i)
+	SetPlayerState "mids_said", said + CLng(2 ^ i)
+	Callout "VO_MidMode", -(i + 1), 2300, 700
 End Sub
 
 Sub ModeStop                    'also when the ball is over, and after a tilt
@@ -1945,15 +2000,22 @@ End Sub
 Const COMBO_FIRST_MS = 2000
 Dim ShowMs, ShowAt, ShowColor, ShowX, ShowY
 ShowMs = 2400 : ShowAt = 0      'ShowMs: how long it takes, 0 = no show. ShowAt: when it started, 0 = not now
-ShowColor = Array(TEAL, VIOLET, COBALT) : ShowX = Array(142, 773, 376) : ShowY = Array(557, 296, 262)
+ShowColor = Array(TEAL, VIOLET, COBALT) : ShowX = Array(142, 773, 376, 270) : ShowY = Array(557, 296, 262, 1003)
 Const SHOW_FLASH = 720          'the flashes at the end
+Const MINER_SHOW_MS = 1500      'the shorter one of the miner's multiball, in the colors of its jackpots, from the captive ball
+Dim ShowFor, ShowWhich          'how long this one takes, and whose it is: a crystal, or 3 for the miner
+ShowFor = 0 : ShowWhich = 0
 
-Sub ShowStart
-	Dim i
+Sub ShowStart(which)
+	Dim i, c
 	If ShowMs = 0 Then Exit Sub
 	ShowAt = GameTime : GemFlashAt = 0
-	For i = 0 To 11 : ArrowPaint i, ShowColor(ModeNow) : Arrows(i).BlinkInterval = 220 : Next
-	For i = 0 To 5 : ArrowColor GemLights(i).Name, ShowColor(ModeNow) : Next
+	ShowWhich = which : If which = 3 Then ShowFor = MINER_SHOW_MS Else ShowFor = ShowMs
+	For i = 0 To 11
+		If which < 3 Then c = ShowColor(which) Else c = GemColors(Abs(MinerGear(i) Or i = 9 Or i = 10))
+		ArrowPaint i, c : Arrows(i).BlinkInterval = 220
+		If i < 6 And Not RushOn Then ArrowColor GemLights(i).Name, c
+	Next
 	ShowTick
 End Sub
 
@@ -1961,31 +2023,33 @@ Sub ShowTick
 	Dim t, i, pulse, ending, dark
 	If ShowAt = 0 Then Exit Sub
 	t = GameTime - ShowAt
-	If t >= ShowMs Then ShowStop : Exit Sub
-	ending = (t >= ShowMs - SHOW_FLASH)
-	If ending Then pulse = Abs((t - ShowMs + SHOW_FLASH) Mod 240 < 120) Else pulse = (0.5 + 0.5 * Cos(6.28319 * t / 600)) ^ 3
+	If t >= ShowFor Then ShowStop : Exit Sub
+	ending = (t >= ShowFor - SHOW_FLASH)
+	If ending Then pulse = Abs((t - ShowFor + SHOW_FLASH) Mod 240 < 120) Else pulse = (0.5 + 0.5 * Cos(6.28319 * t / 600)) ^ 3
 	For i = 0 To 11 : ShowLight Arrows(i), t, ending, pulse : Next
-	For i = 0 To 5 : ShowLight GemLights(i), t, ending, pulse : Next
-	For i = 0 To 2 : ShowLight ModeLights(ModeNow * 3 + i), t, ending, pulse : Next
+	If Not RushOn Then For i = 0 To 5 : ShowLight GemLights(i), t, ending, pulse : Next
 	ScoopLED.State = ShotScoop.State
+	For i = 0 To 2 : ShowLight MinerLights(i), t, ending, pulse : Next
+	If ShowWhich = 3 Then GIState 0.35 + 0.35 * pulse : Exit Sub
+	For i = 0 To 2 : ShowLight ModeLights(ShowWhich * 3 + i), t, ending, pulse : Next
 	For i = 1 To 9 : CrystalLevel Crystals(i), pulse : Next       'not the ones in the shaft and in the cart: those have their own
 	For i = 0 To 2
-		If i <> ModeNow Then
+		If i <> ShowWhich Then
 			SpireLevel ModeSpires(i), 0.15
 		ElseIf ending Then
 			SpireLevel ModeSpires(i), pulse
 		Else
-			SpireLevel ModeSpires(i), t / (ShowMs - SHOW_FLASH)
+			SpireLevel ModeSpires(i), t / (ShowFor - SHOW_FLASH)
 		End If
 	Next
-	If ModeNow = 1 Then dark = 0.35 Else dark = 0.12
+	If ShowWhich = 1 Then dark = 0.35 Else dark = 0.12
 	GIState dark + (0.7 - dark) * pulse
 End Sub
 
 Sub ShowLight(l, t, ending, pulse)
 	Dim d
 	If ending Then l.State = pulse : Exit Sub
-	d = Sqr((l.X - ShowX(ModeNow)) ^ 2 + (l.Y - ShowY(ModeNow)) ^ 2)
+	d = Sqr((l.X - ShowX(ShowWhich)) ^ 2 + (l.Y - ShowY(ShowWhich)) ^ 2)
 	l.State = (0.5 + 0.5 * Cos(6.28319 * (t / 600 - d / 700))) ^ 3
 End Sub
 
@@ -1994,19 +2058,82 @@ Sub ShowStop                    'everything back to how the game wants it
 	If ShowAt = 0 Then Exit Sub
 	ShowAt = 0
 	For i = 1 To 9 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
-	For i = 0 To 2 : SpireLevel ModeSpires(i), 1 : Next
+	If ShowWhich < 3 Then For i = 0 To 2 : SpireLevel ModeSpires(i), 1 : Next
 	LampShown = -1              'the lantern sets the general illumination again
 	ArrowsForget : GemsShow : ModeShow
 End Sub
+
+'*****************************************
+'   Miner's multiball
+'*****************************************
+' Hits on the captive ball start a multiball with two balls: MINER_HITS the first time, and MINER_MORE more every time after that.
+' They count while no crystal mode runs, and stay with the player from ball to ball (miner_hits, miner_done). A crystal mode can start
+' while the multiball runs, and then goes on after it. The three dots behind the captive ball's
+' arrow fill up with yellow, and the arrow flashes when one more hit is enough.
+' All large arrows pay a jackpot, as often as they are made: green at the three shots with the miner's gear, yellow at the others.
+' GLF sends out the second ball and saves both for MINER_SAVE_MS. The multiball ends when only one ball is left.
+Const MINER_HITS = 4
+Const MINER_MORE = 2
+Const MINER_SAVE_MS = 10000     'and a hidden 2 seconds on top
+Const MINER_DIM = 0.1           'how bright a dot is that has only just started to fill
+Dim MinerOn, MinerSaid
+MinerOn = False : MinerSaid = 0
+
+Function MinerGear(shot) : MinerGear = (shot = 2 Or shot = 3 Or shot = 4) : End Function      'left ramp, upper loop, right orbit
+Function MinerLeft : MinerLeft = MINER_HITS + MINER_MORE * CLng(GetPlayerState("miner_done")) - CLng(GetPlayerState("miner_hits")) : End Function
+
+Sub MinerHit
+	PlayerAdd "miner_hits", 1
+	If MinerLeft > 0 Then PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0 : ArrowsShow : Exit Sub
+	SetPlayerState "miner_hits", 0 : PlayerAdd "miner_done", 1
+	MinerOn = True
+	PlayClip 7, "SFX_ModeStart", 1, ModeStartVolume, 0
+	Callout "VO_MinerBall", 1, 2000, 400
+	DispatchPinEvent "vc_miner", Null
+	ArrowsShow
+	ShowStart 3
+End Sub
+
+Sub MinerShow(counts)            'the three dots fill up one after the other, and are full with one hit to go. Dark while hits do not count
+	Dim i, full
+	full = 3 * CLng(GetPlayerState("miner_hits")) / (MINER_HITS - 1 + MINER_MORE * CLng(GetPlayerState("miner_done")))
+	For i = 0 To 2
+		If Not counts Or full <= i Then
+			MinerLights(i).State = 0
+		ElseIf full >= i + 1 Then
+			MinerLights(i).State = 1
+		Else
+			MinerLights(i).State = MINER_DIM + (1 - MINER_DIM) * (full - i)
+		End If
+	Next
+End Sub
+
+Sub MinerJackpot(shot)
+	Dim i, n
+	If shot > 5 Then Exit Sub
+	AddScore PTS_JACKPOT * (1 + Abs(MinerGear(shot)))
+	PlayClip 7, "SFX_ModeShot", 1, ModeShotVolume, 0
+	If CalloutQueue <> "" Or GameTime < CalloutEnd + 300 Then Exit Sub        'somebody is talking
+	If MinerGear(shot) Then n = 5 Else n = 4          'clip 5 is about the gold, and only for green
+	Do
+		i = 1 + Int(Rnd * n)
+	Loop While i = MinerSaid
+	MinerSaid = i
+	If i = 5 Then Callout "VO_Jackpot", -i, 1900, 250 Else Callout "VO_Jackpot", -i, 1100, 250
+End Sub
+
+Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : End Function
 
 '*****************************************
 '   The arrows
 '*****************************************
 ' ArrowsShow decides what every arrow looks like, so nothing else should touch them during a game. From weak to strong:
 ' the modes (white, then the colors of the crystals), amber at the two spinner lanes when the lantern is out, and the extra ball at the
-' hoist, which takes turns with what is there already. Without anything there, it takes turns with white.
+' hoist, which takes turns with what is there already. Without anything there, it takes turns with white. The jackpots of the miner's
+' multiball take the place of the white, and take turns with any other color. The captive ball's arrow flashes when one
+' more hit starts it.
 ' The scoop's lamp goes with its arrow. The Flux Well has no arrow: the lamp over the magnet stands in for it.
-Dim Arrows, ArrowOne(11), ArrowTwo(11), ArrowHow(11)       'two colors that take turns (or twice the same), and 0 off, 1 on, 2 flashing, 3 flashing fast
+Dim Arrows, ArrowOne(11), ArrowTwo(11), ArrowThree(11), ArrowHow(11)       'up to three colors that take turns (or the same ones), and 0 off, 1 on, 2 flashing, 3 flashing fast
 Arrows = Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotRightOrbit, ShotRightLane, ShotScoop, _
 	ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED)
 ArrowsForget
@@ -2036,7 +2163,7 @@ Sub LedColor(l, glow, c)
 End Sub
 
 Sub ArrowsShow
-	Dim i, one, two, how, free, made, n, live, wait
+	Dim i, one, two, three, how, free, made, n, live, wait, pay, turns
 	If ShowAt > 0 Then Exit Sub
 	live = BallLive : free = ModesOn And Not ModeRunning
 	wait = LampOut And Not ModeRunning
@@ -2066,25 +2193,35 @@ Sub ArrowsShow
 		If how = 0 And (i = 9 Or i = 10) Then
 			If PS_Open(i - 9) Then one = GREEN : how = 1 : If PS_Hurry(10 - i) Then how = 2
 		End If
+		If i = 7 And how = 0 And free And Not MinerOn Then If MinerLeft = 1 Then one = GemColors(0) : how = 2
 		two = one
+		If MinerOn And i < 6 Then
+			pay = GemColors(Abs(MinerGear(i)))
+			If how = 0 Or one = WHITE Then one = pay : how = 1
+			two = pay
+		End If
+		three = two
 		If i = 1 Then
 			If CLng(GetPlayerState("extra_lit")) > 0 Then
-				If one = COBALT Then one = WHITE
-				two = COBALT : how = 1
+				If one = COBALT And two = COBALT Then one = WHITE
+				three = COBALT : how = 1
+				If one = two Or one = WHITE Then two = COBALT
 			End If
 		End If
 		If Not live Then how = 0
-		If how <> ArrowHow(i) Or one <> ArrowOne(i) Or two <> ArrowTwo(i) Then
-			ArrowHow(i) = how : ArrowOne(i) = one : ArrowTwo(i) = two
+		If how <> ArrowHow(i) Or one <> ArrowOne(i) Or two <> ArrowTwo(i) Or three <> ArrowThree(i) Then
+			ArrowHow(i) = how : ArrowOne(i) = one : ArrowTwo(i) = two : ArrowThree(i) = three
 			If how > 0 Then ArrowPaint i, one
 			If how = 3 Then Arrows(i).BlinkInterval = 90 Else Arrows(i).BlinkInterval = 220
 			If how = 3 Then Arrows(i).State = 2 Else Arrows(i).State = how
 			If i = 6 Then ScoopLED.BlinkInterval = 220 : ScoopLED.State = how
 		End If
 		If one <> two And how > 0 Then
-			If GameTime Mod 700 < 350 Then ArrowPaint i, one Else ArrowPaint i, two
+			If two = three Then turns = 2 Else turns = 3
+			ArrowPaint i, Array(one, two, three)(Int(GameTime / 350) Mod turns)
 		End If
 	Next
+	MinerShow live And free And Not MinerOn
 End Sub
 
 '*****************************************

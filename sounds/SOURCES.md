@@ -16,6 +16,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 | `freesound_community-gravel-stone-dirt-debris-falling-small-1-3-36216.mp3` | freesound_community | Amb_Slide |
 | `freesound_community-machine-powering-down-84722.mp3` | freesound_community | not used any more (was SFX_BallEnd) |
 | `freesound_community-simple-zaps-48138.mp3` | freesound_community | SFX_Zap |
+| `freesound_community-steel-chain-dragged-shower-reverb-106252.mp3` | freesound_community | SFX_Chain |
 | `freesound_community-stones-falling-6375.mp3` | freesound_community | SFX_Rockslide |
 | `herrparadox-mining_pickaxe_hit_crystal_rock_sharp-514333.mp3` | herrparadox | Amb_Pickaxe, SFX_Pickaxe |
 | `koiroylers-sparkle-355937.mp3` | koiroylers | SFX_Gem |
@@ -42,3 +43,7 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `whoops.mp3`, `mine-collapse.mp3`, `do-not-go-in-there.mp3`, `look-out-below.mp3` | VO_Drain |
 | `spinners-light-lantern.mp3` | VO_Spinners |
 | `extra-ball.mp3` | VO_ExtraBall |
+| `miners-multiball.mp3` | VO_MinerBall |
+| `jackpot1.mp3`, `jackpot2.mp3`, `eureka1.mp3`, `eureka2.mp3`, `theres-gold-in-them-hills.mp3` | VO_Jackpot |
+| `hit-it-like-it-owes-ya.mp3`, `hold-tight.mp3`, `keep-em-rolling.mp3`, `line-her-up.mp3`, `seal-that-seam.mp3`, `thats-the-stuff.mp3`, `up-the-hoist.mp3`, `watch-out-its-getting-wild.mp3`, `watch-them-sparks.mp3` | VO_MidMode |
+| `mode1-complete.mp3` to `mode9-complete.mp3` | VO_ModeDone |

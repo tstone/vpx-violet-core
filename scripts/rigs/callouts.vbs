@@ -18,6 +18,29 @@ Sub PTDrains             'what is said at the end of a ball, without saying it: 
 	Next
 	PTCheck good, "four different callouts for lost balls before one comes back, and never the same twice in a row"
 End Sub
+Sub PTMids               'one callout in the second half of every mode, without saying it: 60 games of nine modes
+	Dim g, m, k, steps, at, a, all_, good, spots(2) : good = True
+	For g = 1 To 60
+		SetPlayerState "mids_said", 0 : all_ = 0
+		For m = 0 To 8
+			ModeNow = m Mod 3 : steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_STEPS)(ModeNow)
+			If m < 3 Then SetPlayerState "mid" & ModeNow, 0
+			SetPlayerState "tier" & ModeNow, Int(m / 3) : CalloutQueue = "" : at = 0
+			For k = 1 To steps - 1
+				If ModeNow = 0 Then SetPlayerState "prog0", Array(0, 1, 3, 19)(k) Else SetPlayerState "prog" & ModeNow, k
+				MidMode : If at = 0 And CalloutQueue <> "" Then at = k
+			Next
+			a = Split(CalloutQueue, ";")
+			If UBound(a) <> 1 Or at * 2 < steps Then good = False Else all_ = all_ + 2 ^ (-CLng(Split(a(0), "|")(1)) - 1)
+			If ModeNow = 0 And at > 0 Then spots(at - 1) = spots(at - 1) + 1
+			SetPlayerState "prog" & ModeNow, 0
+		Next
+		If all_ <> 511 Then good = False
+	Next
+	For m = 0 To 2 : SetPlayerState "tier" & m, 0 : SetPlayerState "mid" & m, 0 : Next
+	ModeNow = -1 : CalloutQueue = ""
+	PTCheck good And spots(0) = 0 And spots(1) > 40 And spots(2) > 40, "one callout in the second half of each of nine modes, all different; in teal after shot 2 " & spots(1) & " times, after shot 3 " & spots(2) & " times"
+End Sub
 Sub PTGem : SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", 0 : GemsShow : GemShot 0 : End Sub
 Sub PT
 	If PTstate = "done" Then Exit Sub
@@ -59,8 +82,14 @@ Sub PT
 			PTCheck PTsaid = "" And PTlow = 1, "nobody says it twice"
 			SetPlayerState "extra_lit", 1 : ExtraBall : ExtraBall : PTTo "extra", 4500
 		Case "extra"
+			PTMids
 			PTCheck PTsaid = "VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = 1, "an extra ball: " & PTsaid
 			PTCheck PTover = 0, "never two at a time"
+			SetPlayerState "modes_done", 0 : SetPlayerState "mid2", 0 : SetPlayerState "prog2", 1
+			ModeNow = 2 : ModeRunning = True : ModeHit 9 : ModeHit 1 : ModeHit 11
+			ModeNow = 0 : ModeRunning = True : ModeDone : PTTo "modes", 15000
+		Case "modes"
+			PTCheck PTsaid = "VO_ModeDone1 VO_ModeDone2 ", "the first two modes a player finishes, in order, and a late one in the middle is dropped: " & PTsaid
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

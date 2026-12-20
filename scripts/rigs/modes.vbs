@@ -1,5 +1,6 @@
 ' Plays the crystal modes with real shots: the white arrows, the three starts, tier 1 of every crystal, and what a drain keeps.
 ' First it times how long the ball takes from every flowing shot down to the flippers, for the combos.
+Dim PTheard : PTheard = False
 Dim PTdark, PTbright, PTgi : PTdark = 9 : PTbright = 0 : PTgi = 0      'the general illumination during the light show
 Dim PTstate, PTt, PTbad, PTb, PTi, PTpts, PTfrom, PTseen, PTdead, PTpark, PTball, PTlist, PTat, PTwide
 PTstate = "lane" : PTt = 0 : PTbad = 0 : PTi = 0 : PTdead = 200000 : PTpark = 0 : PTat = 0 : PTwide = 0
@@ -30,10 +31,10 @@ Sub PTShoot(i)          'shot numbers as in ModeShot. Once the shot is made, the
 		Case 11 : PTPut 700, 1060, 25, 0
 	End Select
 End Sub
-Function PTLights       'the arrows that are on, with their colors, without the green ones of the stamp mill
+Function PTLights       'the arrows that are on, with their colors, without the green ones of the stamp mill and the yellow one of the miner
 	Dim i : PTLights = ""
 	For i = 0 To 11
-		If Arrows(i).State > 0 And ArrowOne(i) <> GREEN Then PTLights = PTLights & i & PTColor(ArrowOne(i)) & Arrows(i).State & " "
+		If Arrows(i).State > 0 And ArrowOne(i) <> GREEN And ArrowOne(i) <> GemColors(0) Then PTLights = PTLights & i & PTColor(ArrowOne(i)) & Arrows(i).State & " "
 	Next
 	PTLights = Trim(PTLights)
 End Function
@@ -51,6 +52,7 @@ Sub PT
 	Dim i, was
 	If PTstate = "done" Then Exit Sub
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
+	If SfxName = "SFX_ModeStart1" Then PTheard = True       'a drip may come right after it
 	If ShowAt = 0 Then
 		If PTstate = "panel" Then PTgi = GIWarm.State
 	Else
@@ -101,7 +103,7 @@ Sub PT
 		Case "panel"
 			PTPut 450, 700, 0, 0 : ShowMs = 2400 : PTdark = 9 : PTbright = 0 : PTShoot 1 : PTTo "show", 1000
 		Case "show"
-			PTCheck ShowAt > 0 And SfxName = "SFX_ModeStart1" And LiftState = 1, "the light show runs, and the hoist holds the ball: " & SfxName & " " & LiftState
+			PTCheck ShowAt > 0 And PTheard And LiftState = 1, "the light show runs with its sound, and the hoist holds the ball: " & PTheard & " " & LiftState
 			PTpark = GameTime + 2600 : PTTo "teal", 3000
 		Case "teal"
 			PTCheck ShowAt = 0 And PTdark < 0.2 And PTbright > 0.6 And Abs(GIWarm.State - PTgi) < 0.15, "the show is over: the GI went from " & Round(PTgi, 2) & " down to " & Round(PTdark, 2) & ", flashed at " & Round(PTbright, 2) & ", now " & Round(GIWarm.State, 2)
@@ -114,6 +116,7 @@ Sub PT
 		Case "flow"
 			If PTi = 0 And PanelUp Then PTCheck Not PanelMessage.Visible, "no instructions on the panel"
 			If PTi = 3 Then
+				PTCheck Not PanelMessage.Visible, "no text for the shots of a mode: " & PanelMessage.Text
 				ModeShot 2 : ModeShot 3
 				PTCheck PTLights = "1t1" And Bits(Progress(0)) = 3, "three shots made, and the upper flipper shots do nothing: " & PTLights
 				PTCheck GetPlayerState("score") >= PTpts + 3 * PTS_MODE, "and paid"

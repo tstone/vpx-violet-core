@@ -1,0 +1,160 @@
+' Plays the miner's multiball: the hits that start it, the second ball, the jackpots, the ball save, a crystal mode in the middle of it,
+' two balls in one hole, and how it ends.
+BallSaveSeconds = 10 : ModesOn = True
+Dim PTstate, PTt, PTbad, PTi, PTpts, PTdead, PTsaid, PTshow, PTa, PTb2, PTmost, PTwas, PTlog, PTpath
+PTstate = "start" : PTt = 0 : PTbad = 0 : PTi = 0 : PTdead = 130000 : PTsaid = "" : PTshow = False : PTmost = 0 : PTwas = 0 : PTlog = 0 : PTpath = ""
+Dim PTin : PTin = -1     'a ball sits in the hoist or the scoop
+Dim PThold, PTheld, PTgo : PThold = False : PTheld = 0 : PTgo = -1     'PThold: catch every ball that comes down, before it drains, except ball PTgo. PTheld: how many that are
+Sub PTCheck(ok, what)
+	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
+End Sub
+Sub PTTo(s, ms) : PTstate = s : PTt = GameTime + ms : End Sub
+Function PTNum(key) : PTNum = CLng(GetPlayerState(key)) : End Function
+Sub PTMove(b, x, y, vx, vy)
+	b.X = x : b.Y = y : b.Z = 25 : b.VelX = vx : b.VelY = vy : b.VelZ = 0
+	b.AngMomX = 0 : b.AngMomY = 0 : b.AngMomZ = 0
+End Sub
+Function PTCount         'finds the balls on the playfield: PTa and PTb2
+	Dim b : PTCount = 0 : Set PTa = Nothing : Set PTb2 = Nothing
+	For Each b In GetBalls
+		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID And b.Y < 1800 And (b.X < 872 Or b.Y < 300) Then
+			PTCount = PTCount + 1
+			If PTCount = 1 Then Set PTa = b Else Set PTb2 = b
+		End If
+	Next
+End Function
+Function PTLights        'the six large arrows and the one at the captive ball: their colors, and how they are lit
+	Dim i, c, n, k : PTLights = ""
+	For i = 0 To 7
+		If i <> 6 And Arrows(i).State > 0 Then
+			k = ""
+			For Each c In Array(ArrowOne(i), ArrowTwo(i), ArrowThree(i))
+				n = "?"
+				If c = WHITE Then n = "w"
+				If c = TEAL Then n = "t"
+				If c = VIOLET Then n = "v"
+				If c = COBALT Then n = "c"
+				If c = GemColors(0) Then n = "y"
+				If c = GREEN Then n = "g"
+				If InStr(k, n) = 0 Then k = k & n
+			Next
+			PTLights = PTLights & i & k & Arrows(i).State & " "
+		End If
+	Next
+	PTLights = Trim(PTLights)
+End Function
+Function PTDots : PTDots = Round(MinerDot1.State, 2) & " " & Round(MinerDot2.State, 2) & " " & Round(MinerDot3.State, 2) : End Function
+Function PTJackpot(shot)
+	Dim was : was = GetPlayerState("score") : SetPlayerState "lamp", 0.5
+	ModeShot shot : PTJackpot = GetPlayerState("score") - was
+End Function
+Sub PTDrain(b) : PTgo = b.ID : PTMove b, 437, 1780, 0, 15 : End Sub
+Sub PT
+	Dim n, what
+	If PTstate = "done" Or Not PTReady Then Exit Sub
+	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate & ", in play " & glf_BIP & PTpath : PTstate = "end" : PTt = 0
+	If CalloutEnd <> PTwas Then PTwas = CalloutEnd : PTsaid = PTsaid & SfxName & " "
+	If ShowAt > 0 And ShowWhich = 3 Then PTshow = True
+	n = PTCount
+	If LiftState = 1 Then PTin = LiftBall
+	If SpireKicker.BallCntOver > 0 Then PTin = 1
+	If n > PTmost Then PTmost = n
+	PTheld = 0
+	If PThold And n > 0 Then If PTa.Y > 1100 And PTa.ID <> PTgo Then PTMove PTa, 400, 1250, 0, 0 : PTheld = 1
+	If PThold And n > 1 Then If PTb2.Y > 1100 And PTb2.ID <> PTgo Then PTMove PTb2, 520, 1250, 0, 0 : PTheld = PTheld + 1
+	If GameTime < PTt Then Exit Sub
+	SetPlayerState "lamp", 0.5
+	Select Case PTstate
+		Case "start"
+			PTTo "plunge", 1200
+		Case "plunge" : PTLive.VelY = -60 : PTTo "plunged", 0        'a real plunge: GLF has to see it leave the lane, or it never sends the second ball
+		Case "plunged"
+			If n = 0 Then Exit Sub
+			PThold = True : PTTo "first", 1500
+		Case "first"
+			PTCheck InStr(PTLights, "7") = 0 And PTDots = "0 0 0" And MinerLeft = 4, "four hits to go, the dots and the arrow are dark: " & PTDots
+			PTMove PTa, 278, 1020, -9, -29 : PTTo "hit", 900
+		Case "hit"
+			PTCheck MinerLeft = 3 And PTDots = "1 0 0", "a real shot counts as one hit and lights one dot, left " & MinerLeft & ": " & PTDots
+			SetPlayerState "mode_ready", 0 : SetPlayerState "qual", 0 : SetPlayerState "mode_free", 0
+			ModeNow = 2 : ModeRunning = True : SetPlayerState "prog2", 3 : ModeShot 7 : ArrowsShow
+			PTCheck MinerLeft = 3 And PTDots = "0 0 0", "hits do not count during a crystal mode, left " & MinerLeft
+			SetPlayerState "prog2", 0 : ModeStop
+			ModeShot 7 : ModeShot 7 : PTTo "nearly", 300
+		Case "nearly"
+			PTCheck InStr(PTLights, "7y2") > 0 And MinerLeft = 1 And Not MinerOn And PTDots = "1 1 1", "one more hit: the dots are full, the arrow flashes: " & PTLights
+			ShowMs = 2400 : PTsaid = "" : ModeShot 7 : PTi = GameTime : PTmost = 0 : PTTo "second", 200
+		Case "second"
+			If n < 2 And GameTime < PTi + 12000 Then Exit Sub
+			PTCheck MinerOn And n = 2 And glf_BIP = 2, "the second ball is there after " & (GameTime - PTi) & " ms"
+			PTCheck PTshow And ShowAt = 0, "a light show started it, and is over" : ShowMs = 0
+			PTTo "arrows", 2000
+		Case "arrows"
+			PTCheck PTsaid = "VO_MinerBall1 ", "the start is announced: " & PTsaid
+			PTCheck PTLights = "0y1 1y1 2g1 3g1 4g1 5y1", "three yellow and three green arrows: " & PTLights
+			PTCheck ShootAgain.State = 2, "ball save is on"
+			PTCheck PTJackpot(0) = 2500000 And PTJackpot(5) = 2500000, "yellow pays 2.5 million, again and again: " & PTJackpot(1)
+			PTCheck PTJackpot(2) = 5000000 And PTJackpot(3) = 5000000 And PTJackpot(4) = 5000000, "green pays 5 million"
+			PTCheck ModeReady, "the shots count towards a crystal mode at the same time"
+			PTsaid = "" : PTDrain PTa : PTTo "saved", 900
+		Case "saved"
+			PTgo = -1
+			If n < 2 And GameTime < PTt + 9000 Then Exit Sub
+			PTCheck MinerOn And n = 2 And glf_BIP = 2, "a drained ball is saved"
+			PTCheck PTLights = "0y1 1ty2 2g1 3g1 4g1 5vy2", "the starts take turns with the jackpots: " & PTLights
+			SetPlayerState "extra_lit", 1 : ArrowsShow : PTCheck InStr(PTLights, "1tyc") > 0, "with the extra ball at the hoist there are three: " & PTLights
+			SetPlayerState "extra_lit", 0 : PTpts = PTJackpot(1)
+			PTCheck ModeNow = 0 And PTpts = 2500000, "a crystal mode starts during the multiball"
+			PTCheck PTLights = "0ty1 1ty1 2g1 3g1 4tg1 5ty1", "teal and the jackpots share the arrows: " & PTLights
+			PTpts = PTJackpot(0) : PTCheck PTpts = 5500000 And InStr(PTLights, "0y1") > 0, "a shot of the mode pays both, then only the jackpot is left: " & PTpts & ", " & PTLights
+			ModeShot 7 : PTCheck MinerLeft = 6, "the next one takes six hits, and none count now"
+			PTTo "hoist", 12500 - (GameTime - PTi)
+		Case "hoist"
+			PTCheck InStr(PTsaid, "VO_Jackpot") > 0, "jackpots are announced: " & PTsaid
+			PTCheck ShootAgain.State = 0, "ball save is over"
+			PTin = -1 : PTMove PTa, 325, 850, -12, -30 : PTTo "hoist2", 350
+		Case "hoist2" : PTMove PTb2, 325, 850, -12, -30 : PTTo "hoist3", 100
+		Case "hoist3"                   'both leave the hoist, and then wait where they cannot drain
+			If n < 2 Then PTCheck False, "a ball got lost at the hoist" : PTTo "end", 0 : Exit Sub
+			If PTheld < 2 And GameTime < PTt + 15000 Then Exit Sub
+			PTCheck PTheld = 2 And PTin > 0, "two balls at the hoist come back, after " & (GameTime - PTt) & " ms: " & Round(PTa.X) & "," & Round(PTa.Y) & " " & Round(PTb2.X) & "," & Round(PTb2.Y) : PTTo "scoop", 500
+		Case "scoop"
+			PTin = -1 : PTMove PTa, 390, 380, -1, -25 : PTTo "scoop2", 400
+		Case "scoop2" : PTMove PTb2, 390, 380, -1, -25 : PTTo "scoop3", 100
+		Case "scoop3"
+			If n < 2 Then PTCheck False, "a ball got lost at the scoop" : PTTo "end", 0 : Exit Sub
+			If PTheld < 2 And GameTime < PTt + 15000 Then Exit Sub
+			PTCheck PTheld = 2 And PTin > 0, "two balls at the scoop come back, after " & (GameTime - PTt) & " ms" : PTTo "one", 0
+		Case "one"
+			ModeNow = 0 : ModeRunning = True : SetPlayerState "prog0", 1
+			PTpts = PTNum("ball") : PTDrain PTa : PTTo "over", 2500
+		Case "over"
+			PTgo = -1
+			PTCheck Not MinerOn And glf_BIP = 1 And n = 1 And PTNum("ball") = PTpts, "one ball drained: the multiball is over, and the ball goes on: " & MinerOn & " " & glf_BIP & " " & n
+			PTCheck ModeNow = 0 And PTLights = "1t1 4t1 5t1", "the crystal mode goes on without jackpots: " & PTLights
+			PTCheck PTJackpot(3) = 0, "no jackpots any more"
+			ModeStop : PTpath = "" : For n = 1 To 5 : ModeShot 7 : PTpath = PTpath & ", " & PTDots : Next
+			PTCheck PTpath = ", 0.64 0 0, 1 0.28 0, 1 0.82 0, 1 1 0.46, 1 1 1", "with six hits the dots fill up slower" & PTpath
+			PTCheck MinerLeft = 1 And Not MinerOn, "five hits are not enough for the second one"
+			ModeShot 7 : PTCheck MinerOn, "the sixth starts it" : PTi = GameTime : PTTo "again", 3000
+		Case "again"
+			If n < 2 And GameTime < PTi + 12000 Then Exit Sub
+			PTCheck n = 2, "two balls again" : PTTo "tilt", 500
+		Case "tilt"
+			If Not glf_gameTilted Then
+				If GameTime > PTpts Then PTpts = GameTime + 600 : Glf_KeyDown LeftTiltKey
+				Exit Sub
+			End If
+			PTTo "tilted", 200
+		Case "tilted"
+			PTCheck Not MinerOn, "a tilt ends it" : PThold = False
+			PTMove PTa, 437, 1780, 0, 15 : PTMove PTb2, 437, 1700, 0, 15 : PTTo "next", 3000
+		Case "next"
+			If (glf_gameTilted Or Not BallLive Or Not BallAtPlunger) And GameTime < PTt + 12000 Then Exit Sub
+			PTCheck Not glf_gameTilted And glf_BIP = 1 And BallAtPlunger And PTNum("ball") = 2, "both balls came home, and the next ball waits: ball " & PTNum("ball") & ", in play " & glf_BIP
+			PTCheck MinerLeft = 8, "the third one takes eight hits"
+			PTTo "end", 0
+		Case "end"
+			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
+	End Select
+End Sub

@@ -2,7 +2,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from route import R_
 from flux import well
-import gems,lantern
+import gems,lantern,miner
 shots=json.load(open(A+'/data/shots43.json'))
 near=lambda x,y:float(np.hypot(*(R_-(x,y)).T).min())
 I=json.load(open(A+'/../raw/set1/cut/index.json')); INS=json.load(open(A+'/data/ins42.json')); R=random.Random(4)
@@ -135,6 +135,8 @@ def seat():
             c=lambda r,f:f'<circle cx="{d["x"]}" cy="{d["y"]}" r="{r}" fill="{f}"/>'; bl+=c(d['rad']+6.6,'#07050a'); wh+=c(d['rad']+3.2,'#fff')+c(d['rad']+.6,INK)
         else: q=[(d['x']+a,d['y']+b) for a,b in d['pts']]; bl+=P(q,'#07050a','#07050a',13.5); wh+=P(q,'#fff','#fff',6.6)+P(q,INK,INK,1.4)
     for g in gems.places().values(): q=gems.outline(*g); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
+    for x,y in miner.places().values():
+        c=lambda r,f:f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{f}"/>'; r=miner.RADIUS; bl+=c(r+4.6,'#07050a'); wh+=c(r+2.3,'#fff')+c(r+.5,INK)
     for n in lantern.SIGNS: q=lantern.sign(n); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
     for n,(sz,c,x,y,h) in shots.items():
         l,w=(40,23) if sz=='Large' else (27,16.5); a=math.radians(h); u=np.array((math.sin(a),-math.cos(a))); v=np.array((-u[1],u[0])); e=np.array((x,y)); T=[e+u*l,e-u*l+v*w,e-u*l-v*w]; big=sz=='Large'; bl+=P(T,'#07050a','#07050a',(21.5 if big else 18) if KEY=='wb' else (17 if big else 14)); wh+=P(T,'#fff','#fff',10 if big else 8.5)+P(T,INK,INK,2.5) if KEY=='wb' else ''
