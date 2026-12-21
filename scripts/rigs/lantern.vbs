@@ -35,10 +35,10 @@ Sub PT
 			PTCheck PTPoints(1000) = 1000 And ModeMayStart, "normal points, modes may start"
 			PTSet 0.85 : PTTo "ten", 150
 		Case "ten"
-			PTCheck PTPoints(1000) = 1100 And PTPoints(500) = 550 And LampTen.State = 1 And LampFifteen.State = 0, "10% more from 80%"
+			PTCheck PTPoints(1000) = 1000 And GemsEvery = 8, "at 85%: no more points, a gem every " & GemsEvery & " hits"
 			PTSet 0.89 : LampCharge : PTTo "fifteen", 150
 		Case "fifteen"
-			PTCheck PTPoints(1000) = 1150 And PTPoints(100) = 115 And LampTen.State = 0 And LampFifteen.State = 1, "15% more from 90%"
+			PTCheck PTPoints(1000) = 1000 And GemsEvery = 7, "at 90%: a gem every " & GemsEvery & " hits"
 			For i = 1 To 20 : LampCharge : Next : PTCheck LampLevel = 1, "never more than full" : PTSet 0.01 : PTTo "out", 1600
 		Case "out"
 			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And PTNear(Spot1.State, SPOT_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State

@@ -66,8 +66,8 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 | `backglass/` | The backglass, 16:9. It comes without window settings, so everybody keeps their own screen setup |
 | `dmd/` | Pictures and fonts of the score panel, made by `uv run art/dmd/build.py`. The script draws the score on them: see `PanelDraw` in `script.vbs` |
 | `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
-| `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces |
-| `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `lantern.py` the lantern and its inserts, `miner.py` the three dots behind the captive ball's arrow |
+| `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces. `set6` is the three mine carts and `set8` the FILL MINE CARTS and POWER UP CRYSTALS signs: their `cut.py` cuts them out |
+| `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `carts.py` the gem pyramids in the carts, `bonus.py` the clear 2X to 5X inserts, `lantern.py` the lantern and its inserts, `miner.py` the three dots behind the captive ball's insert, `spots.py` the gem inserts at the captive ball and the stamp mill and the circle at the kicker target |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |

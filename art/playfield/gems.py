@@ -14,6 +14,7 @@ FACETS = [([(-11, 15), (11, 15), (8, 5), (-8, 5)], 1.0), ([(-19, 5), (-11, 15), 
           ([(-19, 5), (-8, 5), (0, -19)], .85), ([(-8, 5), (8, 5), (0, -19)], .7), ([(8, 5), (19, 5), (0, -19)], .5)]
 METRES = 0.00053975                                         # one table unit in a mesh file
 HALF, SIZE, GROW = 50, 512, 1.04                            # the picture covers 100 x 100 units
+SHOT = 1.0                                                 # every gem insert, against the size the pictures are drawn for: the shots, the carts, the small shots
 
 def places():
     """Name -> middle, direction to the right, direction to the arrow."""
@@ -25,7 +26,7 @@ def places():
             out["Gem" + name[4:]] = (np.array((x, y)) - up * BEHIND, right, up)
     return out
 
-def outline(middle, right, up, grow=1):
+def outline(middle, right, up, grow=SHOT):
     return [middle + (right * x + up * y) * grow for x, y in OUTLINE]
 
 def pictures():
@@ -49,12 +50,14 @@ def pictures():
         ridge = np.minimum(ridge, np.abs(d))
     ridge = np.clip(1 - ridge / .9, 0, 1)
     edge = np.clip((dist + 1.9) / 1.1, 0, 1)
-    plastic = (.10 + .30 * cut + .16 * ridge)[..., None] * np.array((1.0, .93, .82))
-    plastic = plastic * (1 - edge[..., None]) + np.array((.055, .05, .07)) * edge[..., None]
+    def plastic(tint):
+        p = (.10 + .30 * cut + .16 * ridge)[..., None] * np.array(tint)
+        return p * (1 - edge[..., None]) + np.array((.055, .05, .07)) * edge[..., None]
     body = np.clip(-(dist + 1.3) / 1.3, 0, 1) * np.clip(.56 + .46 * cut + .35 * ridge, 0, 1)
     outside = np.maximum(dist, 0)
     glow = np.exp(-outside / 8) * np.clip(1 - outside / 27, 0, 1) * .55 * (dist > -1.9)
-    for name, im in (("Insert_Gem", plastic), ("InsertLit_Gem", np.repeat(np.clip(body + glow, 0, 1)[..., None], 3, -1))):
+    lit = np.repeat(np.clip(body + glow, 0, 1)[..., None], 3, -1)
+    for name, im in (("Insert_Gem", plastic((1.0, .93, .82))), ("Insert_GemClear", plastic((.97, .99, 1.03))), ("InsertLit_Gem", lit)):
         Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(TABLE / "images" / f"{name}.png", optimize=True)
         (TABLE / "images" / f"{name}.json").write_bytes((TABLE / "images" / "InsertLit_Large.json").read_bytes())
 
@@ -81,33 +84,42 @@ def mesh(path, points, uv, z):
     path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(body)) + struct.pack("<I4s", len(head), b"JSON") + head
                      + struct.pack("<I4s", len(body), b"BIN\0") + body)
 
-def parts():
+def insert(name, middle, right, up, scale=1.0, plastic="Insert_Gem"):
+    """One gem insert of this size: its Light (like the D-I-G letters), the plastic and the lit glass. Returns its part names.
+    plastic: Insert_Gem is warm like the gems at the shots, Insert_GemClear is clear, for inserts that show many colors."""
     read = lambda n: json.loads((TABLE / "parts" / f"{n}.json").read_text(encoding="utf-8"))
     write = lambda n, d: (TABLE / "parts" / f"{n}.json").write_text(json.dumps(d, indent=2), encoding="utf-8", newline="\n")
-    names = []
-    for name, (middle, right, up) in places().items():
-        light = read("DigG")                                # a light like the D-I-G letters, so amber
-        dx, dy = (float(v) for v in middle - np.array((light["center"]["x"], light["center"]["y"])))
-        for p in [light, *light["dragpoints"]]:
-            p["center"]["x"] += dx
-            p["center"]["y"] += dy
-        write(name, light)
-        uv = lambda q: ((q[0] / HALF + 1) / 2, (q[1] / HALF + 1) / 2)
-        square = [(-HALF, -HALF), (HALF, -HALF), (HALF, HALF), (-HALF, HALF)]
-        for kind, shape, z, image in (("Insert", [(x * GROW, y * GROW) for x, y in OUTLINE][::-1], .25, "Insert_Gem"), ("Lit", square, .55, "InsertLit_Gem")):
-            part = read(f"DigG_{kind}")
-            part.update(image=image, mesh=f"meshes/{name}_{kind}.glb")
-            if kind == "Lit":
-                part["lightmap"] = name
-            write(f"{name}_{kind}", part)
-            mesh(TABLE / "meshes" / f"{name}_{kind}.glb", [middle + right * x + up * y for x, y in shape], [uv(q) for q in shape], z)
-        names += [f"{name}_Insert", name, f"{name}_Lit"]
+    light = read("DigG")
+    dx, dy = (float(v) for v in middle - np.array((light["center"]["x"], light["center"]["y"])))
+    for p in [light, *light["dragpoints"]]:
+        p["center"]["x"] += dx
+        p["center"]["y"] += dy
+    write(name, light)
+    uv = lambda q: ((q[0] / HALF + 1) / 2, (q[1] / HALF + 1) / 2)
+    square = [(-HALF, -HALF), (HALF, -HALF), (HALF, HALF), (-HALF, HALF)]
+    for kind, shape, z, image in (("Insert", [(x * GROW, y * GROW) for x, y in OUTLINE][::-1], .25, plastic), ("Lit", square, .55, "InsertLit_Gem")):
+        part = read(f"DigG_{kind}")
+        part.update(image=image, mesh=f"meshes/{name}_{kind}.glb")
+        if kind == "Lit":
+            part["lightmap"] = name
+        write(f"{name}_{kind}", part)
+        mesh(TABLE / "meshes" / f"{name}_{kind}.glb", [middle + (right * x + up * y) * scale for x, y in shape], [uv(q) for q in shape], z)
+    return [f"{name}_Insert", name, f"{name}_Lit"]
+
+def register(names):
+    """Puts new parts in the table's list."""
     path = TABLE / "table.json"
     text = path.read_text(encoding="utf-8")
     if new := [n for n in names if f'"{n}"' not in text]:
-        after = '    "ShotKicker_Lit",\n'
+        after = '    "ShotKicker",\n'
         assert text.count(after) == 1
         path.write_text(text.replace(after, after + "".join(f'    "{n}",\n' for n in new)), encoding="utf-8", newline="\n")
+
+def parts():
+    names = []
+    for name, (middle, right, up) in places().items():
+        names += insert(name, middle, right, up, SHOT)
+    register(names)
 
 if __name__ == "__main__":
     pictures()

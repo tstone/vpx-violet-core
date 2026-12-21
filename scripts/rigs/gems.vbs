@@ -1,9 +1,10 @@
-' Knocks down D-I-G with a ball, then makes the shot of every lit gem. Also checks what carries over from ball to ball.
+' The gems and the mine carts: how gems come, one to a spot, the carts, the hoist, the cart run and its three ways of moving. Then
+' with a ball: D-I-G, the stamp mill, every gem shot once, and what carries over from ball to ball.
 Dim PTsound, PTsounds : PTsound = 0 : PTsounds = 0
 Dim PTscore, PTwant : PTscore = 0 : PTwant = 0
-Dim PTsets, PTon, PTflashes : PTsets = 0 : PTon = False : PTflashes = 0      'PTflashes: how often all gems lit up at once
-Dim PTstate, PTt, PTbad, PTb, PTn, PTr, PTi, PTlit, PTdead, PTpts, PTuppers, PTwas
-PTstate = "deal" : PTt = 0 : PTbad = 0 : PTn = 0 : PTr = 0 : PTdead = 60000
+Dim PTfills : PTfills = 0
+Dim PTstate, PTt, PTbad, PTb, PTn, PTi, PTdead, PTpts, PTwas, PTcol
+PTstate = "deal" : PTt = 0 : PTbad = 0 : PTn = 0 : PTdead = 60000
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
 End Sub
@@ -12,20 +13,34 @@ Sub PTPut(x, y, vx, vy)
 	PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = vx : PTb.VelY = vy : PTb.VelZ = 0
 	PTb.AngMomX = 0 : PTb.AngMomY = 0 : PTb.AngMomZ = 0
 End Sub
-Sub PTGem(color)        'collects one gem of a color without a ball
-	SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", color : GemsShow : GemShot 0
+Sub PTClear             'no gems, empty carts, nothing shipped
+	Dim i
+	For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : SetPlayerState "gem_color" & i, 0 : Next
+	For i = 0 To 2 : SetPlayerState "cart" & i, 0 : SetPlayerState "ship" & i, 0 : SetPlayerState "travel" & i, 0 : SetPlayerState "order" & i, 0 : Next
+	SetPlayerState "ships", 0 : SetPlayerState "orders", 0 : SetPlayerState "gem_hits", 0
+	GemFlashAt = 0 : GemNew = 0 : GemsShow
+End Sub
+Sub PTGem(color, n)     'collects a gem of a color at the left ramp, which is never a travel shot here, without a ball
+	SetPlayerState "gem_n2", n : SetPlayerState "gem_color2", color : GemShot 2
+End Sub
+Sub PTShot(i)           'a shot that only travels or ships: no gem on it
+	Dim k : For k = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & k, 0 : Next
+	GemShot i
+End Sub
+Sub PTFill(color)       'fills a cart
+	Dim k : For k = 1 To CART_GEMS - CartGems(color) : PTGem color, 1 : Next
 End Sub
 Function PTNum(key) : PTNum = CLng(GetPlayerState(key)) : End Function
 Sub PTTo(s, ms) : PTstate = s : PTt = GameTime + ms : PTdead = PTt + 20000 : End Sub
-Function PTCount(mask)
-	Dim i : PTCount = 0
-	For i = 0 To 5 : If (mask And CLng(2 ^ i)) <> 0 Then PTCount = PTCount + 1
-	Next
-End Function
-Function PTMask : PTMask = CLng(GetPlayerState("gems_lit")) : End Function
-Function PTShown        'the lit inserts, as the same kind of number
-	Dim i : PTShown = 0
-	For i = 0 To 5 : If GemLights(i).State = 1 Then PTShown = PTShown + CLng(2 ^ i)
+Function PTCarts        'the cart inserts that are on, as 3 digits, and which flash
+	Dim c, i, n, f : PTCarts = ""
+	For c = 0 To 2
+		n = 0 : f = ""
+		For i = 0 To 5
+			If CartLights(c * 6 + i).State = 1 Then n = n + 1
+			If CartLights(c * 6 + i).State = 2 Then n = n + 1 : f = "f"
+		Next
+		PTCarts = PTCarts & n & f
 	Next
 End Function
 Sub PTShoot(i)          'the same shots as in switches.vbs
@@ -39,70 +54,116 @@ Sub PTShoot(i)          'the same shots as in switches.vbs
 	End Select
 End Sub
 Sub PT
-	Dim i, n, was, last, same, mixed, seen(2)
+	Dim i, k, n, seen(2), sizes(3)
 	If PTstate = "done" Then Exit Sub
 	If SfxCount <> PTsound Then
 		PTsound = SfxCount
 		If SfxName = "SFX_Gem1" Then PTsounds = PTsounds + 1
-		If SfxName = "SFX_GemSet1" Then PTsets = PTsets + 1
+		If SfxName = "SFX_GemSet1" Then PTfills = PTfills + 1
 	End If
-	If (PTShown = 63) <> PTon Then PTon = Not PTon : If PTon Then PTflashes = PTflashes + 1
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If Not PTReady And PTstate <> "next" And PTstate <> "end" Then Exit Sub
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
-		Case "deal"             'deal many sets of 3 gems, with at most one of them for the upper flipper
-			Dim sets(6), both : both = 0
-			For i = 1 To 400
-				SetPlayerState "gems_lit", 0 : GemsDeal 3 : n = PTCount(PTMask) : sets(n) = sets(n) + 1
-				If (PTMask And 12) = 12 Then both = both + 1
+		Case "deal"
+			PTClear : SetPlayerState "lamp", 0.7 : SetPlayerState "lamp_out", 0
+			GemsDeal 3 : PTCheck GemsLit = 3, "3 gems: " & GemsLit
+			GemsDeal 30 : n = 0 : For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 1 Then n = n + 1
 			Next
-			PTCheck sets(3) = 400, "always 3 gems: " & sets(3)
-			PTCheck both = 0, "never both upper flipper shots"
-			SetPlayerState "gems_lit", 0 : GemsDeal 2 : PTCheck PTCount(PTMask) = 2, "2 gems"
-			GemsDeal 3 : PTCheck PTCount(PTMask) = 5, "and 3 more"
-			GemsDeal 3 : GemsDeal 2 : PTCheck PTMask = 63, "gems add up to all six and stop there"
-			SetPlayerState "gems_lit", 0 : GemsShow : PTCheck PTShown = 0, "all dark again"
-			last = -1 : same = 0 : mixed = 0
-			For i = 1 To 300                                    'a new set each time: one color, not the last one
-				SetPlayerState "gems_lit", 0 : GemsDeal 3 : was = -1
-				For n = 0 To 5
-					If GemIsLit(n) Then
-						If was >= 0 And GemPainted(n) <> was Then mixed = mixed + 1
-						was = GemPainted(n)
-					End If
+			PTCheck GemsLit = GEM_SPOTS And n = GEM_SPOTS, "one gem on every spot, the captive ball and the stamp mill too, and then the playfield is full: " & GemsLit
+			GemFlashAt = 0 : GemsShow : n = 0 : For i = 0 To 5 : If GemLights(i).State = 1 Then n = n + 1
+			Next
+			PTCheck n = 6, "gems are lit steady, none flashes"
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, i Mod 3 : Next
+			GemsDeal GEM_SPOTS : k = 0 : For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 1 And GemColor(i) = i Mod 3 Then k = k + 1
+			Next
+			PTCheck k = GEM_SPOTS, "a full playfield gets no more gems, and they keep their colors"
+			For k = 1 To 600
+				For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+				GemsDeal 1
+				For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 1 Then seen(GemColor(i)) = seen(GemColor(i)) + 1
 				Next
-				If was = last Then same = same + 1
-				last = was : seen(was) = seen(was) + 1
 			Next
-			PTCheck same = 0 And mixed = 0 And seen(0) > 60 And seen(1) > 60 And seen(2) > 60, "yellow, green, white: " & seen(0) & ", " & seen(1) & ", " & seen(2) & ", never mixed or twice in a row"
-			SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", last : GemsShow : GemsDeal 1
-			For n = 1 To 5 : If GemIsLit(n) Then was = GemPainted(n)
+			PTCheck seen(0) > 150 And seen(1) > 150 And seen(2) > 150, "teal, purple and cobalt at random: " & seen(0) & ", " & seen(1) & ", " & seen(2)
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			SetPlayerState "lamp", 1 : PTCheck GemsEvery = GEMS_FAST, "a full lantern: a gem every " & GemsEvery & " hits"
+			SetPlayerState "lamp", 0.7 : PTCheck GemsEvery = 9, "at the start: every " & GemsEvery
+			SetPlayerState "lamp", 0.1 : PTCheck GemsEvery = GEMS_SLOW - 1, "a tenth: every " & GemsEvery
+			SetPlayerState "lamp", 1 : SetPlayerState "gem_hits", 0
+			For k = 1 To GEMS_FAST - 1 : HitScore 0 : Next
+			PTCheck GemsLit = 0, "no gem after " & (GEMS_FAST - 1) & " hits"
+			HitScore 0 : PTCheck GemsLit = 1 And PTNum("gem_hits") = 0, "one after " & GEMS_FAST
+			SetPlayerState "lamp", 0 : SetPlayerState "lamp_out", 1 : For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			GemsDeal 3 : For k = 1 To 20 : HitScore 0 : Next
+			PTCheck GemsLit = 0, "too dark: no gems at all"
+			For k = 1 To 6 : LampCharge : Next
+			PTCheck Not LampOut And GemsLit = 1, "with the lantern back at 10% there is one at once"
+			SetPlayerState "lamp", 0.7 : SetPlayerState "gem_hits", -1000
+			PTCheck Trim(PanelCart.Text) = "" And Not PanelGemOn(0).Visible And Not PanelGemOff(0).Visible, "the panel shows no gem count: [" & PanelCart.Text & "] " & PanelGemOn(0).Visible & PanelGemOff(0).Visible & " up " & PanelUp
+			ShowMs = 2400 : k = ArrowOne(0) : GemCheer 0, 1, CHEER_MS
+			PTCheck CheerAt > 0 And CheerCart = 1 And ShowAt = 0 And ArrowOne(0) = k, "a first gem flashes only the mine carts, not the playfield"
+			PTTo "cheered", CHEER_MS + 300
+		Case "cheered"
+			PTCheck CheerAt = 0 And CartLights(0).State = 0 And CartLights(17).State = 0, "then the carts are back as the game has them: empty, dark"
+			ShowMs = 0 : PTClear : SetPlayerState "lamp", 0.7 : GemFlashes = 2
+			SetPlayerState "gem_n6", 1 : SetPlayerState "gem_color6", 1 : GemNew = CLng(2 ^ 6) : GemsDealt : PTTo "blink", GEM_BLINK_MS * 3 / 4
+		Case "blink"
+			PTCheck GemFlashAt > 0 And ShotCaptive.State = 0, "a new gem at the captive ball blinks too: " & ShotCaptive.State
+			PTTo "blinked", GEM_BLINK_MS * 2
+		Case "blinked"
+			PTCheck GemFlashAt = 0 And ShotCaptive.State = 1 And ArrowOne(7) = GemColors(1), "and then it stays lit: " & ShotCaptive.State
+			GemFlashes = 0 : PTClear : PTTo "carts", 0
+		Case "carts"
+			PTClear : SetPlayerState "gem_hits", -1000
+			PTpts = GetPlayerState("score") : PTGem 0, 1
+			PTCheck CartGems(0) = 1 And GetPlayerState("score") = PTpts + PTS_GEM And PTNum("gems_ball") >= 1, "a teal gem goes into the teal cart and pays " & PTS_GEM
+			PTCheck GemsLit = 1, "and with none left, a new one is there at once"
+			PTGem 1, 1 : PTGem 1, 1 : PTCheck CartGems(1) = 2, "two purple gems put two in the purple cart"
+			PTCheck PTCarts = "120", "the pyramids show it: " & PTCarts
+			SetPlayerState "gem_n7", 1 : SetPlayerState "gem_color7", 2 : GemsShow
+			PTCheck ArrowOne(9) = GemColors(2) And ArrowTwo(9) = GemColors(2) And ShotPistonL.State > 0, "a cobalt gem at the left piston of the stamp mill lights its gem insert in cobalt only: " & ArrowOne(9) & " " & ArrowTwo(9) & " " & ShotPistonL.State
+			PTpts = CartGems(2) : PS_Hit 0 : PTCheck CartGems(2) = PTpts + 1 And GemN(7) = 0, "a hit on the piston collects it"
+			SetPlayerState "cart2", PTpts : SetPlayerState "gem_n6", 1 : SetPlayerState "gem_color6", 0 : GemsShow
+			PTCheck ArrowOne(7) = GemColors(0) And ShotCaptive.State = 1, "a teal gem at the captive ball is lit steady there"
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			SetPlayerState "gem_n2", 1 : GemsShow
+			PTFill 0 : PTCheck CartFull(0) And PTCarts = "6f20", "six fill the teal cart, which flashes: " & PTCarts
+			PTCheck InStr(CalloutQueue, "VO_CartFull|-1|") > 0, "with the teal cart's callout: " & CalloutQueue
+			PTCheck ShotHoist.State = 2 And ShotHoist.BlinkInterval = 90 And ArrowOne(1) = GemColors(0), "the hoist flashes teal, fast"
+			PTpts = GetPlayerState("score") : PTGem 0, 1
+			PTCheck CartGems(0) = 6 And GetPlayerState("score") = PTpts + PTS_GEM \ 3, "a teal gem for a full cart pays a third"
+			MinerOn = True : ArrowsShow : GemShot 1
+			PTCheck Not RunOn And ShotHoist.State <> 2, "the hoist waits while a multiball runs" : MinerOn = False
+			SetPlayerState "ship0", 1 : SetPlayerState "gem_n3", 1 : SetPlayerState "gem_color3", 1 : SetPlayerState "gem_n6", 1 : SetPlayerState "gem_color6", 2 : GemsShow
+			GemShot 1 : PTCheck RunOn And RunCart = 0 And RunShot = 0 And TravelNeed(0) = 2, "the hoist starts the teal cart's second run: two shots, from the left orbit"
+			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 2 And ShotLeftOrbit.BlinkInterval = 90 And ArrowOne(0) = GemColors(0), "only its shot is lit, the gems are dark"
+			n = CartGems(1) : GemShot 3 : PTCheck GemN(3) = 1 And CartGems(1) = n And TravelMade(0) = 0, "a gem cannot be collected, and another shot does not count"
+			SetPlayerState "gem_hits", 100 : k = GemsLit : HitScore 0 : PTCheck GemsLit = k, "and no new ones come" : SetPlayerState "gem_hits", -1000
+			PTn = 0 : For i = 1 To 6 : RunNext = 0 : RunTick : PTn = PTn * 10 + RunShot : Next
+			PTCheck PTn = 324542, "teal goes left to right and back: " & PTn
+			PTpts = GetPlayerState("score") : GemShot 4
+			PTCheck TravelMade(0) = 1 And RunOn And RunShot = 3 And GetPlayerState("score") = PTpts + PTS_RUN, "the shot that was lit a moment ago still counts and pays " & PTS_RUN & ", and the cart moves on: " & RunShot
+			PTCheck InStr(CalloutQueue, "VO_RunShot|-2|") + InStr(CalloutQueue, "VO_RunShot|-3|") > 0, "one to go: " & CalloutQueue
+			RunStop : GemsShow : PTCheck Not RunOn And CartFull(0) And TravelMade(0) = 1 And GemLights(3).State = 1 And ShotCaptive.State = 1, "a drain ends it: the cart stays full with the shot it made, and the gems are back"
+			RunBegin 1 : PTn = RunShot : For i = 1 To 5 : RunNext = 0 : RunTick : PTn = PTn * 10 + RunShot : Next
+			PTCheck PTn = 423504, "purple goes top to bottom, from side to side, and from the top again: " & PTn
+			RunStop : RunBegin 2 : k = 0
+			For i = 1 To 60 : n = RunShot : RunNext = 0 : RunTick : If RunShot = n Or RunShot = 1 Or RunShot > 5 Then k = k + 1
 			Next
-			PTCheck GemPainted(0) = last And was <> last, "an added gem has its own color, the old one keeps its color"
-			PTpts = GetPlayerState("score") : PTGem 0 : PTGem 0 : PTGem 1
-			PTCheck PTNum("gem_sets") = 0 And PTNum("gem_have0") = 2 And PTNum("gem_have1") = 1, "two yellow and a green are no set yet"
-			PTGem 2
-			PTCheck PTNum("gem_sets") = 1 And PTNum("gem_have0") = 1 And PTNum("gem_have1") = 0 And PTNum("gem_have2") = 0, "with a white they are, and one yellow is left over"
-			PTCheck GetPlayerState("score") = PTpts + 4 * PTS_GEM + PTS_SET, "a first set pays " & PTS_SET
-			PTCheck BonusX = 1 And Bonus2X.State = 0, "no multiplier after 4 gems"
-			PTGem 1 : PTCheck BonusX = 2 And Bonus2X.State = 1 And Bonus3X.State = 0, "2X after 5"
-			PTpts = GetPlayerState("score") : PTGem 2
-			PTCheck GetPlayerState("score") = PTpts + PTS_GEM + PTS_SET + PTS_SET_MORE, "a second set pays more"
-			For i = 7 To 9 : PTGem 0 : Next
-			PTCheck PTNum("extra_lit") = 0 And ShotHoist.State = 0, "no extra ball after 9"
-			PTGem 0 : PTCheck PTNum("extra_lit") = 1 And ShotHoist.State = 1 And ArrowTwo(1) = COBALT, "extra ball lit at the hoist after 10"
-			For i = 11 To 19 : PTGem 0 : Next
-			PTpts = GetPlayerState("score") : PTGem 0
-			PTCheck PTNum("cart") = 20 And GetPlayerState("score") = PTpts + PTS_GEM + PTS_CART And BonusX = 5, "20 gems fill the cart, and the bonus is at 5X"
-			SetPlayerState "extra_lit", 0 : PTpts = GetPlayerState("score") : For i = 21 To 40 : PTGem 0 : Next
-			PTCheck PTNum("cart") = 40 And PTNum("extra_lit") = 0 And GetPlayerState("score") = PTpts + 20 * PTS_GEM, "after that the count goes on, and only the gems pay"
-			For i = 1 To 100 : PTGem 0 : Next
-			PTCheck BonusX = 5 And Bonus5X.State = 1, "the multiplier stops at 5X"
-			SetPlayerState "bonus_x", 2 : BonusShow : SetPlayerState "cart", 0 : SetPlayerState "gem_sets", 0
-			For i = 0 To 2 : SetPlayerState "gem_have" & i, 0 : Next
-			MessageQueue = "" : PTsound = SfxCount : PTsounds = 0 : PTsets = 0
-			SetPlayerState "gems_lit", 0 : GemsShow : PTi = 0 : PTTo "dig", 0
+			PTCheck k = 0, "cobalt jumps, never to where it was, and never to the hoist"
+			RunStop : SetPlayerState "travel0", 0 : SetPlayerState "ship0", 0
+			PTpts = GetPlayerState("score") : CartShip 0
+			PTCheck CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") = PTpts + PTS_SHIP, "shipping empties the cart and pays " & PTS_SHIP
+			PTCheck ShipGlow > 0, "and the cart over the hoist glows teal"
+			PTFill 2 : PTFill 1 : PTCheck HoistCart = 2, "of two full carts, the one that filled first goes first"
+			ArrowsShow : PTCheck ArrowOne(1) = GemColors(1) And ArrowTwo(1) = GemColors(2) And PTCarts = "06f6f", "the hoist takes turns between their colors: " & PTCarts
+			ShipGlow = 0
+			SetPlayerState "tier0", 1 : BonusShow
+			PTCheck PlayfieldX = 2 And Bonus2X.State = 1 And Bonus3X.State = 0, "a crystal that is done makes the playfield 2X"
+			PTpts = GetPlayerState("score") : AddScore 1000 : PTCheck GetPlayerState("score") = PTpts + 2000, "and everything scores double"
+			SetPlayerState "tier0", 0 : BonusShow
+			PTClear : MessageQueue = "" : PTsound = SfxCount : PTsounds = 0 : PTfills = 0 : SetPlayerState "gem_hits", -1000
+			PTi = 0 : PTTo "dig", 0
 		Case "dig"              'a ball at D, then I, then G
 			If PTi = 3 Then PTTo "bank", 0 : Exit Sub
 			PTPut DigTargets(PTi).X + 45, DigTargets(PTi).Y + 8, -22, -4 : PTTo "dug", 350
@@ -111,48 +172,49 @@ Sub PT
 			If PTi < 2 Then PTCheck DigLights(PTi).State = 0 And DigLights(PTi + 1).State = 1 And DigTargets(PTi).IsDropped, "and its letter goes dark"
 			PTi = PTi + 1 : PTstate = "dig"
 		Case "bank"
-			PTlit = PTMask : PTCheck PTCount(PTlit) = 3 And PTShown = PTlit, "gems lit: " & PTCount(PTlit) & ", number " & PTlit
+			PTCheck GemsLit = 3, "D-I-G gives 3 gems: " & GemsLit
 			PTPut 450, 700, 0, 0 : PTTo "up", 1500
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
 			PTCheck DigD.State + DigI.State + DigG.State = 3, "and its letters are lit"
-			SetPlayerState "gems_lit", 1 : GemsShow : PTon = False : PTflashes = 0 : GemFlashes = 2
-			PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTTo "mill", 1700
+			k = GemsLit : PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTwas = k : PTTo "mill", 1700
 		Case "mill"
-			PTCheck PTflashes = 2, "all gems flash " & PTflashes & " times before the new ones are there" : GemFlashes = 0
-			PTCheck PTCount(PTMask) = 3 And GemIsLit(0) And PTShown = PTMask, "the stamp mill adds 2 gems to the one that was lit"
-			For i = 0 To 5 : SetPlayerState "gem_color" & i, i Mod 3 : Next
-			SetPlayerState "extra_balls", 0 : SetPlayerState "extra_lit", 1 : ArrowsShow : ShootAgainRest
-			SetPlayerState "cart", 0 : SetPlayerState "gem_sets", 0
-			For i = 0 To 2 : SetPlayerState "gem_have" & i, 0 : Next
-			SetPlayerState "gems_lit", 63 : GemsShow : PTi = 0 : PTTo "shoot", 0      'then every gem once
+			PTCheck GemsLit = PTwas, "and gives no gems: " & GemsLit
+			PTClear : SetPlayerState "gem_hits", -1000
+			For i = 0 To 5 : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, i Mod 3 : Next
+			GemsShow : PTsounds = 0 : PTfills = 0 : PTi = 0 : PTTo "shoot", 0      'then every gem once
 		Case "shoot"
 			If PTi = 6 Then PTTo "carry", 0 : Exit Sub
-			PTpts = PTNum("cart") : PTwas = PTMask : PTShoot PTi : PTTo "shot", 0
+			If PTi = 5 Then SetPlayerState "gem_n0", 1 : GemsShow             'so that the last one does not bring a new one, maybe on the same shot
+			PTcol = GemColor(PTi) : PTpts = CartGems(PTcol) : PTShoot PTi : PTTo "shot", 0
 		Case "shot"             'go on as soon as it is collected: a loose ball drains
-			If PTNum("cart") = PTpts And PTdead - GameTime > 16500 Then Exit Sub
+			If CartGems(PTcol) = PTpts And PTdead - GameTime > 16500 Then Exit Sub
 			PTTo "collected", 1200
 		Case "collected"
-			PTCheck PTNum("cart") = PTpts + 1 And PTMask = PTwas - CLng(2 ^ PTi), "gem " & PTi & " collected, cart " & PTNum("cart")
+			PTCheck CartGems(PTcol) = PTpts + 1 And GemN(PTi) = 0, "gem " & PTi & " collected into cart " & PTcol & ": " & CartGems(PTcol)
 			PTCheck GemLights(PTi).State = 0, "and its insert is dark"
-			If PTi = 1 Then PTCheck PTNum("extra_balls") = 1 And PTNum("extra_lit") = 0 And ShootAgain.State = 1 And ShotHoist.State = 0, "the hoist gives the extra ball, and Shoot Again is lit: " & PTNum("extra_balls") & PTNum("extra_lit") & " lights " & ShootAgain.State & ShotHoist.State & " ball " & GetPlayerState("ball")
-			If PTi = 2 Or PTi = 5 Then PTCheck PTNum("gem_sets") = (PTi + 1) / 3, "sets " & PTNum("gem_sets")
-			If PTi = 3 Then PTCheck PanelGemOn(0).Visible And PanelGemOff(1).Visible And PanelGemOff(2).Visible And Not PanelGemOn(1).Visible, "the panel shows a yellow gem towards the next set"
 			PTi = PTi + 1 : PTstate = "shoot"
 		Case "carry"
-			PTCheck PTsounds = 4 And PTsets = 2, "the sparkle played " & PTsounds & " times, the spell of a set " & PTsets & " times"
-			PTCheck PanelCart.Text = "GEMS 6", "the panel says " & PanelCart.Text
-			SetPlayerState "gems_lit", 18 : SetPlayerState "gem_color1", 1 : SetPlayerState "gem_color4", 2 : GemsShow : DigHit 1 : DigTargets(1).IsDropped = True
-			SetPlayerState "extra_balls", 1            'the one from the hoist is gone if the ball drained since
-			PTn = GetPlayerState("ball") : PTscore = GetPlayerState("score") : PTwant = PTNum("gems_ball") * PTS_BONUS * BonusX : PTPut 527, 1780, 0, 8 : PTTo "next", 1000
+			PTCheck PTsounds = 6 And PTfills = 0, "the sparkle played " & PTsounds & " times, the spell of a full cart " & PTfills
+			PTCheck PTCarts = "222", "two gems in every cart: " & PTCarts
+			GemShot 0
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			SetPlayerState "gem_n1", 1 : SetPlayerState "gem_color1", 1 : SetPlayerState "gem_n4", 1 : SetPlayerState "gem_color4", 2 : GemsShow
+			SetPlayerState "ship0", 1 : PTFill 0 : SetPlayerState "travel0", 1       'a full teal cart that made one shot of its second run
+			DigHit 1 : DigTargets(1).IsDropped = True
+			SetPlayerState "ships_ball", 1 : SetPlayerState "tier1", 1
+			SetPlayerState "extra_balls", 1
+			PTn = GetPlayerState("ball") : PTscore = GetPlayerState("score")
+			PTwant = (PTNum("gems_ball") * PTS_BONUS + PTS_BONUS_SHIP) * 2 : PTPut 527, 1780, 0, 8 : PTTo "next", 1000
 		Case "next"
-			If Not BallAtPlunger Then SetLights GemLights, 0 : GemPaint 1, 0 : GemPaint 4, 0 : Exit Sub       'so that only the new ball can light them
+			If Not BallAtPlunger Then SetLights GemLights, 0 : SetLights CartLights, 0 : Exit Sub       'so that only the new ball can light them
 			Debug.Print "PT -- at the plunger: target down " & DigTargets(1).IsDropped & ", counted " & DigDown(1) : PTTo "carried", 1000
 		Case "carried"
-			PTCheck PTShown = 18 And PTMask = 18 And GemPainted(1) = 1 And GemPainted(4) = 2, "lit gems and their colors carry over to the next ball"
-			PTCheck PTwant > 0 And GetPlayerState("score") = PTscore + PTwant, "bonus " & (GetPlayerState("score") - PTscore) & " at " & BonusX & "X, wanted " & PTwant
+			PTCheck GemN(1) = 1 And GemN(4) = 1 And GemColor(1) = 1 And GemColor(4) = 2 And GemLights(1).State = 1 And GemLights(4).State = 1, "gems and their colors carry over to the next ball"
+			PTCheck TravelMade(0) = 1 And CartFull(0) And PTCarts = "6f22", "and so do the carts and the shots of a run: " & PTCarts
+			PTCheck PTwant > 0 And GetPlayerState("score") = PTscore + PTwant, "bonus " & (GetPlayerState("score") - PTscore) & " at 2X, wanted " & PTwant
 			PTCheck GetPlayerState("ball") = PTn And PTNum("extra_balls") = 0 And ShootAgain.State = 0, "the extra ball is played: ball " & PTn & ", then " & GetPlayerState("ball") & ", extra balls " & PTNum("extra_balls") & ", light " & ShootAgain.State
-			PTCheck BonusX = 3 And Bonus3X.State = 1 And PTNum("gems_ball") = 0, "the multiplier stays, the gems of the ball start at 0"
+			PTCheck PlayfieldX = 2 And Bonus2X.State = 1 And PTNum("gems_ball") = 0 And PTNum("ships_ball") = 0, "the multiplier stays, the gems and carts of the ball start at 0"
 			PTCheck Not DigTargets(1).IsDropped And Not DigDown(1), "the bank starts the ball standing: target down " & DigTargets(1).IsDropped & ", counted " & DigDown(1)
 			PTstate = "end"
 		Case "end"

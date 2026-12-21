@@ -1,4 +1,4 @@
-"""The lantern in the middle of the playfield: its print, and its inserts (glass, flame, TOO DARK, one flame for +10%, two for +15%).
+"""The lantern in the middle of the playfield: its print, and its inserts (glass, flame, TOO DARK beside it).
 
     uv run --with numpy --with pillow --with scipy art/playfield/lantern.py      makes art/props/lantern.png and its parts, meshes and pictures in table/ again
 
@@ -12,12 +12,10 @@ import gems
 HERE = Path(__file__).resolve().parent
 TABLE = HERE.parents[1] / "table"
 RAW, CUT = HERE.parent / "raw" / "set5" / "lantern.png", HERE.parent / "props" / "lantern.png"
-LEAN = 7                                            # degrees clockwise, to balance the slanted lanes on the left
-MIDDLE, TOP, HEIGHT = 484, 759, 286                 # where the leaning lantern stands, in table units: the middle of its glass, its top, its height
-# the bonuses stand under the lantern, the bad news apart from them: x, y, radius, corners, text or number of flames, color
-SIGNS = {"LampDark": (602, 934, 24, 4, "TOO\nDARK", (255, 40, 30)),
-         "LampTen": (437, 1070, 22, 40, 1, (255, 160, 30)),
-         "LampFifteen": (495, 1077, 22, 40, 2, (255, 160, 30))}
+LEAN = 0                                            # degrees clockwise: it stands straight above the carts
+MIDDLE, TOP, HEIGHT = 437, 922, 310                 # where the lantern stands, in table units: the middle of its glass, its top, its height
+# TOO DARK, to the right of the lantern: x, y, radius, corners, text or number of flames, color
+SIGNS = {"LampDark": (544, 1096, 24, 4, "TOO\nDARK", (255, 40, 30))}
 FLAME = (0, 8)                                      # from the middle of the glass to the middle of the flame
 
 def sign(name, grow=0):
@@ -200,7 +198,7 @@ def make():
     path = TABLE / "table.json"
     text = path.read_text(encoding="utf-8")
     if new := [n for n in names if f'"{n}"' not in text]:
-        after = '    "ShotKicker_Lit",\n'
+        after = '    "ShotKicker",\n'
         assert text.count(after) == 1
         path.write_text(text.replace(after, after + "".join(f'    "{n}",\n' for n in new)), encoding="utf-8", newline="\n")
     print("glass", [round(v) for v in middle], "lantern from", round(left), "to", round(left + (box[2] - box[0]) * scale))

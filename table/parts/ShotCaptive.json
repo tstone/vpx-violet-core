@@ -14,7 +14,7 @@
   "dragpoints": [
     {
       "center": {
-        "x": 312.0,
+        "x": 300.0,
         "y": 1003.0
       },
       "ui_locked": false,
@@ -27,8 +27,8 @@
     },
     {
       "center": {
-        "x": 306.3730773925781,
-        "y": 1024.0
+        "x": 295.9807586669922,
+        "y": 1018.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -40,8 +40,8 @@
     },
     {
       "center": {
-        "x": 291.0,
-        "y": 1039.373046875
+        "x": 285.0,
+        "y": 1028.980712890625
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -54,7 +54,7 @@
     {
       "center": {
         "x": 270.0,
-        "y": 1045.0
+        "y": 1033.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -66,8 +66,8 @@
     },
     {
       "center": {
-        "x": 249.0,
-        "y": 1039.373046875
+        "x": 255.0,
+        "y": 1028.980712890625
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -79,8 +79,8 @@
     },
     {
       "center": {
-        "x": 233.62693786621094,
-        "y": 1024.0
+        "x": 244.0192413330078,
+        "y": 1018.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -92,7 +92,7 @@
     },
     {
       "center": {
-        "x": 228.0,
+        "x": 240.0,
         "y": 1003.0
       },
       "ui_locked": false,
@@ -105,8 +105,8 @@
     },
     {
       "center": {
-        "x": 233.62693786621094,
-        "y": 982.0
+        "x": 244.0192413330078,
+        "y": 988.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -118,8 +118,8 @@
     },
     {
       "center": {
-        "x": 249.0,
-        "y": 966.626953125
+        "x": 255.0,
+        "y": 977.019287109375
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -132,7 +132,7 @@
     {
       "center": {
         "x": 270.0,
-        "y": 961.0
+        "y": 973.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -144,8 +144,8 @@
     },
     {
       "center": {
-        "x": 291.0,
-        "y": 966.626953125
+        "x": 285.0,
+        "y": 977.019287109375
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -157,8 +157,8 @@
     },
     {
       "center": {
-        "x": 306.3730773925781,
-        "y": 982.0
+        "x": 295.9807586669922,
+        "y": 988.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -177,8 +177,8 @@
   "blink_pattern": "10",
   "bulb_light": true,
   "intensity": 1.0,
-  "color2": 16733610,
-  "color": 16733610,
+  "color2": 817407,
+  "color": 817407,
   "fader": 1,
   "falloff_power": 3.0,
   "fade_speed_down": 0.019999999552965164,
@@ -189,7 +189,7 @@
   "depth_bias": 100.0,
   "state_src_link": "",
   "light_radius": 9.0,
-  "radius": 43.0,
+  "radius": 31.0,
   "show_bulb_mesh": false,
   "shadows": 0,
   "show_reflection_on_ball": true,

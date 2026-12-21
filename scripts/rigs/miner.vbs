@@ -34,7 +34,8 @@ Function PTLights        'the six large arrows and the one at the captive ball: 
 				If c = TEAL Then n = "t"
 				If c = VIOLET Then n = "v"
 				If c = COBALT Then n = "c"
-				If c = GemColors(0) Then n = "y"
+				If c = PINK Then n = "p"
+				If c = MinerColors(0) Then n = "y"
 				If c = GREEN Then n = "g"
 				If InStr(k, n) = 0 Then k = k & n
 			Next
@@ -50,8 +51,10 @@ Function PTJackpot(shot)
 End Function
 Sub PTDrain(b) : PTgo = b.ID : PTMove b, 437, 1780, 0, 15 : End Sub
 Sub PT
-	Dim n, what
+	Dim n, what, PTc
 	If PTstate = "done" Or Not PTReady Then Exit Sub
+	For PTc = 0 To 2 : SetPlayerState "cart" & PTc, 0 : Next      'no cart fills by chance and lights a travel shot
+	If GemN(6) + GemN(7) + GemN(8) > 0 Then For PTc = 6 To 8 : SetPlayerState "gem_n" & PTc, 0 : Next : ArrowsShow      'no gem by chance at the captive ball or the mill
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate & ", in play " & glf_BIP & PTpath : PTstate = "end" : PTt = 0
 	If CalloutEnd <> PTwas Then PTwas = CalloutEnd : PTsaid = PTsaid & SfxName & " "
 	If ShowAt > 0 And ShowWhich = 3 Then PTshow = True
@@ -72,11 +75,11 @@ Sub PT
 			If n = 0 Then Exit Sub
 			PThold = True : PTTo "first", 1500
 		Case "first"
-			PTCheck InStr(PTLights, "7") = 0 And PTDots = "0 0 0" And MinerColor = GemColors(0) And MinerLeft = 4, "four hits to go, the dots and the arrow are dark: " & PTDots
+			PTCheck InStr(PTLights, "7") = 0 And PTDots = "0 0 0" And MinerColor = MinerColors(0) And MinerLeft = 4, "four hits to go, the dots and the arrow are dark: " & PTDots
 			PTMove PTa, 278, 1020, -9, -29 : PTTo "hit", 900
 		Case "hit"
 			PTCheck MinerLeft = 3 And PTDots = "1 0 0", "a real shot counts as one hit and lights one dot, left " & MinerLeft & ": " & PTDots
-			SetPlayerState "mode_ready", 0 : SetPlayerState "qual", 0 : SetPlayerState "mode_free", 0
+			SetPlayerState "mode_ready", 0 : SetPlayerState "qual", 0 : SetPlayerState "gems_game", CRYSTAL_GEMS
 			ModeNow = 2 : ModeRunning = True : SetPlayerState "prog2", 3 : ModeShot 7 : ArrowsShow
 			PTCheck MinerLeft = 3 And PTDots = "0 0 0", "hits do not count during a crystal mode, left " & MinerLeft
 			SetPlayerState "prog2", 0 : ModeStop
@@ -101,11 +104,10 @@ Sub PT
 			PTgo = -1
 			If n < 2 And GameTime < PTt + 9000 Then Exit Sub
 			PTCheck MinerOn And n = 2 And glf_BIP = 2, "a drained ball is saved"
-			PTCheck PTLights = "0y1 1ty2 2g1 3g1 4g1 5vy2", "the starts take turns with the jackpots: " & PTLights
-			SetPlayerState "extra_lit", 1 : ArrowsShow : PTCheck InStr(PTLights, "1tyc") > 0, "with the extra ball at the hoist there are three: " & PTLights
-			SetPlayerState "extra_lit", 0 : PTpts = PTJackpot(1)
+			PTCheck PTLights = "0y1 1cpy2 2g1 3g1 4g1 5y1", "the start of the left crystal takes turns with a jackpot: " & PTLights
+			PTpts = PTJackpot(1)
 			PTCheck ModeNow = 0 And PTpts = 2500000, "a crystal mode starts during the multiball"
-			PTCheck PTLights = "0ty1 1ty1 2g1 3g1 4tg1 5ty1", "teal and the jackpots share the arrows: " & PTLights
+			PTCheck PTLights = "0cpy1 1cpy1 2g1 3g1 4cpg1 5cpy1", "the crystal and the jackpots share the arrows: " & PTLights
 			PTpts = PTJackpot(0) : PTCheck PTpts = 5500000 And InStr(PTLights, "0y1") > 0, "a shot of the mode pays both, then only the jackpot is left: " & PTpts & ", " & PTLights
 			ModeShot 7 : PTCheck MinerLeft = 6, "the next one takes six hits, and none count now"
 			PTTo "hoist", 12500 - (GameTime - PTi)
@@ -131,7 +133,7 @@ Sub PT
 		Case "over"
 			PTgo = -1
 			PTCheck Not MinerOn And glf_BIP = 1 And n = 1 And PTNum("ball") = PTpts, "one ball drained: the multiball is over, and the ball goes on: " & MinerOn & " " & glf_BIP & " " & n
-			PTCheck ModeNow = 0 And PTLights = "1t1 4t1 5t1", "the crystal mode goes on without jackpots: " & PTLights
+			PTCheck ModeNow = 0 And PTLights = "1cp1 4cp1 5cp1", "the crystal mode goes on without jackpots: " & PTLights
 			PTCheck PTJackpot(3) = 0, "no jackpots any more"
 			ModeStop : PTpath = "" : For n = 1 To 5 : ModeShot 7 : PTpath = PTpath & ", " & PTDots : Next
 			PTCheck PTpath = ", 0.64 0 0, 1 0.28 0, 1 0.82 0, 1 1 0.46, 1 1 1", "with six hits the dots fill up slower" & PTpath

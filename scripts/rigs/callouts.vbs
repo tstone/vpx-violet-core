@@ -1,5 +1,5 @@
-' Checks the callouts: one at the start of a game, the others once per player, never two at a time, and the music goes down under them.
-Dim PTstate, PTt, PTbad, PTb, PTsaid, PTwas, PTlow, PTover
+' Checks the callouts: one at the start of a game, what the game is about once the ball has been played a while, the others once per player, never two at a time, and the music goes down under them.
+Dim PTstate, PTt, PTbad, PTb, PTsaid, PTwas, PTlow, PTover, PTn, PTc, PTi
 PTstate = "start" : PTt = 0 : PTbad = 0 : PTsaid = "" : PTwas = 0 : PTlow = 1 : PTover = 0
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
@@ -41,7 +41,7 @@ Sub PTMids               'one callout in the second half of every mode, without 
 	ModeNow = -1 : CalloutQueue = ""
 	PTCheck good And spots(0) = 0 And spots(1) > 40 And spots(2) > 40, "one callout in the second half of each of nine modes, all different; in teal after shot 2 " & spots(1) & " times, after shot 3 " & spots(2) & " times"
 End Sub
-Sub PTGem : SetPlayerState "gems_lit", 1 : SetPlayerState "gem_color0", 0 : GemsShow : GemShot 0 : End Sub
+Sub PTGem : SetPlayerState "cart0", 0 : SetPlayerState "gem_n0", 1 : SetPlayerState "gem_color0", 0 : GemsShow : GemShot 0 : End Sub
 Sub PT
 	If PTstate = "done" Then Exit Sub
 	If CalloutEnd <> PTwas Then
@@ -53,34 +53,51 @@ Sub PT
 	If PTstate <> "start" Then
 		Set PTb = PTLive : PTb.X = 450 : PTb.Y = 700 : PTb.Z = 25 : PTb.VelX = 0 : PTb.VelY = 0 : PTb.VelZ = 0
 	End If
-	If PTt = 0 Then PTt = GameTime + 5000
+	If PTt = 0 Then PTt = GameTime + 8500
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "start"
-			PTCheck Left(PTsaid, 8) = "VO_Start" And Len(PTsaid) = 10, "the game starts with " & PTsaid
+			PTCheck Left(PTsaid, 8) = "VO_Start" And Len(PTsaid) = 10, "the game starts with one of the starts, and nothing else yet: " & PTsaid
 			PTCheck PTlow = CALLOUT_DUCK And MusicDuck = 1, "the music went down to " & PTlow & " and came back to " & MusicDuck
+			PTn = 0 : PTc = 0
+			For PTi = 0 To GEM_SPOTS - 1
+				PTn = PTn + GemN(PTi) : If GemN(PTi) > 0 Then PTc = PTc Or CLng(2 ^ GemColor(PTi))
+			Next
+			PTCheck PTn = 3 And PTc = 7 And GemN(START_GEM) = 1, "the game starts with three gems, one of each color, one on the left ramp: " & PTn & " gems, colors " & PTc & ", ramp " & GemN(START_GEM)
+			IntroHits = 0 : IntroPlay = INTRO_WAIT_MS : PTTo "nohits", 1500
+		Case "nohits"
+			PTCheck PTsaid = "", "after " & INTRO_WAIT_MS & " ms of play but no switch hits, not yet what the game is about: " & PTsaid
+			HitScore 0 : HitScore 0 : PTTo "intro", 4000
+		Case "intro"
+			PTCheck PTsaid = "VO_Intro1 ", "with " & INTRO_HITS & " hits as well, what the game is about: " & PTsaid
 			PTTo "two", 0
 		Case "two"
-			ModesOn = True : KickTarget_Slingshot : ModeShot 0 : KickTarget_Slingshot : PTTo "said", 9000
+			ModesOn = True : KickTarget_Slingshot : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "said", 9000
 		Case "said"
-			PTCheck PTsaid = "VO_Coils1 VO_Crystals1 ", "the striker and the first crystals, one after the other: " & PTsaid
+			PTCheck PTsaid = "VO_Coils1 VO_Crystals1 ", "the striker and the crystals coming on at " & CRYSTAL_GEMS & " gems, one after the other: " & PTsaid
 			PTCheck PTlow = CALLOUT_DUCK And MusicDuck = 1, "the music went down to " & PTlow & " and came back to " & MusicDuck
 			SetPlayerState "lamp", 0.31 : PTTo "lamp", 5500
 		Case "lamp"
 			PTCheck PTsaid = "VO_Lantern1 ", "the lantern at 30%: " & PTsaid
-			PTGem : PTTo "gem", 4500
+			SetPlayerState "gems_game", 0 : SetPlayerState "said_VO_Intro", 0 : IntroPlay = 0 : PTGem : PTTo "gem", 3500
 		Case "gem"
-			PTCheck PTsaid = "VO_Gems1 ", "the first gem: " & PTsaid
+			PTCheck PTsaid = "VO_FirstGem1 " And CLng(GetPlayerState("said_VO_Intro")) = 1, "the first gem, and what the game is about is not said any more: " & PTsaid
+			PTGem : PTTo "gem2", 3000
+		Case "gem2"
+			PTCheck PTsaid = "", "nothing at the second gem: " & PTsaid
+			PTGem : PTGem : PTTo "gem4", 3500
+		Case "gem4"
+			PTCheck PTsaid = "VO_Gems1 ", "keep digging at the fourth: " & PTsaid
 			SetPlayerState "lamp", 0.001 : PTTo "dark", 4500
 		Case "dark"
 			PTCheck PTsaid = "VO_Spinners1 " And LampOut, "the empty lantern: " & PTsaid
 			PTDrains
 			SetPlayerState "lamp_out", 0
 			PTGem
-			SetPlayerState "lamp", 0.31 : SetPlayerState "mode_ready", 0 : SetPlayerState "mode_free", 2 : ModeShot 2 : KickTarget_Slingshot : PTTo "again", 5000
+			SetPlayerState "lamp", 0.31 : SetPlayerState "gems_game", 0 : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "again", 5000
 		Case "again"
 			PTCheck PTsaid = "" And PTlow = 1, "nobody says it twice"
-			SetPlayerState "extra_lit", 1 : ExtraBall : ExtraBall : PTTo "extra", 4500
+			ExtraBall : PTTo "extra", 4500
 		Case "extra"
 			PTMids
 			PTCheck PTsaid = "VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = 1, "an extra ball: " & PTsaid

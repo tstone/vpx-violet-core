@@ -39,10 +39,4 @@ def well(H):
         if hot: o+=''.join(P(c,'#59ecff','#59ecff',w,'opacity=".14"') for w in (26,20,14))
         o+=P(c,'#07050a','#07050a',7)+P(c,'#fff','#fff',3)+P(c,'#8ffaff' if hot else '#246e7c',INK,1.2); m=pt(54,b); u=math.radians(b)
         z=[(1.8,-7),(-4.2,1.2),(-.6,1.2),(-1.8,7),(4.2,-1.6),(.7,-1.6)]; o+=P([(m[0]+p*math.cos(u)-q*math.sin(u),m[1]+p*math.sin(u)+q*math.cos(u)) for p,q in z],'#0b2a33' if hot else '#072028')
-    # hazard sign curved under the well
-    B0,B1=138,292; o+=P(arcband(82,101,B0,B1),'#07050a','#07050a',6)+P(arcband(82,101,B0,B1),'#e2a21c',INK,2)
-    for b in np.arange(B0,B1,7.2):
-        if b<B1-3.4: o+=P([pt(82,b),pt(101,b+3.6),pt(101,b+7.2 if b+7.2<B1 else B1),pt(82,min(b+3.6,B1))],'#17111d')
-    o+=P(arcband(83.5,99.5,166,264),'#17111d',INK,2)
-    a=pt(96.5,260); z=pt(96.5,170); o+=f'<path id="fw" d="M{a[0]:.1f},{a[1]:.1f} A96.5,96.5 0 0 0 {z[0]:.1f},{z[1]:.1f}" fill="none"/><text font-family="Impact" font-size="16" letter-spacing="3.2" fill="{"#cfa6ff" if 1 else ""}" text-anchor="middle"><textPath href="#fw" startOffset="50%">FLUX WELL</textPath></text>'
     return f'<g filter="url(#ds2)">{o}</g>' if not hot else f'<g>{o}</g>'

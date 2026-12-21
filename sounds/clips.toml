@@ -68,14 +68,6 @@ fade = 0.3
 
 [[clips]]
 name = "VO_Start"
-raw = "so-you-finally-used-the-key.mp3"
-cuts = [[0.0, 2.4]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_Start"
 raw = "been-quiet-down-here-for-a-long-time.mp3"
 cuts = [[0.0, 2.9]]
 reverb = 0.15
@@ -91,6 +83,22 @@ tail = 1.2
 fade = 0.1
 
 [[clips]]
+name = "VO_Start"
+raw = "back-to-the-dig.mp3"
+cuts = [[0.0, 1.25]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Start"
+raw = "those-carts-wont-fill-themselves.mp3"
+cuts = [[0.0, 2.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
 name = "VO_Coils"
 raw = "careful-them-coils-still-got-a-bite.mp3"
 cuts = [[0.0, 3.2]]
@@ -100,8 +108,8 @@ fade = 0.1
 
 [[clips]]
 name = "VO_Lantern"
-raw = "keeping-your-lantern-lit-lets-you-explore-more.mp3"
-cuts = [[0.0, 2.95]]
+raw = "keeping-your-lantern-lit.mp3"
+cuts = [[0.0, 3.4]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1
@@ -169,6 +177,86 @@ fade = 0.3
 name = "VO_Gems"
 raw = "keep-digging-for-more-gems.mp3"
 cuts = [[0.0, 2.4]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Intro"
+raw = "shoot-them-gems.mp3"
+cuts = [[0.0, 2.78]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_FirstGem"
+raw = "thats-it-right-into-the-cart.mp3"
+cuts = [[0.0, 2.25]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_CartFull"
+raw = "teal-carts-full.mp3"
+cuts = [[0.0, 2.93]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_CartFull"
+raw = "purple-carts-full.mp3"
+cuts = [[0.0, 2.92]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_CartFull"
+raw = "cobalt-carts-full.mp3"
+cuts = [[0.0, 2.58]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Brake"
+raw = "release-the-brake.mp3"
+cuts = [[0.0, 2.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_RunShot"
+raw = "keep-her-movin.mp3"
+cuts = [[0.0, 1.27]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_RunShot"
+raw = "one-more.mp3"
+cuts = [[0.0, 1.06]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_RunShot"
+raw = "almost-topside.mp3"
+cuts = [[0.0, 1.84]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_GemRush"
+raw = "gem-rush-grab-em-all.mp3"
+cuts = [[0.0, 2.73]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1

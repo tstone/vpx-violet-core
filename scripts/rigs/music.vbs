@@ -29,7 +29,7 @@ Sub PT
 		PTc = MusicCount
 	End If
 	If GameTime > 2000 And Not PTquiet Then PTquiet = True : PTCheck ""
-	If EndStep = 5 And PTend < 5 Then
+	If EndStep = 6 And PTend < 6 Then
 		If MusicNow & MusicOld = "" Then Debug.Print "PT ok no music while the total score shows" Else PTbad = PTbad + 1 : Debug.Print "PT FAIL music at the end of the ball: " & MusicNow & "/" & MusicOld
 	End If
 	PTend = EndStep

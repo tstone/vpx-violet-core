@@ -32,11 +32,12 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 
 | File | Used for |
 |---|---|
-| `so-you-finally-used-the-key.mp3` | VO_Start |
 | `been-quiet-down-here-for-a-long-time.mp3` | VO_Start |
 | `theres-the-spark-lets-see-whats-left.mp3` | VO_Start |
+| `back-to-the-dig.mp3` | VO_Start |
+| `those-carts-wont-fill-themselves.mp3` | VO_Start |
 | `careful-them-coils-still-got-a-bite.mp3` | VO_Coils |
-| `keeping-your-lantern-lit-lets-you-explore-more.mp3` | VO_Lantern |
+| `keeping-your-lantern-lit.mp3` | VO_Lantern |
 | `i-always-wanted-to-power-up-those-crystals.mp3` | VO_Crystals |
 | `keep-digging-for-more-gems.mp3` | VO_Gems |
 | `another-miner.mp3` | VO_Miner |
@@ -47,3 +48,9 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `jackpot1.mp3`, `jackpot2.mp3`, `eureka1.mp3`, `eureka2.mp3`, `theres-gold-in-them-hills.mp3` | VO_Jackpot |
 | `hit-it-like-it-owes-ya.mp3`, `hold-tight.mp3`, `keep-em-rolling.mp3`, `line-her-up.mp3`, `seal-that-seam.mp3`, `thats-the-stuff.mp3`, `up-the-hoist.mp3`, `watch-out-its-getting-wild.mp3`, `watch-them-sparks.mp3` | VO_MidMode |
 | `mode1-complete.mp3` to `mode9-complete.mp3` | VO_ModeDone |
+| `shoot-them-gems.mp3` | VO_Intro |
+| `thats-it-right-into-the-cart.mp3` | VO_FirstGem |
+| `teal-carts-full.mp3`, `purple-carts-full.mp3`, `cobalt-carts-full.mp3` | VO_CartFull |
+| `release-the-brake.mp3` | VO_Brake |
+| `keep-her-movin.mp3`, `one-more.mp3`, `almost-topside.mp3` | VO_RunShot |
+| `gem-rush-grab-em-all.mp3` | VO_GemRush |

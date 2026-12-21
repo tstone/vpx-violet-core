@@ -2,7 +2,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from route import R_
 from flux import well
-import gems,lantern,miner
+import gems,lantern,miner,carts,spots
 shots=json.load(open(A+'/data/shots43.json'))
 near=lambda x,y:float(np.hypot(*(R_-(x,y)).T).min())
 I=json.load(open(A+'/../raw/set1/cut/index.json')); INS=json.load(open(A+'/data/ins42.json')); R=random.Random(4)
@@ -20,7 +20,15 @@ pts=' '.join('%.1f,%.1f'%p for p in fl)
 floor=f'<linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="lm" maskUnits="userSpaceOnUse" x="0" y="1380" width="952" height="800"><rect x="0" y="1400" width="952" height="150" fill="url(#lg)"/><rect x="0" y="1549" width="952" height="620" fill="#fff"/></mask><clipPath id="fc"><polygon points="{pts}"/></clipPath><polygon points="{pts}" fill="#000" filter="url(#ds)" stroke="{INK}" stroke-width="9" stroke-linejoin="round"/><g clip-path="url(#fc)"><g filter="url(#fl)"><image href="../raw/set1/floor0.png" x="8" y="285" width="912" height="1305" preserveAspectRatio="none"/></g><g filter="url(#fl2)" mask="url(#lm)"><image href="../raw/set1/floor3.png" x="-890" y="1180" width="910" height="1365" preserveAspectRatio="none" transform="scale(-1 1)"/></g>'
 def glow(x,y,r,c,o): return f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{rgb(c)}" opacity="{o}" filter="url(#big)"/>'
 ar=dict(zip(('teal','violet','cobalt'),arms(150)))
-floor+='<g style="mix-blend-mode:screen">'+glow(*arms(230)[0],170,TEAL,.34)+glow(*arms(230)[1],170,VIO,.42)+glow(*arms(170)[2],150,COB,.4)+glow(400,470,120,VIO,.25)+glow(690,560,100,COB,.22)+glow(437,1730,190,VIO,.2)+glow(437,1915,120,COB,.16)+'</g>'
+LOAD={c:carts.places()[f'Cart{c}2'] for c in('Teal','Purple','Cobalt')}
+floor+='<g style="mix-blend-mode:screen">'+glow(*LOAD['Teal'],150,TEAL,.30)+glow(*LOAD['Purple'],150,VIO,.36)+glow(*LOAD['Cobalt'],140,COB,.34)+glow(400,470,120,VIO,.25)+glow(690,560,100,COB,.22)+glow(437,1730,190,VIO,.2)+glow(437,1915,120,COB,.16)+'</g>'
+# a blue seam in the rock: everything above the crack that runs from the left orbit down to the Flux Well, and on under the
+# wooden deck. The rock keeps its texture, only its color turns blue; past the crack it fades back into the purple
+SEAM=[(112,676),(168,700),(252,746),(335,728),(419,811),(438,885),(475,894),(512,941),(549,1006),(633,1039),(705,1075)]
+_sp=' '.join(f'{x},{y}' for x,y in SEAM+[(800,1000),(880,620),(880,250),(60,250),(40,640)])
+floor+=('<filter id="seam" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>'
+        f'<polygon points="{_sp}" fill="#4f72c9" opacity=".14" filter="url(#big)" style="mix-blend-mode:color"/>'
+        f'<polygon points="{_sp}" fill="#4f72c9" opacity=".26" filter="url(#seam)" style="mix-blend-mode:color"/>')
 floor+=f'<polygon points="{pts}" fill="none" stroke="#05030a" stroke-width="46" opacity=".55" filter="url(#sh)"/></g>'
 # --- mine cart tracks made of the painted planks
 def track(p,wide=60,gap=17):
@@ -33,6 +41,12 @@ def track(p,wide=60,gap=17):
         for s in(-1,1): c=a+m*s*(gap+6.5); r+=f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="2.6" fill="#8a5638" stroke="{INK}" stroke-width="1.6"/>'
     return o+G('ds3',r)
 rails=track(R_,64,17)
+def stop():   # where the left shot comes out the rails end: a timber buffer across them, and rocks the carts knocked loose
+    e=R_[0]; u=R_[0]-R_[8]; u/=np.hypot(*u); n=np.array((-u[1],u[0])); a=math.degrees(math.atan2(u[1],u[0])); Q=random.Random(17)
+    o=''.join(img('props0_6',*(e-u*7+n*s*27),15,a,False,24) for s in(-1,1))      # the two posts
+    o+=img('props3_0',*(e+u*2),20,a,False,84)                                     # the beam
+    rocks=[(e+n*s*(42+Q.uniform(0,14))+u*Q.uniform(-22,6),Q.uniform(14,26)) for s in(-1,1) for _ in range(3)]
+    return G('ds2',''.join(img(Q.choice(small),x,y,w,Q.uniform(-40,40),Q.random()<.5) for (x,y),w in rocks))+G('ds',f'<g style="filter:brightness(1.7) saturate(.95)">{o}</g>')
 # --- flush timber floor under the upper flipper shot: no shadow, boards run along the shot
 DK=np.array([(284,432),(356,352),(632,352),(648,411),(652,503),(706,532),(806,630),(792,706),(766,796),(640,728),(509,636),(380,524)],float)
 LONG=['props3_0','props2_2','props3_1']; a=math.radians(37.5); u=np.array((math.cos(a),math.sin(a))); v=np.array((-u[1],u[0])); c0=np.array((540.,560.)); dk=''; t=-330
@@ -83,12 +97,29 @@ def wob(a):
     q=np.array(a).T; t=np.gradient(q,axis=0); n=np.stack((-t[:,1],t[:,0]),1)/(np.hypot(*t.T)[:,None]+1e-6); k=np.array([R.uniform(3,11)*(1 if i%2 else -1)*(R.random()<.75) for i in range(len(q))]); return q+n*k[:,None]+t*np.array([R.uniform(-.3,.3) for _ in q])[:,None]
 crack=''
 # --- crystals, props
-cr=''.join(G('ds',img('crystal1_'+c,ar[c][0]+dx,ar[c][1]+dy,w,rot,fp)) for c,dx,dy,w,rot,fp in(('cobalt',0,-2,262,180,False),('teal',-14,-4,300,-14,True),('violet',14,-4,300,14,False)))
-sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70),('teal',368,1122,42,20),('violet',566,1120,42,-20),('cobalt',408,792,48,30),('violet',268,1690,52,30),('teal',606,1690,54,-10))))
+cx,cy,cw,ch=carts.box(); HW,HX,HY=104,584,1482   # the helmet: width, middle
+SIGN_H=66   # every painted sign is this tall, KEEP OUT too, so their boards and letters look the same size
+def board(name,x,y,rot,w,h):   # a sign from set8, nailed up crooked
+    W=SIGN_H*w/h; return G('ds',f'<image href="../raw/set8/cut/{name}.png" x="{-W/2:.1f}" y="{-SIGN_H/2:.1f}" width="{W:.1f}" height="{SIGN_H}" preserveAspectRatio="none" transform="translate({x} {y}) rotate({rot})" style="filter:brightness(1.1)"/>')
+cr=board('sign',278,1497,-7,1433,647)+board('crystals',615,955,11,1618,683)+G('ds',f'<image href="../raw/set6/cut/carts.png" x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/><image href="../raw/set6/cut/helmet.png" x="{HX-HW/2:.1f}" y="{HY-HW*284/333/2:.1f}" width="{HW}" height="{HW*284/333:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/>')
+sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70))))
 BR='style="filter:brightness(1.25) saturate(1.12)"'
+def spark(n,x,y,w,rot):   # one crystal piece, blue below and pink above
+    a=img(n,x,y,w,rot,False,None,'style="filter:hue-rotate(-38deg) saturate(1.2) brightness(1.15)"'); b=img(n,x,y,w,rot,False,None,'style="filter:hue-rotate(42deg) saturate(1.25) brightness(1.2)"')
+    k=f'sp{x}{y}'; return f'<linearGradient id="{k}g" x1="0" y1="1" x2="0" y2="0"><stop offset=".3" stop-color="#000"/><stop offset=".75" stop-color="#fff"/></linearGradient><mask id="{k}" maskUnits="userSpaceOnUse" x="{x-w}" y="{y-w}" width="{2*w}" height="{2*w}"><rect x="{x-w}" y="{y-w}" width="{2*w}" height="{2*w}" fill="url(#{k}g)"/></mask>{a}<g mask="url(#{k})">{b}</g>'
+def stats():   # behind the playfield multiplier: a crystal behind 2X, 3X and 4X, the Flux Well behind 5X
+    o=''
+    for n in('Bonus2X','Bonus3X','Bonus4X','Bonus5X'):
+        x,y=INS[n]['x'],INS[n]['y']
+        if n=='Bonus5X':   # a small Flux Well: the swirl in a wide iron collar with rivets, like the real one
+            o+=f'<circle cx="{x}" cy="{y}" r="44" fill="#59ecff" opacity=".35" filter="url(#sh)" style="mix-blend-mode:screen"/><clipPath id="fxs"><circle cx="{x}" cy="{y}" r="32"/></clipPath><g clip-path="url(#fxs)"><image href="../raw/set1/cut/flux_swA.png" x="{x-58}" y="{y-58}" width="116" height="116" style="filter:brightness(1.9) saturate(1.4)"/></g>'
+            o+=f'<circle cx="{x}" cy="{y}" r="35" fill="none" stroke="{INK}" stroke-width="11"/><circle cx="{x}" cy="{y}" r="35" fill="none" stroke="#596274" stroke-width="7"/><circle cx="{x}" cy="{y}" r="38.2" fill="none" stroke="#8d98ab" stroke-width="1.4"/>'
+            o+=''.join(f'<circle cx="{x+35*math.cos(math.radians(b)):.1f}" cy="{y+35*math.sin(math.radians(b)):.1f}" r="2.4" fill="#99a4b6" stroke="{INK}" stroke-width="1.3"/>' for b in range(0,360,45))
+        else: o+=img('crystal2_violet',x,y-9,70,0,False,None,'style="filter:saturate(.22) brightness(1.7) contrast(1.06)"')
+    return G('ds',o)
 LN=json.load(open(A+'/data/lantern.json'))
-pr=G('ds',f'<image href="../props/lantern.png" x="{LN["x"]}" y="{LN["y"]}" width="{LN["w"]}" height="{LN["h"]}" preserveAspectRatio="none" {BR}/>'+img('new10_4',655,1452,74,0))+G('ds',img('props1_5',458,1728,122,38)+img('props1_5',416,1728,122,-38,True))
-plank=G('ds',img('props3_0',437,1596,66,90.6,False,290))
+pr=G('ds',f'<image href="../props/lantern.png" x="{LN["x"]}" y="{LN["y"]}" width="{LN["w"]}" height="{LN["h"]}" preserveAspectRatio="none" {BR}/>'+'')+G('ds',img('props1_5',458,1748,122,38)+img('props1_5',416,1748,122,-38,True))
+plank=G('ds',img('props3_0',437,1608,66,90.6,False,290))
 # --- dark seat under every insert so it reads over busy art
 R2=random.Random(21)
 def rubble():
@@ -106,7 +137,7 @@ if VAR=='B':
     lanes+=G('ds2','<image href="../props/fuse.png" x="0" y="1380" width="952" height="620" preserveAspectRatio="none" style="filter:brightness(1.12)"/>')
     tnt=lambda x,f:img('new10_5' if 0 else TN,x,1902,94,-12 if f else 12,f,None,'style="filter:brightness(1.35) saturate(1.1)"')
     TN=next(n for n in('new9_2',) if n in I); lanes+=G('ds',tnt(357,True)+tnt(517,False))
-sign=G('ds',img('sign39',437,1738,200,0,False,None,'style="filter:brightness(1.35) saturate(1.05)"'))
+sign=G('ds',img('sign39',437,1758,SIGN_H*1608/675,0,False,None,'style="filter:brightness(1.35) saturate(1.05)"'))
 # on-theme shot markers: rope at the shaft, pick axe at the left ramp, rock spill and shovel at the center orbit, steel beams at the right lane
 def beam(x,y,l,rot,w=17):
     t=img('props1_2',0,0,w*1.5,0,False,l*1.1,'style="filter:grayscale(1) brightness(3.1) contrast(.85)"'); h=l/2; k=w/2
@@ -135,10 +166,13 @@ def seat():
             c=lambda r,f:f'<circle cx="{d["x"]}" cy="{d["y"]}" r="{r}" fill="{f}"/>'; bl+=c(d['rad']+6.6,'#07050a'); wh+=c(d['rad']+3.2,'#fff')+c(d['rad']+.6,INK)
         else: q=[(d['x']+a,d['y']+b) for a,b in d['pts']]; bl+=P(q,'#07050a','#07050a',13.5); wh+=P(q,'#fff','#fff',6.6)+P(q,INK,INK,1.4)
     for g in gems.places().values(): q=gems.outline(*g); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
+    for m in carts.places().values(): q=carts.outline(m); bl+=P(q,'#07050a','#07050a',11); wh+=P(q,'#fff','#fff',5.5)+P(q,INK,INK,1.2)
     for x,y in miner.places().values():
         c=lambda r,f:f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{f}"/>'; r=miner.RADIUS; bl+=c(r+4.6,'#07050a'); wh+=c(r+2.3,'#fff')+c(r+.5,INK)
     for n in lantern.SIGNS: q=lantern.sign(n); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
+    for n in spots.GEMS+spots.CIRCLES: q=spots.outline(n); bl+=P(q,'#07050a','#07050a',13); wh+=P(q,'#fff','#fff',6.5)+P(q,INK,INK,1.4)
     for n,(sz,c,x,y,h) in shots.items():
+        if n in spots.GEMS+spots.CIRCLES: continue
         l,w=(40,23) if sz=='Large' else (27,16.5); a=math.radians(h); u=np.array((math.sin(a),-math.cos(a))); v=np.array((-u[1],u[0])); e=np.array((x,y)); T=[e+u*l,e-u*l+v*w,e-u*l-v*w]; big=sz=='Large'; bl+=P(T,'#07050a','#07050a',(21.5 if big else 18) if KEY=='wb' else (17 if big else 14)); wh+=P(T,'#fff','#fff',10 if big else 8.5)+P(T,INK,INK,2.5) if KEY=='wb' else ''
     return f'<g opacity=".8" filter="url(#sh)">{o}{bl}</g>'+bl+o+wh
 # --- unprinted wood under every plastic, guide and fixed machine, with a black keyline
@@ -152,4 +186,4 @@ def bare():
 cg=coreglow(88,.85)
 title='<ellipse cx="478" cy="1000" rx="175" ry="92" fill="#8a4dff" opacity=".42" filter="url(#big)" style="mix-blend-mode:screen"/>'+img('title37',478,1000,326,0,False,None,'style="filter:brightness(1.1) saturate(1.2)"')
 D='''<defs>'''+''.join(f'<filter id="{i}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="{d}" dy="{d*1.5}" stdDeviation="{b}" flood-color="#08040e" flood-opacity="{o}"/></filter>' for i,d,b,o in(('ds',5,7,.75),('ds2',2.5,3,.7),('ds3',1.5,1.5,.7)))+'''<filter id="dsk" x="-5%" y="-5%" width="110%" height="125%"><feDropShadow dx="5" dy="20" stdDeviation="13" flood-color="#04020a" flood-opacity=".92"/></filter><filter id="gl"><feGaussianBlur stdDeviation="9"/></filter><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="big" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><filter id="fl"><feColorMatrix values="1.75 .14 .12 0 .045  .06 1.38 .08 0 .025  .10 .08 1.62 0 .065  0 0 0 1 0"/></filter><filter id="fl2"><feColorMatrix values="1.5 .12 .16 0 .05  .05 1.12 .08 0 .025  .10 .10 1.55 0 .075  0 0 0 1 0"/></filter></defs>'''
-open(A+'/'+os.environ.get('OUT','M4')+'.html','w').write(f'<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="display:block;isolation:isolate">{D}<image href="wood.jpg" width="{W}" height="{H}" preserveAspectRatio="none"/>{floor}{crack}{deckart}{bolts}{edge}{bd}<g style="filter:brightness(1.3)">{rails}</g>{stray}<g style="filter:brightness(1.22)">{plank}{pr}</g><g style="filter:brightness(1.2) saturate(1.08)">{sm}{cr}</g>{well(os.environ.get('HOT')=='1')}<g><rect x="861" y="560" width="68" height="1185" fill="#1b1416" opacity=".8"/></g>{marks()}{sign}{lanes}{cg}{bare()}{seat()}</svg>'); print('ok')
+open(A+'/'+os.environ.get('OUT','M4')+'.html','w').write(f'<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="display:block;isolation:isolate">{D}<image href="wood.jpg" width="{W}" height="{H}" preserveAspectRatio="none"/>{floor}{crack}{deckart}{bolts}{edge}{bd}<g style="filter:brightness(1.3)">{rails}</g>{stop()}{stray}<g style="filter:brightness(1.22)">{plank}{pr}</g><g style="filter:brightness(1.2) saturate(1.08)">{sm}{cr}{stats()}</g>{well(os.environ.get('HOT')=='1')}<g><rect x="861" y="560" width="68" height="1185" fill="#1b1416" opacity=".8"/></g>{marks()}{sign}{lanes}{bare()}{seat()}</svg>'); print('ok')

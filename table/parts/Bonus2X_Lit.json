@@ -7,7 +7,7 @@
   "part_group": "1",
   "add_blend": true,
   "collidable": false,
-  "color": 817407,
+  "color": 16777215,
   "collision_reduction_factor": 0.0,
   "disable_lighting_below": 1.0,
   "disable_lighting_top": 0.0,
@@ -54,7 +54,7 @@
   "use_mesh": true,
   "position": {
     "x": 0.0,
-    "y": 0.0,
+    "y": 12.0,
     "z": 0.0,
     "w": 0.0
   },

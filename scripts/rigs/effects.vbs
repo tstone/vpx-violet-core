@@ -9,7 +9,9 @@ Sub PTFind      'the loose ball; a drained one has been replaced by a new one
 	Set PTb = PTLive : PTs = 1
 End Sub
 Sub PT
+	Dim PTg
 	If Not PTReady Then Exit Sub
+	For PTg = 0 To 5 : SetPlayerState "gem_n" & PTg, 0 : Next     'no gem to collect: its sound would hide the shot's own
 	If PTs = 0 Then
 		PTFind
 	End If
