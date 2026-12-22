@@ -24,6 +24,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 | `koiroylers-sparkle-355937.mp3` | koiroylers | SFX_Gem |
 | `koiroylers-magic-spell-353606.mp3` | koiroylers | SFX_ModeStart |
 | `liecio-collect-points-190037.mp3` | liecio | SFX_Jackpot |
+| `universfield-level-up-05-326133.mp3` | universfield | SFX_Saved |
 | `universfield-magic-spell-02-250240.mp3` | universfield | SFX_GemSet |
 | `yodguard-coin-collect-1-540179.mp3` | yodguard | not used yet |
 | `zenosounds-cave-water-dripping-625149.mp3` | zenosounds | Amb_Drip |
@@ -57,3 +58,4 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `release-the-brake.mp3` | VO_Brake |
 | `keep-her-movin.mp3`, `one-more.mp3`, `almost-topside.mp3` | VO_RunShot |
 | `gem-rush-grab-em-all.mp3` | VO_GemRush |
+| `story-feed1.mp3` to `story-feed4.mp3` | VO_Story |

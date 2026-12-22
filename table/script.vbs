@@ -255,6 +255,7 @@ Sub ConfigureGlfDevices
 	AddPinEventListener "ball_drain", "vc_drain", "OnDrain", 2000000, Null
 	AddPinEventListener "ball_will_end", "vc_ball_will_end", "OnBallWillEnd", 100, Null
 	AddPinEventListener "ball_ending", "vc_ball_ending", "OnBallEnding", 15, Null      'after GLF has dealt with a tilt, before it ends the ball
+	AddPinEventListener "ball_ended", "vc_ball_ended", "OnBallEnded", 10, Null        'after GLF has dealt with it
 	AddPinEventListener "game_ended", "vc_game_ended", "OnGameEnded", 100, Null
 	AddPinEventListener "trough_eject", "vc_trough", "OnTroughEject", 100, Null
 	AddPinEventListener "tilt_warning", "vc_warning", "OnTiltWarning", 100, Null
@@ -347,7 +348,7 @@ End Function
 Sub ShootAgainRest              'without ball save the light means: this player has an extra ball
 	ShootAgain.State = Abs(CLng(GetPlayerState("extra_balls")) > 0)
 End Sub
-Function OnBallSaved(args) : GameMessage "BALL SAVED" : SaveForget args(0) : ShootAgainRest : End Function
+Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : ShootAgainRest : End Function
 Sub SaveOver : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
 ' Outlane saves. The right one is lit by lighting all four bolts of the Flux Well, the left one by hitting the striker and making the
 ' stamp mill slam, both since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
@@ -824,7 +825,7 @@ End Sub
 ' orange gold is the lantern, green is what brings gems (D-I-G, the stamp mill), teal, purple and cobalt are the gems and their carts,
 ' and blue turning pink is the crystals (their arrows, the status by the slings, the playfield multiplier).
 ' Lit means: shoot here. What is hit goes dark. An arrow with more than one thing to say takes turns between their colors.
-' Lantern: LampGlass, LampFlame, LampDark (TOO DARK).
+' Lantern: LampGlass, LampFlame, LampDark (TOO DARK); LampSpinL, LampSpinR, the flames under the spinners, flash as they turn.
 '   Main:      ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop,
 '              ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED
 '   Secondary: ShotCaptive, ShotPistonL, ShotPistonR (gem inserts), MagnetLED. ShotKicker has no insert: a hidden light that keeps its place
@@ -954,7 +955,7 @@ End Sub
 Sub ClearInserts
 	SetLights ShotLights, 0 : SetLights CartLights, 0 : SetLights DigLights, 0 : SetLights BonusLights, 0
 	SetLights LaneLights, 0 : SetLights FluxLights, 0 : SetLights GemLights, 0 : SetLights MinerLights, 0 : ShootAgain.State = 0
-	LampDark.State = 0
+	LampDark.State = 0 : LampSpinL.State = 0 : LampSpinR.State = 0
 	ArrowsForget
 End Sub
 
@@ -975,7 +976,7 @@ AttractTotal = 0
 AttractAdd Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotScoop, ShotRightOrbit, ShotRightLane, ScoopLED), 0
 AttractAdd Array(ShotCaptive, ShotPistonL, ShotPistonR, MagnetLED), 1 : AttractAdd MinerLights, 1
 AttractAdd FluxLights, 1 : AttractAdd CartLights, 3
-AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd Array(ShootAgain, LampDark), 3
+AttractAdd GemLights, 3 : AttractAdd DigLights, 3 : AttractAdd BonusLights, 3 : AttractAdd LaneLights, 3 : AttractAdd Array(ShootAgain, LampDark, LampSpinL, LampSpinR, PlungeLamp), 3
 AttractCount = AttractTotal
 AttractSpire "L", 142, 557, 0 : AttractSpire "C", 376, 262, 2 : AttractSpire "R", 773, 296, 1
 AttractSpires = AttractTotal
@@ -1265,6 +1266,7 @@ Const ModeStartVolume = 0.8    'a crystal mode starts
 Const ModeShotVolume = 0.4     'a shot of a crystal mode
 Const JackpotVolume = 0.4      'a jackpot of the miner's multiball
 Const SwitchbackVolume = 0.5   'every shot of a switchback, unless a gem's sound is playing
+Const SavedVolume = 0.6       'a ball is saved
 Dim GemSoundEnd : GemSoundEnd = 0      'until when the sound of the last gem collected plays
 
 Const SlamVolume = 1           'stamp mill
@@ -1280,7 +1282,7 @@ DripWait = Array(1200, 6000)
 SlideWait = Array(60000, 180000)
 FarPickaxeWait = Array(75000, 180000)
 
-Dim SfxLast(10), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
+Dim SfxLast(11), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
 Dim ZapReady, DripNext, SlideNext, FarPickaxeNext, FarPickaxeLeft
 SfxCount = 0 : ZapReady = 0 : FarPickaxeLeft = 0
 DripNext = 2000 : SlideNext = 45000 : FarPickaxeNext = 45000
@@ -1325,6 +1327,7 @@ Sub AmbienceTimer_Timer
 	End If
 	If GameTime >= SlideNext Then
 		PlayClip 4, "Amb_Slide", 4, SlideVolume * (0.5 + 0.5 * Rnd), Rnd * 1.6 - 0.8
+		SpotFlicker 600 + Int(Rnd * 600)          'the dirt shakes a mine lamp
 		SlideNext = WaitFrom(SlideWait)
 	End If
 	If GameTime >= FarPickaxeNext Then
@@ -1346,6 +1349,9 @@ End Sub
 ' (CRYSTAL_GEMS gems; after a multiball, a cart run or a lantern that is out, if one is on), VO_Spinners when the lantern is empty for the first time. VO_Miner greets every player who joins, VO_ExtraBall
 ' goes with every extra ball, and a VO_Drain with every lost ball. VO_MidMode and VO_ModeDone belong to the crystal modes, VO_MinerBall
 ' and VO_Jackpot to the miner's multiball. VO_CartFull (one for each cart), VO_Brake, VO_RunShot and VO_GemRush to the cart run.
+' VO_Story1 to 4 tell what the crystals are about, a piece at a time, each once per player and game: 1 at STORY_GEMS gems in the game,
+' 2 at CRYSTAL_GEMS (as the crystals light, before VO_Crystals; both wait out a multiball and a cart run), 3 at the second white arrow made towards a crystal, 4 when a crystal
+' mode starts.
 ' Two never talk at the same time: the second one waits. The music goes down to CALLOUT_DUCK while somebody talks.
 Const CalloutVolume = 0.9
 Const CALLOUT_DUCK = 0.4         'what is left of the music during a callout: 0 to 1
@@ -1378,6 +1384,15 @@ Const FIRST_GEM_CLIPS = 1
 Const INTRO_WAIT_MS = 13000     'play, counted like the lantern burns: not at the plunger, not while the hoist or the spire holds the ball
 Const INTRO_HITS = 2
 Const GEMS_SAID = 4
+Const STORY_GEMS = 3
+Dim StoryMs : StoryMs = Array(0, 3300, 6100, 5200, 3200)         'how long each VO_Story clip is
+Sub StoryCallout(k, wait)       'the k-th piece of the crystals' story
+	If Not GlfLoaded Or Not ModesOn Then Exit Sub
+	If Not BallLive Then Exit Sub
+	If CLng(GetPlayerState("said_story" & k)) > 0 Then Exit Sub
+	SetPlayerState "said_story" & k, 1
+	Callout "VO_Story", -k, StoryMs(k), wait
+End Sub
 Dim IntroPlay, IntroHits        'since the player's ball came up
 IntroPlay = 0 : IntroHits = 0
 Sub IntroTick(ms)               'with the lantern, while the ball is in play
@@ -1457,6 +1472,7 @@ Dim MusicLastOpening : MusicLastOpening = ""
 Sub MusicTimer_Timer
 	Dim want, b, phrase
 	If GameTime < 500 Then Exit Sub
+	StoryDue
 	CrystalsCallDue
 	CalloutTick
 	If Not MusicLive And glf_gameStarted And Not glf_gameTilted Then
@@ -2014,7 +2030,22 @@ End Sub
 Sub GemsGot(n)                  'gems collected: for the bonus of this ball, and in the game towards lighting the crystals
 	Dim was : was = CLng(GetPlayerState("gems_game"))
 	PlayerAdd "gems_ball", n : PlayerAdd "gems_game", n
+	If was < STORY_GEMS And was + n >= STORY_GEMS Then SetPlayerState "story_due", CLng(GetPlayerState("story_due")) Or 1
+	If was < CRYSTAL_GEMS And was + n >= CRYSTAL_GEMS Then SetPlayerState "story_due", CLng(GetPlayerState("story_due")) Or 2
+	StoryDue
 	If ModesOn And was < CRYSTAL_GEMS And was + n >= CRYSTAL_GEMS Then SetPlayerState "crystals_call", 1 : CrystalsCallDue : ArrowsShow
+End Sub
+
+Sub StoryDue                    'the story at 3 and 6 gems: it waits out a multiball and a cart run
+	Dim due
+	If Not GlfLoaded Then Exit Sub
+	If Not glf_gameStarted Or Not BallLive Then Exit Sub
+	If RunOn Or MinerOn Or RushOn Then Exit Sub
+	due = CLng(GetPlayerState("story_due"))
+	If due = 0 Then Exit Sub
+	SetPlayerState "story_due", 0
+	If due And 1 Then StoryCallout 1, 300
+	If due And 2 Then StoryCallout 2, 300
 End Sub
 
 Sub CrystalsCallDue             'VO_Crystals once a crystal could start: it waits out a multiball, a cart run and a lantern that is out
@@ -2117,13 +2148,19 @@ Sub LampShow(level, out)
 	LampFlame.State = f
 End Sub
 
-' Now and then one of the mine lamps stutters for a moment, as on a loose wire, and comes back. Not while a light show, the Flux Well's
-' big throw or the dark after a drain has the lamps.
+' Now and then one of the mine lamps stutters for a moment, as on a loose wire, and comes back; one always does when dirt comes down in
+' the cave (Amb_Slide). Not while a light show, the Flux Well's big throw or the dark after a drain has the lamps.
 Const SPOT_FLICKER_MIN = 20     'seconds between two flickers, at least
 Const SPOT_FLICKER_MAX = 45     'and at most
 Dim SpotFlick, SpotFlickEnd, SpotFlickNext       'SpotFlick: the lamp that flickers, -1 = none
 SpotFlick = -1 : SpotFlickEnd = 0 : SpotFlickNext = 0
 Spot1.TimerInterval = 30 : Spot1.TimerEnabled = True
+
+Sub SpotFlicker(ms)             'one lamp starts to flicker now, for about this long; one that already does goes on longer
+	If PowerOff Or ShowAt > 0 Or FluxBig Then Exit Sub
+	If SpotFlick < 0 Then SpotFlick = Int(Rnd * 9)
+	If SpotFlickEnd < GameTime + ms Then SpotFlickEnd = GameTime + ms
+End Sub
 
 Function SpotBase               'how bright the lamps are meant to be now: the lantern sets it
 	SpotBase = 1
@@ -2136,7 +2173,7 @@ Sub Spot1_Timer
 	If SpotFlick < 0 Then
 		If GameTime < SpotFlickNext Then Exit Sub
 		If busy Then SpotFlickNext = GameTime + 3000 : Exit Sub
-		SpotFlick = Int(Rnd * 9) : SpotFlickEnd = GameTime + 250 + Int(Rnd * 500)
+		SpotFlicker 250 + Int(Rnd * 500)
 	End If
 	If busy Or GameTime >= SpotFlickEnd Then
 		If Not (PowerOff Or FluxBig) Then SpotLights(SpotFlick).State = SpotBase      'those two keep what the lamps were before
@@ -2283,6 +2320,7 @@ Sub ModeShot(shot)
 	If HasBit(n, shot) Then Exit Sub
 	n = n + CLng(2 ^ shot)
 	PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
+	If Bits(n) = 2 Then StoryCallout 3, 300
 	If Bits(n) >= MODE_SHOTS Then
 		SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 1
 	Else
@@ -2296,6 +2334,7 @@ Sub ModeStart(c)
 	ModeNow = c : ModeRunning = True
 	ComboEnd = 0 : ComboLong = 0 : ComboLast = -1
 	PlayClip 7, "SFX_ModeStart", 1, ModeStartVolume, 0
+	StoryCallout 4, 900
 	GameMessage ModeNames(c) & " CRYSTAL"
 	MessageEnd = GameTime + ShowMs + 600
 	If c = 1 Then ComboLong = 1 : ComboLast = 5 : ComboAt = GameTime : ComboEnd = GameTime + COMBO_MS + COMBO_FIRST_MS
@@ -2723,6 +2762,11 @@ End Sub
 Dim BallEndShow
 BallEndShow = True              'the ball tests switch it off: the bonus is added at once then
 Const END_COUNT = 1200          'how long the bonus takes to count down, in milliseconds
+Const END_TOTAL = 1500          'how long TOTAL SCORE stays, and FINAL SCORE after the last ball
+Const END_FINAL = 2000
+Const END_LAST = 700            'the last lights go out this long after it comes up, so that the table never just sits there in the dark
+Const END_NEXT = 100            'from then to the next ball
+Dim EndRan : EndRan = False
 Dim EndStep, EndNext, EndText, EndGems, EndShips, EndX, EndPoints, EndFrom, EndHoldL, EndHoldR       'EndStep: 0 when nothing is going on
 EndStep = 0 : EndNext = 0 : EndText = "" : EndHoldL = False : EndHoldR = False
 
@@ -2745,8 +2789,8 @@ Function OnBallEnding(args)     'makes GLF wait
 	If EndStep > 0 Then OnBallEnding.Add "wait_for", "vc_ball_end_done"
 End Function
 
-Function EndLength              'how long it takes from the drain to TOTAL SCORE, in milliseconds
-	EndLength = 1500
+Function EndLength              'how long the lights take to go out, from the drain to END_LAST into TOTAL SCORE, in milliseconds
+	EndLength = 1500 + END_LAST
 	If EndGems > 0 Then EndLength = EndLength + 1300
 	If EndShips > 0 Then EndLength = EndLength + 1300
 	If EndPoints > 0 Then EndLength = EndLength + END_COUNT
@@ -2780,7 +2824,7 @@ Sub EndTick
 		Case 4 : EndGo 5, "BONUS  " & ScoreString(EndPoints), END_COUNT
 		Case 5
 			last = CLng(GetPlayerState("ball")) >= glf_game.BallsPerGame And CLng(GetPlayerState("extra_balls")) = 0
-			If last Then EndGo 6, "FINAL SCORE", 3000 Else EndGo 6, "TOTAL SCORE", 2000
+			If last Then EndGo 6, "FINAL SCORE", END_FINAL Else EndGo 6, "TOTAL SCORE", END_TOTAL
 			PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
 		Case 6
 			If CLng(GetPlayerState("extra_balls")) > 0 Then EndGo 7, "SHOOT AGAIN", 1500 Else EndDone
@@ -2789,8 +2833,13 @@ Sub EndTick
 End Sub
 
 Sub EndDone
-	EndStep = 0 : EndText = "" : DispatchPinEvent "vc_ball_end_done", Null
+	EndStep = 0 : EndText = "" : EndRan = True : DispatchPinEvent "vc_ball_end_done", Null
 End Sub
+
+Function OnBallEnded(args)      'GLF waits another second before the next ball. After the steps above the ball has long settled, so this cuts it short
+	If EndRan Then If RemoveDelay("end_of_ball_delay") Then SetDelay "end_of_ball_delay", "EndOfBallNextPlayer", Null, END_NEXT
+	EndRan = False
+End Function
 
 Function EndScore               'the score to show: the bonus runs into it during step 4
 	EndScore = EndFrom + EndPoints
@@ -2802,7 +2851,7 @@ End Function
 '   The mine goes dark after a drain
 '*****************************************
 ' While the bonus counts, the table shuts down in POWER_BANDS sections, from the back wall to the flippers. Each section stutters like
-' failing power and goes dark; the last one goes out as the bonus has counted into the score. Every light, spire zone and small crystal
+' failing power and goes dark; the last one goes out just after the bonus has counted into the score. Every light, spire zone and small crystal
 ' belongs to the section it is in; the mine lamps go with what they shine on. The multiplier inserts wait until the bonus counts, and
 ' with an extra ball Shoot Again flashes in the dark. Holding both flippers to skip the count lets the rest go out quickly.
 ' The lights come back with the next ball (PowerOn, then NewBall), or with the light show after the last ball.
@@ -2835,7 +2884,7 @@ End Sub
 PowerAdd ShotLights, 0 : PowerAdd CartLights, 0 : PowerAdd DigLights, 0 : PowerAdd BonusLights, 2 : PowerAdd LaneLights, 0
 PowerAdd FluxLights, 0 : PowerAdd GemLights, 0 : PowerAdd MinerLights, 0 : PowerAdd GI, 0
 PowerPlace ShootAgain, ShootAgain.Y, 3
-PowerAdd Array(LampDark, LampGlass, LampFlame, CaveGlow, RushGlow, CaptiveGlow, MagnetGlow, FluxWell, StrikerGlow, _
+PowerAdd Array(LampDark, LampSpinL, LampSpinR, LampGlass, LampFlame, CaveGlow, RushGlow, CaptiveGlow, MagnetGlow, FluxWell, StrikerGlow, _
 	PistonGlowL, PistonGlowR, SpireL_Glow, SpireC_Glow, SpireR_Glow, Lanterns, GIViolet, GIWarm), 0
 PowerSpire "L", 557 : PowerSpire "C", 262 : PowerSpire "R", 296
 PowerPlace Spot1, 880, 0 : PowerPlace Spot2, 550, 0 : PowerPlace Spot3, 1090, 0 : PowerPlace Spot4, 1110, 0 : PowerPlace Spot5, 330, 0
@@ -2860,7 +2909,7 @@ End Sub
 
 Sub GIWarm_Timer
 	Dim i, t, k
-	If EndHoldL And EndHoldR And EndStep > 0 And EndStep < 6 Then         'the count is skipped: the rest goes quickly
+	If EndHoldL And EndHoldR And EndStep > 0 Then         'the count is skipped: the rest goes quickly
 		k = 0
 		For i = 0 To POWER_BANDS - 1
 			If PowerAt(i) > GameTime + 100 * k Then PowerAt(i) = GameTime + 100 * k : k = k + 1
@@ -2959,6 +3008,31 @@ Sub RightInlane_Hit : Lane_Rolled "RightInlane" : End Sub
 Sub SwLeftOutlane_Hit : Lane_Rolled "LeftOutlane" : OutlaneRolled "left" : End Sub
 Sub SwRightOutlane_Hit : Lane_Rolled "RightOutlane" : OutlaneRolled "right" : End Sub
 Function BallAtPlunger : BallAtPlunger = (SwShooterLane.BallCntOver > 0) : End Function    'its Hit event belongs to GLF
+
+' The white light in the plunger lane: it blinks while a ball waits at the plunger, and fast for a while after a ball is saved, as the
+' saved ball goes back in. Off otherwise. While nobody plays it belongs to the light show.
+Const PLUNGE_SAVED_MS = 3000
+Const PLUNGE_BLINK = 400
+Const PLUNGE_FAST = 90
+Dim PlungeSaved, PlungeWas : PlungeSaved = 0 : PlungeWas = -1
+PlungeLamp.TimerInterval = 50 : PlungeLamp.TimerEnabled = True
+Sub PlungeLamp_Timer
+	Dim now
+	If Not GlfLoaded Then Exit Sub
+	If Not glf_gameStarted Then PlungeWas = -1 : Exit Sub
+	now = 0
+	If GameTime < PlungeSaved Then
+		now = 2
+	ElseIf BallAtPlunger And Not glf_gameTilted Then
+		now = 1
+	End If
+	If PowerOff Then now = 0
+	If now = PlungeWas Then Exit Sub
+	PlungeWas = now
+	If now = 0 Then PlungeLamp.State = 0 : Exit Sub
+	If now = 2 Then PlungeLamp.BlinkInterval = PLUNGE_FAST Else PlungeLamp.BlinkInterval = PLUNGE_BLINK
+	PlungeLamp.State = 2
+End Sub
 
 ' Hooks for the rules. The orbits and the upper loop go past a spinner, which counts towards the gems instead.
 Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : AddScore PTS_SHOT : GemShot 0 : ModeShot 0 : End Sub
@@ -3259,11 +3333,14 @@ End Sub
 Sub Spinner001_Spin : SpinnerClick Spinner001, 0 : End Sub
 Sub Spinner002_Spin : SpinnerClick Spinner002, 1 : End Sub
 Const SpinVolume = 1            'how loud the click of a spinner is, 0 to 1
+Const SPIN_FLASH = 70           'how long the flame under a spinner lights up with every turn, in milliseconds
+Dim SpinFlames : SpinFlames = Array(LampSpinL, LampSpinR)         'the round flame inserts under the spinners: they charge the lantern
 Sub SpinnerClick(s, n)
 	AddScore PTS_SPIN
 	If GameTime - SpinLast(n) > 1500 Then GemTick         'once for a pass through the lane
 	SpinLast(n) = GameTime
 	LampCharge
+	If BallLive And Not PowerOff Then SpinFlames(n).Duration 1, SPIN_FLASH, 0
 	PlaySound "fx_spinner", 0, SpinVolume, AudioPan(s), 0.25, 0, 0, 1, AudioFade(s)
 End Sub
 

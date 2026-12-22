@@ -50,20 +50,20 @@ Sub PT
 				PTCheck PTBandDark(0) = False Or PTdark(0) > 0, "the top goes first"
 				PTCheck GIWarm.State > 0, "the lower table is still lit half a second in"
 			End If
-			If EndStep = 6 And PTt = 0 Then PTt = GameTime + 300 : Exit Sub      'the last lights are a moment late
+			If EndStep = 6 And PTt = 0 Then PTt = GameTime + END_LAST + 300 : Exit Sub      'the last lights are a moment late
 			If EndStep = 6 Then
 				order = True
 				For k = 1 To 5 : If PTdark(k) < PTdark(k - 1) Or PTdark(k) = 0 Then order = False
 				Next
 				Debug.Print "PT sections dark at " & PTdark(0) & " " & PTdark(1) & " " & PTdark(2) & " " & PTdark(3) & " " & PTdark(4) & " " & PTdark(5) & " ms"
 				PTCheck order And PTdark(0) > 0, "they go out from the top down"
-				PTCheck Abs(PTdark(5) - PTlen) < 150, "the last one as the bonus has counted (" & PTdark(5) & " of " & PTlen & ")"
+				PTCheck Abs(PTdark(5) - PTlen) < 150, "the last one just after the bonus has counted (" & PTdark(5) & " of " & PTlen & ")"
 				PTStep 3, 0
 			End If
 		Case 3
 			If EndStep = 0 Then PTCheck ShootAgain.State = 0, "Shoot Again stays dark without an extra ball" : PTStep 4, 0
 		Case 4
-			If Not PowerOff Then PTStep 5, 600 : Exit Sub
+			If Not PowerOff Then Debug.Print "PT the light is back " & (GameTime - PTdrain) & " ms after the drain, " & (GameTime - PTdrain - PTdark(5)) & " ms after the last light went out" : PTStep 5, 600 : Exit Sub
 			For k = 0 To 5 : If Not PTBandDark(k) Then PTCheck False, "section " & k & " lit before the next ball"
 			Next
 		Case 5

@@ -1,4 +1,5 @@
-"""The lantern in the middle of the playfield: its print, and its inserts (glass, flame, TOO DARK beside it).
+"""The lantern in the middle of the playfield: its print, and its inserts (glass, flame, TOO DARK beside it). The spinners charge it, so
+both spinner blades show a lantern, lit (Spinner_Lantern), and a round flame insert lies under each spinner and flashes as it turns.
 
     uv run --with numpy --with pillow --with scipy art/playfield/lantern.py      makes art/props/lantern.png and its parts, meshes and pictures in table/ again
 
@@ -15,7 +16,11 @@ RAW, CUT = HERE.parent / "raw" / "set5" / "lantern.png", HERE.parent / "props" /
 LEAN = 0                                            # degrees clockwise: it stands straight above the carts
 MIDDLE, TOP, HEIGHT = 437, 922, 310                 # where the lantern stands, in table units: the middle of its glass, its top, its height
 # TOO DARK, to the right of the lantern: x, y, radius, corners, text or number of flames, color
-SIGNS = {"LampDark": (544, 1096, 24, 4, "TOO\nDARK", (255, 40, 30))}
+# LampSpinL and LampSpinR: a flame under each spinner, the size of the multiplier inserts. The left one lies just past its spinner (the
+# left orbit's arrow ends right under it), the right one just before it.
+SIGNS = {"LampDark": (544, 1096, 24, 4, "TOO\nDARK", (255, 40, 30)),
+         "LampSpinL": (137.5, 872, 18, 40, 1, (255, 140, 20)), "LampSpinR": (582.5, 318, 18, 40, 1, (255, 140, 20))}
+SPINNERS = ("Spinner001", "Spinner002")
 FLAME = (0, 8)                                      # from the middle of the glass to the middle of the flame
 
 def sign(name, grow=0):
@@ -142,6 +147,32 @@ def add(name, middle, shape, half, color, insert, lit, z=0.0):
     gems.mesh(TABLE / "meshes" / f"{name}_Lit.glb", square, [uv(p) for p in square], .55 + z)
     return names + [name, f"{name}_Lit"]
 
+def blade():
+    """Both faces of a spinner blade, one above the other in the picture: a Midjourney lantern (art/raw/set1/cut/props2_5), its pale
+    glass lit warm, with the keyline of the inserts, in a warm glow on dark. Bright and outlined, so it reads at a distance."""
+    import targets
+    face = np.full((512, 1024, 3), np.array(targets.PLATE) / 255, np.float32)
+    Y, X = np.mgrid[:512, :1024]
+    face += np.exp(-np.hypot((X - 512) / 1.9, Y - 270) / 120)[..., None] * .8 * np.array((1.0, .52, .14))
+    pic = targets.piece("props2_5", 0, 360, 500)
+    rgb, a = pic[..., :3], pic[..., 3:]
+    pale = np.clip((rgb.min(-1) - .55) / .25, 0, 1) * np.clip(1 - (rgb.max(-1) - rgb.min(-1)) / .25, 0, 1)
+    pale[:120] = 0                                                  # not the ring on top
+    warm = np.array((1.0, .80, .42)) + (rgb.mean(-1, keepdims=True) - .75) * .6
+    pic[..., :3] = rgb * (1 - pale[..., None]) + np.clip(warm, 0, 1) * pale[..., None]
+    left = 512 - 180
+    part = face[6:506, left:left + 360]
+    face[6:506, left:left + 360] = part * (1 - a) + pic[..., :3] * a
+    out = np.concatenate([face, face])
+    save("Spinner_Lantern", out)
+    read = lambda n: json.loads((TABLE / "parts" / f"{n}.json").read_text(encoding="utf-8"))
+    for n in SPINNERS:
+        part = read(n)
+        part["image"] = "Spinner_Lantern"
+        (TABLE / "parts" / f"{n}.json").write_text(json.dumps(part, indent=2), encoding="utf-8", newline="\n")
+    (TABLE / "images" / "Spinner_Lantern.json").write_text(json.dumps({"$type": "image", "import_path": "", "width": 1024, "height": 1024,
+                                                                         "alpha_test": 1.0, "opaque": True}, indent=2), encoding="utf-8", newline="\n")
+
 def make():
     from PIL import Image, ImageDraw, ImageFont
     from scipy.ndimage import gaussian_filter, map_coordinates
@@ -149,6 +180,7 @@ def make():
     middle, outline = glass_outline(glass, box, scale, left)
     cut = np.dstack([np.where(glass[..., None], .09, im), alpha])[box[1]:box[3], box[0]:box[2]]
     Image.fromarray((np.clip(cut, 0, 1) * 255 + .5).astype(np.uint8)).save(CUT, optimize=True)
+    blade()
     names = []
 
     X, Y = grid(middle, 95)                         # the glass: the painted one, in the dark and lit from inside

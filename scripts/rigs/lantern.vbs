@@ -1,5 +1,6 @@
 ' Lets the lantern burn down to nothing, and charges it again with both spinners: score bonus, TOO DARK, general illumination, modes.
-Dim PTstate, PTt, PTbad, PTb, PTpts, PTfrom, PTlamp
+Dim PTstate, PTt, PTbad, PTb, PTpts, PTfrom, PTlamp, PTflameL, PTflameR
+PTflameL = False : PTflameR = False
 PTstate = "lane" : PTt = 0 : PTbad = 0
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
@@ -20,16 +21,21 @@ End Sub
 Sub PT
 	Dim i
 	If PTstate = "done" Then Exit Sub
+	If LampSpinL.State > 0 Then PTflameL = True
+	If LampSpinR.State > 0 Then PTflameR = True
 	If GameTime > 110000 Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If Not PTReady Then Exit Sub
-	If PTstate <> "lane" And PTstate <> "left" And PTstate <> "right" Then PTHold
+	If PTstate <> "lane" And PTstate <> "plunger" And PTstate <> "left" And PTstate <> "right" Then PTHold
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "lane"
 			If Not BallAtPlunger Then Exit Sub
 			PTCheck LampLevel = LAMP_START And PTNear(GIWarm.State, GI_DARKEST + (1 - GI_DARKEST) * 0.7) And PTNear(gi1.State, GIWarm.State), "starts at " & LampLevel & " and waits at the plunger, light " & GIWarm.State
-			PTHold : PTTo "burn", 1000
-		Case "burn" : PTfrom = GameTime : PTlamp = LampLevel : PTTo "burned", 9000
+			PTTo "plunger", 300
+		Case "plunger"
+			PTCheck PlungeLamp.State = 2 And PlungeLamp.BlinkInterval = PLUNGE_BLINK, "the plunger lane light blinks while the ball waits: " & PlungeLamp.State & " " & PlungeLamp.BlinkInterval & " " & BallAtPlunger
+			PTHold : PTTo "burn", 1000 : PTflameL = False : PTflameR = False      'the light show before the game lit them
+		Case "burn" : OnBallSaved Array("test") : PlungeLamp_Timer : PTCheck PlungeLamp.State = 2 And PlungeLamp.BlinkInterval = PLUNGE_FAST, "and flashes fast after a save" : PlungeSaved = 0 : PTfrom = GameTime : PTlamp = LampLevel : PTTo "burned", 9000
 		Case "burned"
 			PTCheck PTNear(PTlamp - LampLevel, (GameTime - PTfrom) / 1000 / LAMP_SECONDS), "burns " & Round(PTlamp - LampLevel, 3) & " in " & (GameTime - PTfrom) & " ms"
 			PTCheck PTPoints(1000) = 1000 And ModeMayStart, "normal points, modes may start"
@@ -52,10 +58,11 @@ Sub PT
 		Case "back"
 			PTCheck LampFlame_Lit.Opacity < 180, "and settles again"
 			PTCheck ModeMayStart And LampDark.State = 0 And ShotLeftOrbit.State = 0 And Not LampOut, "back after six"
-			PTSet 0.3 : PTlamp = 0.3 : PTShoot 148, 985, -5, -40 : PTTo "left", 1500
-		Case "left" : PTCheck LampLevel > 0.32, "the left spinner charges it from 0.3 to " & Round(LampLevel, 2) : PTSet 0.3 : PTShoot 600, 420, -4, -30 : PTTo "right", 1500
+			PTCheck Not PTflameL And Not PTflameR, "the flames under the spinners are dark" : PTSet 0.3 : PTlamp = 0.3 : PTShoot 148, 985, -5, -40 : PTTo "left", 1500
+		Case "left" : PTCheck LampLevel > 0.32, "the left spinner charges it from 0.3 to " & Round(LampLevel, 2) : PTCheck PTflameL And Not PTflameR And LampSpinL.State = 0, "its flame flashed, and is dark again" : PTSet 0.3 : PTShoot 600, 420, -4, -30 : PTTo "right", 1500
 		Case "right"
 			PTCheck LampLevel > 0.32, "the right spinner from 0.3 to " & Round(LampLevel, 2)
+			PTCheck PTflameR And LampSpinR.State = 0, "its flame flashed, and is dark again"
 			SetPlayerState "said_VO_Lantern", 1 : SetPlayerState "said_VO_LanternAgain", 0 : SetPlayerState "lamp_up", 0 : PTSet 0.6 : PTTo "up", 400
 		Case "up"
 			PTCheck CLng(GetPlayerState("lamp_up")) = 1 And CLng(GetPlayerState("said_VO_LanternAgain")) = 0, "filled up again after the first callout, and nothing said yet"

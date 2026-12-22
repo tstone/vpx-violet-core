@@ -253,6 +253,39 @@ reverb = 0.15
 tail = 1.2
 fade = 0.1
 
+# The story of the crystals, told a piece at a time: VO_Story1 at 3 gems, 2 at 6 gems, 3 at the second white arrow, 4 when a crystal mode starts
+[[clips]]
+name = "VO_Story"
+raw = "story-feed1.mp3"
+cuts = [[0.0, 4.36]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "story-feed2.mp3"
+cuts = [[0.0, 7.08]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "story-feed3.mp3"
+cuts = [[0.0, 6.19]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "story-feed4.mp3"
+cuts = [[0.0, 4.36]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
 [[clips]]
 name = "VO_GemRush"
 raw = "gem-rush-grab-em-all.mp3"
@@ -296,6 +329,14 @@ raw = "liecio-collect-points-190037.mp3"
 cuts = [[0.0, 0.65]]
 reverb = 0.5
 tail = 2.0
+
+[[clips]]
+name = "SFX_Saved"
+raw = "universfield-level-up-05-326133.mp3"
+cuts = [[0.0, 1.32]]
+reverb = 0.3
+tail = 1.5
+fade = 0.3
 
 [[clips]]
 name = "SFX_Switchback"

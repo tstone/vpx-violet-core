@@ -494,7 +494,7 @@ def main():
     s.add_argument("--force", action="store_true", help="go ahead even if table/ has uncommitted changes")
     s = add("test", test, "play a copy with a scripted ball and check where it went")
     s.add_argument("rig", nargs="?", default="plunge", help="a ball test from scripts/rigs (default: plunge)")
-    s.add_argument("--seconds", type=int, default=100, help="give up after this long")
+    s.add_argument("--seconds", type=int, default=160, help="give up after this long")
     s = add("capture", capture, "save a picture of the table to dist/shots/")
     s.add_argument("name", nargs="?", default="table", help="file name for the picture")
     for key in ("view-z", "view-y", "fov", "inclination"):

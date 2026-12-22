@@ -20,12 +20,12 @@ once all three crystals are done (up to 5X), a wizard mode, and an energy multib
 | **Lit** | Shoot here. What you have hit goes dark |
 | Red | Always bad: TOO DARK |
 | White arrows | Arrows to shoot for, to light a crystal |
-| White circle | Your ball: Shoot Again and ball save |
+| White circle and light | Your ball: Shoot Again and ball save. The light in the plunger lane blinks while a ball waits there, and fast after a ball save |
 | Warm white diamonds | In the outlanes: an outlane save is lit |
 | Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 5X, the playfield multiplier (5X in teal: the Flux Well) |
 | Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: a full cart waits there. In a cart run: its moving shot |
 | Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
-| Orange gold | The lantern: how full it is, and the arrows that flash when it needs light |
+| Orange gold | The lantern: how full it is, the arrows that flash when it needs light, and the flames under the spinners, which flash as they charge it |
 | Green | What brings gems: D-I-G and the stamp mill. The left ramp flashing green: a switchback is on |
 
 An arrow that means more than one thing takes turns between the colors.
@@ -120,7 +120,7 @@ and its start lights up once the multiball is over.
 ## The lantern
 
 The lantern in the middle burns down while the ball is in play, and the general lighting and the spotlights dim with it.
-**Either spinner charges it**, and it flares up with every turn. Every player has their own lantern, and it carries over from ball to ball.
+**Either spinner charges it**: both carry the lantern on their blades, the flame under the spinner flashes, and the lantern flares up with every turn. Every player has their own lantern, and it carries over from ball to ball.
 
 The fuller it is, the sooner new gems come.
 
@@ -148,7 +148,7 @@ to collect it. Those inserts only ever show gems; when the captive ball's has th
 **Where gems come from**
 
 - Every player starts the game with two.
-- Knocking down **D-I-G** gives 3 (its letters are lit green, and each goes dark when its target is down).
+- Knocking down **D-I-G** gives 3: the pickaxe, shovel and rope targets (their letters are lit green, and each goes dark when its target is down).
 - Every few switch hits: slings, targets, lanes and shots. A spinner counts once each time the ball goes through its lane. How
   many hits depends on the lantern, see above.
 - There is always one: when you collect the last gem, a new one lights at once.

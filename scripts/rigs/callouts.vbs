@@ -64,6 +64,7 @@ Sub PT
 				PTn = PTn + GemN(PTi) : If GemN(PTi) > 0 Then PTc = PTc Or CLng(2 ^ GemColor(PTi))
 			Next
 			PTCheck PTn = 3 And PTc = 7 And GemN(START_GEM) = 1, "the game starts with three gems, one of each color, one on the left ramp: " & PTn & " gems, colors " & PTc & ", ramp " & GemN(START_GEM)
+			For PTi = 1 To 4 : SetPlayerState "said_story" & PTi, 1 : Next      'the story is checked at the end
 			IntroHits = 0 : IntroPlay = INTRO_WAIT_MS : PTTo "nohits", 1500
 		Case "nohits"
 			PTCheck PTsaid = "", "after " & INTRO_WAIT_MS & " ms of play but no switch hits, not yet what the game is about: " & PTsaid
@@ -111,6 +112,26 @@ Sub PT
 		Case "modes"
 			PTCheck PTsaid = "VO_ModeDone1 VO_ModeDone2 VO_ExtraBall1 ", "the first two modes a player finishes, in order, a late one in the middle is dropped, and the second gives an extra ball: " & PTsaid
 			PTCheck CLng(GetPlayerState("extra_balls")) = 2, "the second crystal gives an extra ball"
+			For PTi = 1 To 4 : SetPlayerState "said_story" & PTi, 0 : Next
+			SetPlayerState "gems_game", 0 : MinerOn = True : GemsGot STORY_GEMS : PTTo "story0", 3000
+		Case "story0"
+			PTCheck PTsaid = "", "the story waits out a multiball: " & PTsaid
+			MinerOn = False : PTTo "story1", 4500
+		Case "story1"
+			PTCheck PTsaid = "VO_Story1 ", "then the first piece of the story, at " & STORY_GEMS & " gems: " & PTsaid
+			GemsGot CRYSTAL_GEMS - STORY_GEMS : PTTo "story2", 7500
+		Case "story2"
+			PTCheck PTsaid = "VO_Story2 ", "the second at " & CRYSTAL_GEMS & ": " & PTsaid
+			SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 0 : ModeShot 0 : PTTo "story2b", 2000
+		Case "story2b"
+			PTCheck PTsaid = "", "nothing at the first white arrow: " & PTsaid
+			ModeShot 2 : PTTo "story3", 6500
+		Case "story3"
+			PTCheck PTsaid = "VO_Story3 ", "the third at the second white arrow: " & PTsaid
+			SetPlayerState "lamp", 1 : SetPlayerState "lamp_out", 0 : ModeShot 3
+			ModeShot Array(1, 5, 6)(NextCrystal) : PTTo "story4", 5500
+		Case "story4"
+			PTCheck PTsaid = "VO_Story4 " And ModeNow >= 0, "the fourth as the crystal starts: " & PTsaid & ", crystal " & ModeNow
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub
