@@ -128,8 +128,10 @@ Sub PT
 			PTpts = GetPlayerState("score") : LoopShot : ArrowsShow
 			PTCheck LoopN = 2 And GetPlayerState("score") - PTpts = WithX(LOOP_PTS(2)) And Arrows(2).BlinkInterval = LOOP_BLINK(2), "the second pays and flashes faster: " & Arrows(2).BlinkInterval
 			LoopShot : LoopShot : PTpts = GetPlayerState("score") : LoopShot
-			PTCheck LoopN = 0 And GetPlayerState("score") - PTpts = WithX(LOOP_PTS(5)), "the fifth completes the switchback: " & LoopN
-			LoopShot : LoopUntil = GameTime - 1 : LoopTick : ArrowsShow
+			PTCheck LoopN = 5 And GetPlayerState("score") - PTpts = WithX(LOOP_PTS(5)), "the fifth pays the most: " & LoopN
+			PTpts = GetPlayerState("score") : LoopShot : LoopShot : ArrowsShow
+			PTCheck LoopN = 7 And GetPlayerState("score") - PTpts = 2 * WithX(LOOP_PTS(5)) And Arrows(2).State = 2 And Arrows(2).BlinkInterval = LOOP_BLINK(5), "and so do the sixth and seventh, with the arrow still flashing: " & LoopN
+			LoopUntil = GameTime - 1 : LoopTick : ArrowsShow
 			PTCheck LoopN = 0 And Arrows(2).BlinkInterval = 220, "and it stops after " & LOOP_MS & " ms without a loop"
 			PTClear : PTTo "carts", 0
 		Case "carts"

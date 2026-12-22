@@ -2434,25 +2434,24 @@ Sub ModeShow                    'the multiplier, with the next X flashing while 
 End Sub
 
 ' The switchback: the left ramp, which the upper flipper shoots and which brings the ball back to it. The first one makes its arrow flash slowly in green, white when it has no other color. Every next one
-' within LOOP_MS pays LOOP_PTS and makes it flash faster. The LOOP_MAX-th completes it, and it starts again. It stops when LOOP_MS pass
+' within LOOP_MS pays LOOP_PTS and makes it flash faster. From the LOOP_MAX-th on they all pay the same, the most. It stops when LOOP_MS pass
 ' without a loop, at the end of the ball, and in a cart run.
 Const LOOP_MS = 4000            'the ball is back at the upper flipper about 1.6 s after the switch
 Const LOOP_MAX = 5
-Const LOOP_CLIPS = 0            'VO_Switchback clips, said when it is complete: one more for every recording added to sounds/clips.toml
+Const LOOP_CLIPS = 0            'VO_Switchback clips, said at the LOOP_MAX-th: one more for every recording added to sounds/clips.toml
 Dim LOOP_PTS, LOOP_BLINK, LoopN, LoopUntil
-LOOP_PTS = Array(0, 0, 1000000, 2000000, 3000000, 5000000)    'for loop number 2 to 5
-LOOP_BLINK = Array(220, 450, 320, 210, 130)                    'how fast the arrow flashes after 1 to 4 loops
+LOOP_PTS = Array(0, 0, 1000000, 2000000, 3000000, 5000000)    'for loop number 2 to 5, and the last one for every loop after that
+LOOP_BLINK = Array(220, 450, 320, 210, 130, 100)               'how fast the arrow flashes after 1 to 5 loops, and more
 LoopN = 0 : LoopUntil = 0
+Function LoopStep : LoopStep = LoopN : If LoopN > LOOP_MAX Then LoopStep = LOOP_MAX
+End Function
 Sub LoopShot
 	If Not BallLive Or RunOn Then Exit Sub
 	LoopTick
 	LoopN = LoopN + 1 : LoopUntil = GameTime + LOOP_MS
 	If GameTime >= GemSoundEnd Then PlayClip 10, "SFX_Switchback", 1, SwitchbackVolume, 0      'not over a gem's sound
-	If LoopN >= 2 Then AddScore LOOP_PTS(LoopN) : GameMessageNext "SWITCHBACK " & LoopN & "  " & ScoreString(WithX(LOOP_PTS(LoopN)))
-	If LoopN >= LOOP_MAX Then
-		LoopN = 0
-		If LOOP_CLIPS > 0 Then Callout "VO_Switchback", LOOP_CLIPS, 2500, 0
-	End If
+	If LoopN >= 2 Then AddScore LOOP_PTS(LoopStep) : GameMessageNext "SWITCHBACK " & LoopN & "  " & ScoreString(WithX(LOOP_PTS(LoopStep)))
+	If LoopN = LOOP_MAX And LOOP_CLIPS > 0 Then Callout "VO_Switchback", LOOP_CLIPS, 2500, 0
 End Sub
 Sub LoopTick : If LoopN > 0 And (GameTime > LoopUntil Or RunOn) Then LoopN = 0
 End Sub
@@ -2726,7 +2725,7 @@ Sub ArrowsShow
 			If ArrowSlots = 1 And ArrowSlot(0) = WHITE Then ArrowSlots = 0
 			ArrowAdd GREEN
 			If how < 2 Then how = 2
-			rate = LOOP_BLINK(LoopN)
+			rate = LOOP_BLINK(LoopStep)
 		End If
 		If RunOn Then
 			ArrowSlots = 0 : how = 0

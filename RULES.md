@@ -213,9 +213,9 @@ the arrow flash faster:
 | 2nd | 1,000,000 |
 | 3rd | 2,000,000 |
 | 4th | 3,000,000 |
-| 5th | 5,000,000, and the switchback is complete |
+| 5th and every one after it | 5,000,000 |
 
-After the 5th, or 4 seconds without a ramp, it starts again from the first. It stops at the end of the ball and during a cart run.
+It goes on for as long as you keep looping. After 4 seconds without a ramp it starts again from the first. It stops at the end of the ball and during a cart run.
 
 ## Stamp mill
 
@@ -247,7 +247,7 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Shipping a cart (its last run shot) | 20,000,000 |
 | Gem in a gem rush | 2,000,000 |
 | Gem combo (3 gems within 8 seconds) | 3,000,000 |
-| Switchback, ramps 2 to 5 | 1,000,000, 2,000,000, 3,000,000, 5,000,000 |
+| Switchback, ramps 2 to 5 | 1,000,000, 2,000,000, 3,000,000, 5,000,000, and 5,000,000 for every one after that |
 | Shot of a crystal mode | 3,000,000 and up, see above |
 | Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
 | Stamp mill | 3,000,000 |
