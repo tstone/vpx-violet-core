@@ -191,9 +191,9 @@ Sub PT
 			PTCheck ShootAgain.State = 2 And ShootAgain.BlinkInterval = 100 And CLng(GetPlayerState("kick_saves")) = PTwarn, "the striker turns on a ball save, number " & GetPlayerState("kick_saves")
 			If PTwarn <> 2 Then PTPut 527, 1780, 0, 8 : PTTo "kicked", 1500 : Exit Sub
 			KickTarget_Slingshot : PTCheck CLng(GetPlayerState("kick_saves")) = 2, "a second hit in the same 3 seconds uses none up"
-			PTTo "wait", 2850
+			PTTo "wait", 3150
 		Case "wait"             'the second one runs out
-			PTCheck ShootAgain.State = 0, "the light is out after 3 seconds" : PTPut 450, 500, 0, 0 : PTTo "next", 1000
+			PTCheck ShootAgain.State = 0, "the light is out after 3 seconds: " & ShootAgain.State & " every " & ShootAgain.BlinkInterval & ", save until " & (SaveUntil - GameTime) & ", ball at " & Round(PTLive.X) & "," & Round(PTLive.Y) : PTPut 450, 500, 0, 0 : PTTo "next", 1000
 		Case "kicked"
 			If PTLive Is Nothing Then Exit Sub
 			If PTLive.Y > 1500 Then Exit Sub

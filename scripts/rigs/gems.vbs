@@ -180,7 +180,7 @@ Sub PT
 			RunStop : SetPlayerState "travel0", 0 : SetPlayerState "ship0", 0 : SetPlayerState "ship1", 0 : SetPlayerState "ship2", 0
 			PTpts = GetPlayerState("score") : CartShip 0
 			PTCheck CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") = PTpts + PTS_SHIP, "shipping empties the cart and pays " & PTS_SHIP
-			PTCheck ShipGlow > 0, "and the cart over the hoist glows teal"
+			PTCheck ShipGlow > 0, "and the cart at the back left glows teal"
 			PTCheck PTNum("extra_balls") = 1, "the first cart that ships gives an extra ball"
 			CartShip 0 : PTCheck PTNum("extra_balls") = 1, "and only the first one"
 			SetPlayerState "ship0", 1 : SetPlayerState "ships", 1 : SetPlayerState "ships_ball", 1 : SetPlayerState "extra_balls", 0 : ShootAgainRest

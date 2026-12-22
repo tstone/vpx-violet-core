@@ -1,7 +1,7 @@
-' Put in front of every ball test: starts a game and hands over the ball in play. No ball save, no modes, no light shows, no show at the
+' Put in front of every ball test: starts a game and hands over the ball in play. No ball save, no modes, no skill shots, no light shows, no show at the
 ' end of a ball, and balls for as long as the test runs.
 Dim PTgoNext, PTsettled
-PTgoNext = 0 : PTsettled = False : BallSaveSeconds = 0 : BallEndShow = False : ModesOn = False : GemFlashes = 0 : ShowMs = 0
+PTgoNext = 0 : PTsettled = False : BallSaveSeconds = 0 : BallEndShow = False : ModesOn = False : SkillShots = False : GemFlashes = 0 : ShowMs = 0
 CreateGlfInput 99        'GLF only takes numbers later that it has seen before it starts
 Function PTLive         'the ball in play: not the captive pair, and not under the apron
 	Dim b

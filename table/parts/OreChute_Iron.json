@@ -19,12 +19,12 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "SlingCart_Rock",
+  "image": "OreChute_Iron",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",
   "physics_material": "",
-  "material": "Rough Rock",
+  "material": "Dark Iron",
   "normal_map": "",
   "object_space_normal_map": false,
   "overwrite_physics": true,
@@ -53,9 +53,9 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 210.0,
-    "y": 1608.0,
-    "z": 53.0,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": true,
-  "mesh": "meshes/SlingCart_Rock.glb"
+  "mesh": "meshes/OreChute_Iron.glb"
 }

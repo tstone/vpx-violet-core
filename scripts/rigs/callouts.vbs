@@ -1,5 +1,6 @@
 ' Checks the callouts: one at the start of a game, what the game is about once the ball has been played a while, the others once per player, never two at a time, and the music goes down under them.
-Dim PTstate, PTt, PTbad, PTb, PTsaid, PTwas, PTlow, PTover, PTn, PTc, PTi
+Dim PTstate, PTt, PTbad, PTb, PTsaid, PTwas, PTlow, PTover, PTn, PTc, PTi, PTspires
+PTspires = ""
 PTstate = "start" : PTt = 0 : PTbad = 0 : PTsaid = "" : PTwas = 0 : PTlow = 1 : PTover = 0
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
@@ -49,6 +50,7 @@ Sub PT
 		PTwas = CalloutEnd : PTsaid = PTsaid & SfxName & " "
 	End If
 	If MusicNow <> "" And MusicDuck < PTlow Then PTlow = MusicDuck
+	If SpiresFlash > 0 And InStr(PTspires, SpireL_T.State & SpireC_B.State & SpireR_M.State) = 0 Then PTspires = PTspires & SpireL_T.State & SpireC_B.State & SpireR_M.State & " "
 	If Not PTReady Then Exit Sub
 	If PTstate <> "start" Then
 		Set PTb = PTLive : PTb.X = 450 : PTb.Y = 700 : PTb.Z = 25 : PTb.VelX = 0 : PTb.VelY = 0 : PTb.VelZ = 0
@@ -107,9 +109,10 @@ Sub PT
 			PTCheck PTsaid = "VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = 1, "an extra ball: " & PTsaid
 			PTCheck PTover = 0, "never two at a time"
 			For PTi = 1 To 7 : SetPlayerState "said_story" & PTi, 0 : Next
-			SetPlayerState "gems_game", 0 : SetPlayerState "lamp", 1 : GemsGot CRYSTAL_GEMS : PTTo "story1", 6500
+			SetPlayerState "gems_game", 0 : SetPlayerState "lamp", 1 : GemsGot CRYSTAL_GEMS : PTspires = "" : PTTo "story1", 6500
 		Case "story1"
 			PTCheck PTsaid = "VO_Story1 ", "the first piece of the story, at " & CRYSTAL_GEMS & " gems: " & PTsaid
+			PTCheck InStr(PTspires, "000") > 0 And InStr(PTspires, "111") > 0 And SpiresFlash = 0 And SpireL_T.State = 1 And SpireC_T.State = 1 And SpireR_T.State = 1, "with it all three spires flash together, and then stay lit again: " & PTspires
 			SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 0 : ModeShot 0 : PTTo "story2a", 2000
 		Case "story2a"
 			PTCheck PTsaid = "", "nothing at the first white arrow: " & PTsaid

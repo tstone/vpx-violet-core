@@ -134,7 +134,7 @@ if VAR=='B':
     tnt=lambda x,f:img('new10_5' if 0 else TN,x,1902,94,-12 if f else 12,f,None,'style="filter:brightness(1.35) saturate(1.1)"')
     TN=next(n for n in('new9_2',) if n in I); lanes+=G('ds',tnt(357,True)+tnt(517,False))
 sign=board('keepout',437,1758,0)
-# on-theme shot markers: rope at the shaft, pick axe at the left ramp, rock spill and shovel at the center orbit, steel beams at the right lane
+# on-theme shot markers: rope at the shaft, rock spill and shovel at the center orbit, steel beams at the right lane
 def beam(x,y,l,rot,w=17):
     t=img('props1_2',0,0,w*1.5,0,False,l*1.1,'style="filter:grayscale(1) brightness(3.1) contrast(.85)"'); h=l/2; k=w/2
     riv=''.join(f'<circle cx="{a}" cy="{b:.0f}" r="1.9" fill="#aab2c2" stroke="{INK}" stroke-width="1.3"/>' for a in(-k+3.4,k-3.4) for b in np.linspace(-h+9,h-9,5))
@@ -151,8 +151,6 @@ def marks():
     TB='style="filter:brightness(1.7) saturate(1.1)"'
     o+=G('ds',img('new9_3',531,497,150,122,False,None,TB)+beam(716,628,128,15)+beam(735,646,112,20.5,15))
     o+=G('ds2',img('props0_6',656,686,34,-52.5,False,134,'style="filter:brightness(1.75) saturate(.95)"'))
-    ol=' '.join(f'drop-shadow({a}px {b}px 0 #0a070c)' for a,b in((2.4,0),(-2.4,0),(0,2.4),(0,-2.4)))
-    o+=G('ds',img('props0_2',520,636,122,-46,False,168,f'style="filter:brightness(1.75) saturate(.8) {ol}"'))
     return o
 KEY=os.environ.get('KEY','wb')
 def seat():

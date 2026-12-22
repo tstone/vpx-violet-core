@@ -65,28 +65,32 @@ Sub PT
 			PTCheck VeinAt = 0 And VeinLights(11).State = 0 And PTflare, "it reached the well, which flared up"
 			Set PTkeep = PTLive : PTholding = True : PTTo "lit", 600
 		Case "lit"
-			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 0 And ShotWheelL.State = 2 And ShotWheelR.State = 2 And ArrowOne(9) = GemColors(0), "only the ore cart is lit, in teal: the gems are dark"
+			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 0 And ShotWheelL.State = 2 And ShotWheelR.State = 2 And ArrowOne(9) = WHITE And ArrowOne(10) = WHITE, "only the ore cart is lit, both wheels flash white: the gems are dark"
 			PTCheck Bonus2X.State = 0 And OreLoaded And RunShot = -1, "and the X the crystal would light too"
-			OreMask = 2 : SetPlayerState "ore", 2 : PTlow = 9 : PThigh = -1 : PTfirst = GameTime + 1500 : PTTo "pulse", 0
+			PTCheck OreMask = 0, "the cart starts with no wheel hit"
+			PTlow = 9 : PThigh = -1 : PTfirst = GameTime + 1500 : PTTo "pulse", 0
 		Case "pulse"
 			If OreGlowL.State < PTlow Then PTlow = OreGlowL.State
 			If OreGlowL.State > PThigh Then PThigh = OreGlowL.State
 			If GameTime < PTfirst Then Exit Sub
-			PTCheck PTlow < 0.2 And PThigh > 0.8, "its crystals pulse: " & Round(PTlow, 2) & " to " & Round(PThigh, 2)
+			PTCheck PTlow < 0.2 And PThigh > 0.8, "its crystals flash: " & Round(PTlow, 2) & " to " & Round(PThigh, 2)
 			GemShot 0 : PTCheck RunOn, "an arrow does not finish the run"
-			PTpts = GetPlayerState("score") : PTholding = False : PTPut 594, 682, 7.5, -20.7 : PTTo "hit", 400      'a real shot at the left wheel
+			PTpts = GetPlayerState("score") : PTholding = False : PTPut 594, 682, 7.5, -20.7 : PTTo "half", 400      'a real shot at the left wheel
+		Case "half"
+			PTCheck RunOn And OreMask = 1 And OreState = 0 And OreGlowL.State = 1 And ShotWheelL.State = 1 And ShotWheelR.State = 2, "one wheel makes its half and its insert stay lit, and the run goes on: " & OreMask & " " & ShotWheelL.State & ShotWheelR.State
+			PTPut 684, 610, 10, -28 : PTTo "hit", 400       'and one at the right wheel
 		Case "hit"
 			PTholding = True
-			PTCheck Not RunOn And CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") >= PTpts + PTS_SHOT + PTS_RUN + PTS_SHIP And GetPlayerState("score") < PTpts + PTS_RUN * 2 + PTS_SHIP, "one ball at a wheel wins the first run: the cart ships, " & (GetPlayerState("score") - PTpts)
+			PTCheck Not RunOn And CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") >= PTpts + 2 * PTS_SHOT + PTS_RUN + PTS_SHIP And GetPlayerState("score") < PTpts + PTS_RUN * 2 + PTS_SHIP, "the second wheel wins the first run: the cart ships, " & (GetPlayerState("score") - PTpts)
 			PTCheck OreState > 0, "and the ore cart dumps: " & OreState
 			PTCheck RushOn And ModeNow = 0 And ModeRunning And GemN(3) = 1, "the gem rush starts, the crystal mode goes on, and the gem at that shot is not collected: " & RushOn & " mode " & ModeNow & " " & ModeRunning & " gem " & GemN(3)
 			PTCheck InStr(CalloutQueue, "VO_GemRush|") > 0 Or SfxName = "VO_GemRush1", "gem rush: " & CalloutQueue
 			PTTo "rush", 3000
 		Case "rush"
-			PTCheck OreState = 0 And OreMask = 2 And CLng(GetPlayerState("ore")) = 2, "the ore cart is back, and so is the half that was lit: " & OreState & " " & OreMask
+			PTCheck OreState = 0 And OreMask = 0 And OreGlowL.State + OreGlowR.State = 0, "the ore cart is back, and dark: " & OreState & " " & OreMask
 			PTCheck glf_BIP = 2, "a second ball: in play " & glf_BIP
 			PTCheck ShowAt = 0 And GemLights(3).State = 1 And ShotCaptive.State = 1 And Bonus2X.State = 2, "the gems from before are back, and the X of the crystal flashes again: " & ShowAt & " " & GemLights(3).State & " " & ShotCaptive.State & " " & Bonus2X.State
-			PTCheck CartShows = 1, "the crystal in the cart over the hoist flashes"
+			PTCheck CartShows = 1, "the crystal in the cart at the back left flashes"
 			PTCheck GemsLit >= 4, "new gems to grab: " & GemsLit
 			PTpts = GetPlayerState("score") : SetPlayerState "gem_n3", 1 : SetPlayerState "gem_color3", 1 : GemShot 3
 			PTCheck GetPlayerState("score") = PTpts + PTS_RUSH, "a gem pays " & PTS_RUSH & ": " & (GetPlayerState("score") - PTpts)

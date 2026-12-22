@@ -22,6 +22,7 @@ Fill every cart and activate two crystals, and the Mana Well is ready for the fi
 | White arrows | Arrows to shoot for, to light a crystal |
 | White circle and light | Your ball: Shoot Again and ball save. The light in the plunger lane blinks while a ball waits there, and fast after a ball save |
 | Warm white diamonds | In the outlanes: an outlane save is lit |
+| Cyan, flashing fast | The skill shots of a new ball |
 | Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 4X, the playfield multiplier |
 | The four bolts of the Mana Well, pulsing, and light trickling down the crack into the well | The Mother Lode is ready |
 | All three gem colors, flashing fast | The scoop: the Mother Lode starts here. In it: every shot that holds gems |
@@ -42,8 +43,23 @@ An arrow that means more than one thing takes turns between the colors.
 - **Extra balls:** one for the first cart you ship, and one for the second crystal you finish. Each comes once per game.
 - **Outlane saves:** a lit diamond in an outlane saves the next ball that goes down that outlane, and then goes dark. It stays lit
   from ball to ball until it is used, and a ball save that is on anyway goes first. The right one is lit by lighting all four
-  bolts of the Mana Well. The left one is lit by hitting the striker and dumping the ore cart, in any order.
+  bolts of the Mana Well. The left one is lit by hitting the striker and either wheel of the ore cart, in any order.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
+
+## Skill shots
+
+A new ball drops out of the helix right onto the upper flipper. Its three shots flash fast in cyan. Make one of them before the ball hits anything else:
+
+| Skill shot | When to flip | |
+|---|---|---|
+| Ore cart, either wheel | early | 5,000,000 |
+| Left ramp | a little later | 5,000,000 |
+| Upper loop | last, and it is tight | 10,000,000 |
+
+- That comes on top of what the shot pays anyway, and it still counts for everything else: its gem, a white arrow.
+- The first target, lane, slingshot, spinner or shot that the ball hits ends them all, so there is one skill shot for each ball. Missing with the upper flipper alone does not
+  end them: as long as the ball has hit nothing, you can still try for the ore cart from the lower flippers.
+- Every new ball has them, extra balls too. A saved ball gets them only if it had not hit anything yet.
 
 ## The crystals
 
@@ -79,7 +95,7 @@ again, shoot the same crystal, and you go on where you were. You can also do ano
 | Crystal | Skill | Mode | Each shot | Finished |
 |---|---|---|---|---|
 | **Left** | flow | Left orbit, hoist, right orbit and right lane are lit. Make each one once, in any order | 3,000,000 | 35,000,000 |
-| **Center** | aim | One target at a time, in this order: captive ball, Mana Well, hoist, ore cart. A wrong target does nothing. The hoist brings a load up, and one hit on either wheel dumps it | 3,000,000 | 50,000,000 |
+| **Center** | aim | One target at a time, in this order: captive ball, Mana Well, hoist, ore cart. A wrong target does nothing. The hoist brings a load up: hit both wheels of the ore cart to dump it | 3,000,000 | 50,000,000 |
 | **Right** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
 
 These modes stand in until the real ones are designed.
@@ -173,9 +189,9 @@ cart's **run**. With more than one full cart, the one that filled first goes fir
 The hoist holds the ball, the lights go down and the cart's color runs over the playfield. Then the ball comes back out, and the
 cart has to make it up and out of the mine:
 
-- Everything else goes dark: no gems, no crystal mode, no miner. Only the shot of the run is lit, in the cart's color.
-- **The last shot is always the ore cart:** its crystals pulse, and one hit on either wheel dumps it and ships the cart. The first run of each color
-  is only that: up the hoist, then knock the ore cart over.
+- Everything else goes dark: no gems, no crystal mode, no miner. Only the shot of the run is lit, in the cart's color, or the ore cart in white.
+- **The last shot is always the ore cart:** its crystals and both wheel inserts flash. Hit a wheel and that side stays lit. With both
+  lit the ore cart tips over and the cart ships. The first run of each color is only that: up the hoist, then both wheels.
 - Later runs first need large arrows. The lit arrow moves on every 4 seconds, each cart in its own way:
 
 | Cart | How its shot moves |
@@ -186,7 +202,7 @@ cart has to make it up and out of the mine:
 
 - A run needs one shot the first time its color ships, two the second time (one arrow, then the ore cart), and so on: deeper into the mine. Each pays 5,000,000.
   After a hit the shot moves on at once. A shot that was lit until a moment ago still counts.
-- The last shot ships the cart: 20,000,000, the cart above the hoist lane glows in its color, and the **gem rush** starts.
+- The last shot ships the cart: 20,000,000, the mine cart at the back left glows in its color, and the **gem rush** starts.
   The first cart you ship also gives an extra ball.
 - Lose the ball and the run is over, but the cart stays full at the hoist and keeps the shots it made. There is no time limit.
 
@@ -263,12 +279,16 @@ It goes on for as long as you keep looping. After 4 seconds without a ramp it st
 
 ## Ore cart
 
-The two front wheels of the mine cart on the upper playfield are targets. Hit the left wheel and the left half of its crystals lights up,
-hit the right wheel and the right half does. There is no time limit, and a lit half stays lit from ball to ball.
-With both halves lit the cart dumps and pays 3,000,000, and then it starts dark again. With a hit on the striker, a dump lights the left outlane save.
+The two front wheels of the mine cart on the upper playfield are targets. Most of the time they are just that: they can have a gem to collect,
+and a hit on either one, together with a hit on the striker, lights the left outlane save. The cart does not tip.
 
-When all of its crystals pulse, it carries a load the hoist brought up, and a single hit on either wheel dumps it. That finishes the center
-crystal's mode and every cart run. The halves you had lit are still lit afterwards.
+It tips only at the end of a cart run and of the center crystal's mode:
+
+1. The hoist brings a load up. The crystals in the ore cart flash, and both wheel inserts flash white.
+2. Hit a wheel, and that half of the crystals and that insert stay lit. There is no time limit.
+3. With both wheels lit the cart tips over, and the run or the mode is finished.
+
+A wheel you hit for the center crystal is still lit when you get back to it on the next ball. A cart run that ends with the ball starts its ore cart over.
 
 ## End of the ball
 
@@ -285,7 +305,7 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Spinner, per turn | 10,000 |
 | Slingshots and the striker | 50,000 |
 | Targets and lanes | 100,000 |
-| Shots, and lighting half of the ore cart | 500,000 |
+| Shots, and each wheel of a loaded ore cart | 500,000 |
 | D-I-G completed | 1,000,000 |
 | Gem | 1,000,000, a third for a full cart |
 | Shot of a cart run | 5,000,000 |
@@ -293,9 +313,9 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Gem in a gem rush | 2,000,000 |
 | Gem combo (3 gems within 8 seconds) | 3,000,000 |
 | Switchback, ramps 2 to 5 | 1,000,000, 2,000,000, 3,000,000, 5,000,000, and 5,000,000 for every one after that |
+| Skill shot | 5,000,000, and 10,000,000 for the upper loop |
 | Shot of a crystal mode | 3,000,000 and up, see above |
 | Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
-| Ore cart dumps | 3,000,000 |
 | Gem of the Mother Lode | 5,000,000, with 2 to 4 at every shot |
 | Ball left after the Mother Lode | 50,000,000 |
 

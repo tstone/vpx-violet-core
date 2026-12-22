@@ -9,6 +9,32 @@ Sub PTCheck(ok, what)
 End Sub
 Sub PTTo(s, ms) : PTs = s : PTt = GameTime + ms : End Sub
 Sub PTPut(x, y, vy) : Set PTb = PTLive : PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = 0 : PTb.VelY = vy : PTb.VelZ = 0 : End Sub
+Dim PTrest, PTshot : PTrest = 0 : PTshot = 0
+AddPinEventListener "balldevice_plunger_ball_eject_attempt", "pt_shot", "PTShotOut", 1, Null
+Function PTShotOut(args)         'the table launches a ball by itself: right for a saved ball, wrong for a new one
+	If PTs = "next" Or PTs = "first" Or PTs = "second" Or PTs = "third" Then PTshot = PTshot + 1
+	If IsObject(args(1)) Then Set PTShotOut = args(1) Else PTShotOut = args(1)
+End Function
+Function PTPlunged(n)            'ball n waited at the plunger, was plunged and is on its way up. Never take one away from the plunger: its switch would stay on
+	Dim b : Set b = PTLive : PTPlunged = False
+	If b Is Nothing Or CLng(GetPlayerState("ball")) <> n Then PTrest = GameTime : Exit Function
+	If b.X > 872 And b.Y > 1600 And Abs(b.VelY) < 0.5 Then
+		If GameTime > PTrest + 700 Then b.VelY = -60
+	ElseIf b.Y > 1200 Then
+		If b.VelY > -5 Then PTrest = GameTime
+	Else
+		PTPlunged = True
+	End If
+End Function
+Sub PTStuck                      'the next ball never came
+	If GameTime > PTt + 25000 Then PTCheck False, "no ball at the plunger: in play " & glf_BIP & ", ball " & GetPlayerState("ball") & " " & glf_gameStarted & PTWhere : Debug.Print "PT DONE" : PTs = "done"
+End Sub
+Function PTWhere                 'every ball but the captive pair
+	Dim b : PTWhere = ", balls"
+	For Each b In GetBalls
+		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID Then PTWhere = PTWhere & " " & Round(b.X) & "," & Round(b.Y) & "," & Round(b.Z)
+	Next
+End Function
 Function PTArrows                'which shots are lit
 	Dim i : PTArrows = ""
 	For i = 0 To 11 : If LodeLit(i) Then PTArrows = PTArrows & i & " "
@@ -122,7 +148,7 @@ Sub PT
 			Glf_KeyUp LeftFlipperKey : PTlost = GameTime : PTTo "drained", 0
 		Case "drained"
 			If EndStep = 0 Then
-				If Not (PTLive Is Nothing) Then PTPut 437, 1250, 0       'one ball gets stuck, until it is taken away
+				If Not (PTLive Is Nothing) Then If PTLive.X < 872 Then PTPut 437, 1250, 0       'one ball gets stuck, until it is taken away
 				Exit Sub
 			End If
 			PTCheck GameTime - PTlost > LODE_STUCK_MS - 2000, "a ball that was stuck is taken to the drain"
@@ -138,16 +164,22 @@ Sub PT
 			PTCheck glf_currentPlayer = "PLAYER 2" And CLng(GetPlayerState("ball")) = 1, "now the other player: " & glf_currentPlayer & " ball " & GetPlayerState("ball")
 			PTCheck GIWarm_Bulbs.Opacity = 100 And GIWarm.State > 0.3 And Not PowerOff And PTSum(VeinLights) = 0 And LodeStage = -1, "with the lights as they were"
 			Glf_KeyDown LeftFlipperKey : PTCheck LeftFlipUp, "and flippers" : Glf_KeyUp LeftFlipperKey
-			PTPut 527, 1990, 8 : PTTo "second", 9000
+			PTTo "first", 0
+		Case "first"
+			If Not PTPlunged(1) Then PTStuck : Exit Sub
+			PTPut 527, 1990, 8 : PTrest = GameTime : PTTo "second", 3000
 		Case "second"
+			If Not PTPlunged(2) Then PTStuck : Exit Sub
 			PTCheck glf_currentPlayer = "PLAYER 2" And CLng(GetPlayerState("ball")) = 2, "who plays on alone: " & glf_currentPlayer & " ball " & GetPlayerState("ball")
-			PTPut 527, 1990, 8 : PTTo "third", 9000
+			PTPut 527, 1990, 8 : PTrest = GameTime : PTTo "third", 3000
 		Case "third"
+			If Not PTPlunged(3) Then PTStuck : Exit Sub
 			PTCheck glf_currentPlayer = "PLAYER 2" And CLng(GetPlayerState("ball")) = 3, "to the last ball: " & glf_currentPlayer & " ball " & GetPlayerState("ball")
+			PTCheck PTshot = 0, "no new ball was launched by itself: " & PTshot
 			PTPut 527, 1990, 8 : PTTo "gone", 9000
 		Case "gone"
 			If glf_gameStarted And GameTime < PTt + 12000 Then Exit Sub          'the bonus count takes its time
-			PTCheck Not glf_gameStarted And AttractTimer.Enabled And Not PowerOff, "then the game is over, " & (GameTime - PTt + 9000) & " ms after the last ball: " & glf_gameStarted & " " & AttractTimer.Enabled & " " & PowerOff & ", in play " & glf_BIP & ", ball " & GetPlayerState("ball")
+			PTCheck Not glf_gameStarted And AttractTimer.Enabled And Not PowerOff, "then the game is over, " & (GameTime - PTt + 9000) & " ms after the last ball: " & glf_gameStarted & " " & AttractTimer.Enabled & " " & PowerOff & ", in play " & glf_BIP & ", ball " & GetPlayerState("ball") & PTWhere
 			PTs = "end"
 		Case "end" : Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTs = "done"
 	End Select

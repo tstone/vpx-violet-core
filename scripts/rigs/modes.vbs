@@ -128,12 +128,11 @@ Sub PT
 				ModeShot 2 : ModeShot 3
 				PTCheck PTLights = "1b1" And Bits(Progress(0)) = 3, "three shots made, and the upper flipper shots do nothing: " & PTLights
 				PTCheck GetPlayerState("score") >= PTpts + 3 * PTS_MODE, "and paid"
-				OreHit 0 : PTball = CLng(GetPlayerState("ball")) : PTpark = GameTime + 9000 : PTPut 527, 1780, 0, 8 : PTTo "drained", 1000 : Exit Sub
+				PTball = CLng(GetPlayerState("ball")) : PTpark = GameTime + 9000 : PTPut 527, 1780, 0, 8 : PTTo "drained", 1000 : Exit Sub
 			End If
 			PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "flow", 1700
 		Case "drained"
 			PTCheck ModeNow = -1 And Not ModeRunning And Bonus2X.State = 0 And PTSpire("L") = 3, "a drain ends the mode"
-			PTCheck OreMask = 1 And OreGlowL.State = 1 And OreGlowR.State = 0, "and the half of the ore cart that was lit before the drain still is: " & OreMask
 			PTTo "again", 0
 		Case "again"
 			PTCheck PTLights = "0w1 2w1 3w1 4w1 5w1" And Bits(Progress(0)) = 3, "the next ball starts with white arrows and keeps the progress: " & PTLights
@@ -160,8 +159,8 @@ Sub PT
 			If PTi > 0 Then
 				If PTi < 4 Then PTCheck Progress(2) = PTi, "cobalt step " & PTi & " done, next " & PTLights Else PTCheck Tier(2) = 1 And ModeNow = -1 And PlayfieldX = 3 And Bonus3X.State = 1, "the center crystal is done, 3X"
 			End If
-			If PTi = 3 Then PTCheck PTLights = "9b2 10b2" And OreLoaded And OreState = 0, "both wheels of the ore cart are lit while the mode wants them"
-			If PTi = 4 Then PTCheck Arrows(9).State = 0 And Arrows(10).State = 0 And OreState > 0 And Not OreLoaded, "and one hit dumps it: " & OreState
+			If PTi = 3 Then PTCheck PTLights = "9w2 10w2" And OreLoaded And OreState = 0, "both wheels of the ore cart flash white while the mode wants them: " & PTLights : OreHit 0 : PTCheck PTLights = "9w1 10w2" And OreState = 0 And ModeNow = 2 And Progress(2) = 3, "one wheel is not enough, and it stays lit: " & PTLights
+			If PTi = 4 Then PTCheck OreState > 0 And Not OreLoaded, "and the other one dumps it: " & OreState
 			If PTi = 4 Then PTTo "violet", 2500 : Exit Sub
 			If PTi = 1 Then PTCheck PTLights = "11b2", "the lamp at the Mana Well flashes blue"
 			PTPut 450, 700, 0, 0 : PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "deep", 1600

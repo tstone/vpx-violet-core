@@ -10,7 +10,7 @@
   "color": 16777215,
   "collision_reduction_factor": 0.0,
   "disable_lighting_below": 1.0,
-  "disable_lighting_top": 0.25,
+  "disable_lighting_top": 0.0,
   "display_texture": false,
   "draw_textures_inside": false,
   "backfaces_enabled": false,
@@ -19,17 +19,17 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "SlingCart_Crystal",
+  "image": "SlingRubble_Rock",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",
   "physics_material": "",
-  "material": "Crystal",
+  "material": "Rough Rock",
   "normal_map": "",
   "object_space_normal_map": false,
   "overwrite_physics": true,
   "depth_bias": 0.0,
-  "reflection_enabled": false,
+  "reflection_enabled": true,
   "reflection_probe": "",
   "refraction_probe": "",
   "friction": 0.30000001192092896,
@@ -48,14 +48,14 @@
   "side_color": 9868950,
   "sides": 4,
   "state_src_link": "",
-  "static_rendering": false,
+  "static_rendering": true,
   "threshold": 2.0,
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 210.0,
-    "y": 1608.0,
-    "z": 53.0,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": true,
-  "mesh": "meshes/SlingCart_Crystal.glb"
+  "mesh": "meshes/SlingRubbleL_Rock.glb"
 }
