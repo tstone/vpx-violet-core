@@ -45,7 +45,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Flux Well throws stay off the drain), `test outlanes`, `test power` (the lights going out after a drain), `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Flux Well throws stay off the drain), `test outlanes`, `test apron` (hopping balls don't end up on the apron), `test power` (the lights going out after a drain), `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
@@ -69,6 +69,7 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 | `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces. `set6` is the three mine carts and `set8` the FILL MINE CARTS and POWER UP CRYSTALS signs: their `cut.py` cuts them out |
 | `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `carts.py` the gem pyramids in the carts, `bonus.py` the clear 2X to 5X inserts, `lantern.py` the lantern, its inserts, the flames under the spinners and the lantern on the spinner blades, `targets.py` the tools on the D-I-G drop targets and the mine lamp's light on them, `miner.py` the three dots behind the captive ball's insert, `spots.py` the gem inserts at the captive ball and the stamp mill and the circle at the kicker target |
+| `art/apron/` | `apron.py` builds the 3D apron (timber wall, rocks, crystals, card boards, plunger cover) with Blender 5.3: `blender -b --factory-startup -P art/apron/apron.py`, and `-- draft` at the end for a quick look. `cards.py` makes stand-in pictures for its two cards; to use your own, save them over `table/images/ApronCard_Rules.png` (left) and `ApronCard_Title.png` (right), 1620x882 or the same shape |
 | `art/spires/` | `gradient.py` paints the light of the three crystal spires from blue at the foot to pinkish purple at the tips, by height on their meshes: `uv run --with numpy --with pillow art/spires/gradient.py` |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
@@ -107,8 +108,8 @@ follow themselves are in there twice, as 1 and 2.
 ## Lighting
 
 The light is baked: glow models with the lamp light painted in, laid over the table and switched by the table script.
-The bake scripts and the Blender scripts for the 3D models are not in the repo yet, so the light and models can't be
-rebuilt from here for now. Moved parts may keep some glow in their old place until the next bake.
+The bake scripts and the Blender scripts for the 3D models, except the apron's, are not in the repo yet, so the light and most models
+can't be rebuilt from here for now. Moved parts may keep some glow in their old place until the next bake.
 
 ## Make a release
 

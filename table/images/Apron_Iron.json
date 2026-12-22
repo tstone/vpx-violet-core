@@ -1,8 +1,8 @@
 {
   "$type": "image",
-  "import_path": "ApronGenericWilliams.png",
+  "import_path": "",
   "width": 1024,
   "height": 1024,
-  "alpha_test": 128.0,
+  "alpha_test": 1.0,
   "opaque": true
 }

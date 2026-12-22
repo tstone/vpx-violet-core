@@ -901,10 +901,10 @@ End Sub
 ' CrystalsRest puts these and the spires back to how they look during play.
 Const CRYSTAL_DARK = 0.04
 Const CRYSTAL_BRIGHT = 1.4
-Dim Crystals, CrystalRest(10), CrystalN
+Dim Crystals, CrystalRest(11), CrystalN
 Crystals = Array(CaveShaft_Crystal, Cave_Crystal, Hammer_Crystal, Hoist_Crystal, MagMill_Crystal, MineCart_Crystal, _
-	SlingCart_Crystal, SlingRubble_Crystal, Trestle_Crystal, TrestleLow_Crystal, RushCart_Crystal)
-For CrystalN = 0 To 10 : CrystalRest(CrystalN) = Crystals(CrystalN).BlendDisableLighting : Next
+	SlingCart_Crystal, SlingRubble_Crystal, Trestle_Crystal, TrestleLow_Crystal, Apron_Crystal, RushCart_Crystal)
+For CrystalN = 0 To 11 : CrystalRest(CrystalN) = Crystals(CrystalN).BlendDisableLighting : Next
 
 Sub CrystalLevel(p, v)
 	p.BlendDisableLighting = CRYSTAL_DARK + (CRYSTAL_BRIGHT - CRYSTAL_DARK) * v
@@ -912,7 +912,7 @@ End Sub
 
 Sub CrystalsRest
 	Dim i
-	For i = 0 To 10 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
+	For i = 0 To 11 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
 	SpireLevel "L", 1 : SpireLevel "C", 1 : SpireLevel "R", 1
 	CaveGlow.State = 1 : RushGlow.State = 0
 End Sub
@@ -983,7 +983,7 @@ AttractSpires = AttractTotal
 AttractPlace CaveShaft_Crystal, 598, 53, 0 : AttractPlace Cave_Crystal, 679, 99, 2 : AttractPlace Hammer_Crystal, 653, 415, 0
 AttractPlace Hoist_Crystal, 224, 708, 1 : AttractPlace MagMill_Crystal, 748, 1007, 0 : AttractPlace MineCart_Crystal, 302, 783, 2
 AttractPlace SlingCart_Crystal, 222, 1569, 2 : AttractPlace SlingRubble_Crystal, 671, 1572, 0 : AttractPlace Trestle_Crystal, 145, 300, 1
-AttractPlace TrestleLow_Crystal, 131, 1468, 0 : AttractPlace RushCart_Crystal, 83, 22, 1
+AttractPlace TrestleLow_Crystal, 131, 1468, 0 : AttractPlace RushCart_Crystal, 83, 22, 1 : AttractPlace Apron_Crystal, 780, 1880, 2
 
 Sub AttractSpire(n, x, y, crystal)          'the higher zones count as farther up the table, so the light climbs the spire
 	AttractPlace Eval("Spire" & n & "_B"), x, y, crystal
@@ -2524,7 +2524,7 @@ Sub ShowTick
 	If ShowWhich = 3 Then GIState 0.35 + 0.35 * pulse : Exit Sub
 	If ShowWhich = 4 Then GIState 0.08 + 0.3 * pulse : Exit Sub       'the lights go down for the cart run
 	If PlayfieldX <= 4 Then ShowLight BonusLights(PlayfieldX - 1), t, ending, pulse     'the X this crystal would light
-	For i = 1 To 9 : CrystalLevel Crystals(i), pulse : Next       'not the ones in the shaft and in the cart: those have their own
+	For i = 1 To 10 : CrystalLevel Crystals(i), pulse : Next       'not the ones in the shaft and in the cart: those have their own
 	For i = 0 To 2
 		If i <> ShowWhich Then
 			SpireLevel ModeSpires(i), 0.15
@@ -2549,7 +2549,7 @@ Sub ShowStop                    'everything back to how the game wants it
 	Dim i
 	If ShowAt = 0 Then Exit Sub
 	ShowAt = 0
-	For i = 1 To 9 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
+	For i = 1 To 10 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
 	If ShowWhich < 3 Then For i = 0 To 2 : SpireLevel ModeSpires(i), 1 : Next
 	LampShown = -1              'the lantern sets the general illumination again
 	ArrowsForget : GemsShow : CartsShow : ModeShow
@@ -2891,7 +2891,7 @@ PowerPlace Spot6, 100, 0 : PowerPlace Spot7, 700, 0 : PowerPlace Spot8, 1800, 0 
 PowerPlace CaveShaft_Crystal, 53, 1 : PowerPlace Cave_Crystal, 99, 1 : PowerPlace Hammer_Crystal, 415, 1 : PowerPlace Hoist_Crystal, 708, 1
 PowerPlace MagMill_Crystal, 1007, 1 : PowerPlace MineCart_Crystal, 783, 1 : PowerPlace SlingCart_Crystal, 1569, 1
 PowerPlace SlingRubble_Crystal, 1572, 1 : PowerPlace Trestle_Crystal, 300, 1 : PowerPlace TrestleLow_Crystal, 1468, 1
-PowerPlace RushCart_Crystal, 22, 1
+PowerPlace RushCart_Crystal, 22, 1 : PowerPlace Apron_Crystal, 1880, 1
 
 Sub PowerSpire(n, y)            'a spire goes dark from its tip down
 	PowerPlace Eval("Spire" & n & "_T"), y - 160, 0 : PowerPlace Eval("Spire" & n & "_M"), y - 80, 0

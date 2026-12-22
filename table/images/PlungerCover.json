@@ -1,8 +1,0 @@
-{
-  "$type": "image",
-  "import_path": "PlungerCover.png",
-  "width": 512,
-  "height": 512,
-  "alpha_test": 128.0,
-  "opaque": false
-}
