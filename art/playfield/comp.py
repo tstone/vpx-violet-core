@@ -162,6 +162,7 @@ KEY=os.environ.get('KEY','wb')
 def seat():
     o='';bl='';wh=''
     for n,d in INS.items():
+        if n.startswith('Lane'): continue   # the outlanes are small diamonds (spots.py), the inlanes have no inserts
         if 'rad' in d:
             c=lambda r,f:f'<circle cx="{d["x"]}" cy="{d["y"]}" r="{r}" fill="{f}"/>'; bl+=c(d['rad']+6.6,'#07050a'); wh+=c(d['rad']+3.2,'#fff')+c(d['rad']+.6,INK)
         else: q=[(d['x']+a,d['y']+b) for a,b in d['pts']]; bl+=P(q,'#07050a','#07050a',13.5); wh+=P(q,'#fff','#fff',6.6)+P(q,INK,INK,1.4)
@@ -170,9 +171,9 @@ def seat():
     for x,y in miner.places().values():
         c=lambda r,f:f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{f}"/>'; r=miner.RADIUS; bl+=c(r+4.6,'#07050a'); wh+=c(r+2.3,'#fff')+c(r+.5,INK)
     for n in lantern.SIGNS: q=lantern.sign(n); bl+=P(q,'#07050a','#07050a',14); wh+=P(q,'#fff','#fff',7)+P(q,INK,INK,1.4)
-    for n in spots.GEMS+spots.CIRCLES: q=spots.outline(n); bl+=P(q,'#07050a','#07050a',13); wh+=P(q,'#fff','#fff',6.5)+P(q,INK,INK,1.4)
+    for n in spots.SHAPES: q=spots.outline(n); bl+=P(q,'#07050a','#07050a',13); wh+=P(q,'#fff','#fff',6.5)+P(q,INK,INK,1.4)
     for n,(sz,c,x,y,h) in shots.items():
-        if n in spots.GEMS+spots.CIRCLES: continue
+        if n in spots.SHAPES+spots.NONE: continue
         l,w=(40,23) if sz=='Large' else (27,16.5); a=math.radians(h); u=np.array((math.sin(a),-math.cos(a))); v=np.array((-u[1],u[0])); e=np.array((x,y)); T=[e+u*l,e-u*l+v*w,e-u*l-v*w]; big=sz=='Large'; bl+=P(T,'#07050a','#07050a',(21.5 if big else 18) if KEY=='wb' else (17 if big else 14)); wh+=P(T,'#fff','#fff',10 if big else 8.5)+P(T,INK,INK,2.5) if KEY=='wb' else ''
     return f'<g opacity=".8" filter="url(#sh)">{o}{bl}</g>'+bl+o+wh
 # --- unprinted wood under every plastic, guide and fixed machine, with a black keyline

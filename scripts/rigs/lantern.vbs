@@ -35,10 +35,10 @@ Sub PT
 			PTCheck PTPoints(1000) = 1000 And ModeMayStart, "normal points, modes may start"
 			PTSet 0.85 : PTTo "ten", 150
 		Case "ten"
-			PTCheck PTPoints(1000) = 1000 And GemsEvery = 8, "at 85%: no more points, a gem every " & GemsEvery & " hits"
+			PTCheck PTPoints(1000) = 1000 And GemsEvery = CLng(GEMS_SLOW - (GEMS_SLOW - GEMS_FAST) * 0.85), "at 85%: no more points, a gem every " & GemsEvery & " hits"
 			PTSet 0.89 : LampCharge : PTTo "fifteen", 150
 		Case "fifteen"
-			PTCheck PTPoints(1000) = 1000 And GemsEvery = 7, "at 90%: a gem every " & GemsEvery & " hits"
+			PTCheck PTPoints(1000) = 1000 And GemsEvery = CLng(GEMS_SLOW - (GEMS_SLOW - GEMS_FAST) * 0.9), "at 90%: a gem every " & GemsEvery & " hits"
 			For i = 1 To 20 : LampCharge : Next : PTCheck LampLevel = 1, "never more than full" : PTSet 0.01 : PTTo "out", 1600
 		Case "out"
 			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And PTNear(Spot1.State, SPOT_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State
@@ -54,7 +54,15 @@ Sub PT
 			PTCheck ModeMayStart And LampDark.State = 0 And ShotLeftOrbit.State = 0 And Not LampOut, "back after six"
 			PTSet 0.3 : PTlamp = 0.3 : PTShoot 148, 985, -5, -40 : PTTo "left", 1500
 		Case "left" : PTCheck LampLevel > 0.32, "the left spinner charges it from 0.3 to " & Round(LampLevel, 2) : PTSet 0.3 : PTShoot 600, 420, -4, -30 : PTTo "right", 1500
-		Case "right" : PTCheck LampLevel > 0.32, "the right spinner from 0.3 to " & Round(LampLevel, 2) : PTstate = "end"
+		Case "right"
+			PTCheck LampLevel > 0.32, "the right spinner from 0.3 to " & Round(LampLevel, 2)
+			SetPlayerState "said_VO_Lantern", 1 : SetPlayerState "said_VO_LanternAgain", 0 : SetPlayerState "lamp_up", 0 : PTSet 0.6 : PTTo "up", 400
+		Case "up"
+			PTCheck CLng(GetPlayerState("lamp_up")) = 1 And CLng(GetPlayerState("said_VO_LanternAgain")) = 0, "filled up again after the first callout, and nothing said yet"
+			PTSet 0.29 : PTTo "again", 400
+		Case "again"
+			PTCheck CLng(GetPlayerState("said_VO_LanternAgain")) = 1, "low again: don't forget your lantern"
+			PTstate = "end"
 		Case "end" : Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

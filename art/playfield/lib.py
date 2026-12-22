@@ -60,7 +60,7 @@ def fan(r0,names=None,ext=0):      # main shots leave the core evenly spread, so
 def stubs(l1=120,l2=66):           # short streaks behind the shots that do not start at the core
     o={}
     for n,(sz,cn,x,y,h) in shots.items():
-        if n in FAN or n=='ShotUpperLoop': continue
+        if n in FAN or n in('ShotUpperLoop','ShotKicker'): continue
         a=math.radians(h); d=np.array((math.sin(a),-math.cos(a))); big=sz=='Large'; e=np.array((x,y),float)-d*(36 if big else 24); l=l1 if big else l2; o[n]=(np.linspace(e-d*l,e,12),cn,sz)
     return o
 def vein(rng,p,c,w,cut=True):

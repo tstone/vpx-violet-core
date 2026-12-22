@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.5,
   "alpha": 100.0,
   "hitEvent": true,
-  "image": "Insert_LaneLeftOut",
+  "image": "Insert_DiamondClear",
   "toy": true,
   "lightmap": "",
   "mesh_file": "",

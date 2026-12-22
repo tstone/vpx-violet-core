@@ -1,8 +1,8 @@
-' Plays the miner's multiball: the hits that start it, the second ball, the jackpots, the ball save, a crystal mode in the middle of it,
+' Plays the miner's multiball: the hits that start it, the other two balls, the jackpots, the ball save, a crystal mode in the middle of it,
 ' two balls in one hole, and how it ends.
 BallSaveSeconds = 10 : ModesOn = True
-Dim PTstate, PTt, PTbad, PTi, PTpts, PTdead, PTsaid, PTshow, PTa, PTb2, PTmost, PTwas, PTlog, PTpath
-PTstate = "start" : PTt = 0 : PTbad = 0 : PTi = 0 : PTdead = 130000 : PTsaid = "" : PTshow = False : PTmost = 0 : PTwas = 0 : PTlog = 0 : PTpath = ""
+Dim PTstate, PTt, PTbad, PTi, PTpts, PTdead, PTsaid, PTshow, PTa, PTb2, PTb3, PTmost, PTwas, PTlog, PTpath
+PTstate = "start" : PTt = 0 : PTbad = 0 : PTi = 0 : PTdead = 160000 : PTsaid = "" : PTshow = False : PTmost = 0 : PTwas = 0 : PTlog = 0 : PTpath = ""
 Dim PTin : PTin = -1     'a ball sits in the hoist or the scoop
 Dim PThold, PTheld, PTgo : PThold = False : PTheld = 0 : PTgo = -1     'PThold: catch every ball that comes down, before it drains, except ball PTgo. PTheld: how many that are
 Sub PTCheck(ok, what)
@@ -14,12 +14,12 @@ Sub PTMove(b, x, y, vx, vy)
 	b.X = x : b.Y = y : b.Z = 25 : b.VelX = vx : b.VelY = vy : b.VelZ = 0
 	b.AngMomX = 0 : b.AngMomY = 0 : b.AngMomZ = 0
 End Sub
-Function PTCount         'finds the balls on the playfield: PTa and PTb2
-	Dim b : PTCount = 0 : Set PTa = Nothing : Set PTb2 = Nothing
+Function PTCount         'finds the balls on the playfield: PTa, PTb2 and PTb3
+	Dim b : PTCount = 0 : Set PTa = Nothing : Set PTb2 = Nothing : Set PTb3 = Nothing
 	For Each b In GetBalls
 		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID And b.Y < 1800 And (b.X < 872 Or b.Y < 300) Then
 			PTCount = PTCount + 1
-			If PTCount = 1 Then Set PTa = b Else Set PTb2 = b
+			If PTCount = 1 Then Set PTa = b Else If PTCount = 2 Then Set PTb2 = b Else Set PTb3 = b
 		End If
 	Next
 End Function
@@ -65,6 +65,7 @@ Sub PT
 	PTheld = 0
 	If PThold And n > 0 Then If PTa.Y > 1100 And PTa.ID <> PTgo Then PTMove PTa, 400, 1250, 0, 0 : PTheld = 1
 	If PThold And n > 1 Then If PTb2.Y > 1100 And PTb2.ID <> PTgo Then PTMove PTb2, 520, 1250, 0, 0 : PTheld = PTheld + 1
+	If PThold And n > 2 Then If PTb3.Y > 1100 And PTb3.ID <> PTgo Then PTMove PTb3, 460, 1170, 0, 0 : PTheld = PTheld + 1
 	If GameTime < PTt Then Exit Sub
 	SetPlayerState "lamp", 0.5
 	Select Case PTstate
@@ -88,8 +89,9 @@ Sub PT
 			PTCheck InStr(PTLights, "7y2") > 0 And MinerLeft = 1 And Not MinerOn And PTDots = "1 1 1", "one more hit: the dots are full, the arrow flashes: " & PTLights
 			ShowMs = 2400 : PTsaid = "" : ModeShot 7 : PTi = GameTime : PTmost = 0 : PTTo "second", 200
 		Case "second"
-			If n < 2 And GameTime < PTi + 12000 Then Exit Sub
-			PTCheck MinerOn And n = 2 And glf_BIP = 2, "the second ball is there after " & (GameTime - PTi) & " ms"
+			If n < 3 And GameTime < PTi + 15000 Then Exit Sub
+			PTCheck MinerOn And n = 3 And glf_BIP = 3, "three balls after " & (GameTime - PTi) & " ms: on the playfield " & n & ", in play " & glf_BIP
+			If n < 3 Then Dim PTq : For Each PTq In GetBalls : Debug.Print "PT    ball " & PTq.ID & " " & Round(PTq.X) & "," & Round(PTq.Y) & "," & Round(PTq.Z) : Next
 			PTCheck PTshow And ShowAt = 0, "a light show started it, and is over" : ShowMs = 0
 			PTTo "arrows", 2000
 		Case "arrows"
@@ -102,13 +104,11 @@ Sub PT
 			PTsaid = "" : PTDrain PTa : PTTo "saved", 900
 		Case "saved"
 			PTgo = -1
-			If n < 2 And GameTime < PTt + 9000 Then Exit Sub
-			PTCheck MinerOn And n = 2 And glf_BIP = 2, "a drained ball is saved"
-			PTCheck PTLights = "0y1 1cpy2 2g1 3g1 4g1 5y1", "the start of the left crystal takes turns with a jackpot: " & PTLights
+			If n < 3 And GameTime < PTt + 9000 Then Exit Sub
+			PTCheck MinerOn And n = 3 And glf_BIP = 3, "a drained ball is saved"
+			PTCheck PTLights = "0y1 1y1 2g1 3g1 4g1 5y1", "the start of the left crystal stays dark during the multiball: " & PTLights
 			PTpts = PTJackpot(1)
-			PTCheck ModeNow = 0 And PTpts = 2500000, "a crystal mode starts during the multiball"
-			PTCheck PTLights = "0cpy1 1cpy1 2g1 3g1 4cpg1 5cpy1", "the crystal and the jackpots share the arrows: " & PTLights
-			PTpts = PTJackpot(0) : PTCheck PTpts = 5500000 And InStr(PTLights, "0y1") > 0, "a shot of the mode pays both, then only the jackpot is left: " & PTpts & ", " & PTLights
+			PTCheck ModeNow = -1 And ModeReady And PTpts = 2500000, "no crystal mode starts during the multiball: the shot only pays its jackpot"
 			ModeShot 7 : PTCheck MinerLeft = 6, "the next one takes six hits, and none count now"
 			PTTo "hoist", 12500 - (GameTime - PTi)
 		Case "hoist"
@@ -117,19 +117,23 @@ Sub PT
 			PTin = -1 : PTMove PTa, 325, 850, -12, -30 : PTTo "hoist2", 350
 		Case "hoist2" : PTMove PTb2, 325, 850, -12, -30 : PTTo "hoist3", 100
 		Case "hoist3"                   'both leave the hoist, and then wait where they cannot drain
-			If n < 2 Then PTCheck False, "a ball got lost at the hoist" : PTTo "end", 0 : Exit Sub
-			If PTheld < 2 And GameTime < PTt + 15000 Then Exit Sub
-			PTCheck PTheld = 2 And PTin > 0, "two balls at the hoist come back, after " & (GameTime - PTt) & " ms: " & Round(PTa.X) & "," & Round(PTa.Y) & " " & Round(PTb2.X) & "," & Round(PTb2.Y) : PTTo "scoop", 500
+			If n < 3 Then PTCheck False, "a ball got lost at the hoist" : PTTo "end", 0 : Exit Sub
+			If PTheld < 3 And GameTime < PTt + 15000 Then Exit Sub
+			PTCheck PTheld = 3 And PTin > 0, "two balls at the hoist come back, after " & (GameTime - PTt) & " ms: " & Round(PTa.X) & "," & Round(PTa.Y) & " " & Round(PTb2.X) & "," & Round(PTb2.Y) : PTTo "scoop", 500
 		Case "scoop"
 			PTin = -1 : PTMove PTa, 390, 380, -1, -25 : PTTo "scoop2", 400
 		Case "scoop2" : PTMove PTb2, 390, 380, -1, -25 : PTTo "scoop3", 100
 		Case "scoop3"
-			If n < 2 Then PTCheck False, "a ball got lost at the scoop" : PTTo "end", 0 : Exit Sub
-			If PTheld < 2 And GameTime < PTt + 15000 Then Exit Sub
-			PTCheck PTheld = 2 And PTin > 0, "two balls at the scoop come back, after " & (GameTime - PTt) & " ms" : PTTo "one", 0
+			If n < 3 Then PTCheck False, "a ball got lost at the scoop" : PTTo "end", 0 : Exit Sub
+			If PTheld < 3 And GameTime < PTt + 15000 Then Exit Sub
+			PTCheck PTheld = 3 And PTin > 0, "two balls at the scoop come back, after " & (GameTime - PTt) & " ms" : PTTo "one", 0
 		Case "one"
 			ModeNow = 0 : ModeRunning = True : SetPlayerState "prog0", 1
-			PTpts = PTNum("ball") : PTDrain PTa : PTTo "over", 2500
+			PTpts = PTNum("ball") : PTDrain PTa : PTTo "two", 2500
+		Case "two"
+			PTgo = -1
+			PTCheck MinerOn And glf_BIP = 2 And n = 2, "one ball drained: two go on, and so does the multiball: " & MinerOn & " " & glf_BIP & " " & n
+			PTDrain PTa : PTTo "over", 2500
 		Case "over"
 			PTgo = -1
 			PTCheck Not MinerOn And glf_BIP = 1 And n = 1 And PTNum("ball") = PTpts, "one ball drained: the multiball is over, and the ball goes on: " & MinerOn & " " & glf_BIP & " " & n
@@ -140,8 +144,8 @@ Sub PT
 			PTCheck MinerLeft = 1 And Not MinerOn, "five hits are not enough for the second one"
 			ModeShot 7 : PTCheck MinerOn, "the sixth starts it" : PTi = GameTime : PTTo "again", 3000
 		Case "again"
-			If n < 2 And GameTime < PTi + 12000 Then Exit Sub
-			PTCheck n = 2, "two balls again" : PTTo "tilt", 500
+			If n < 3 And GameTime < PTi + 15000 Then Exit Sub
+			PTCheck n = 3, "three balls again" : PTTo "tilt", 500
 		Case "tilt"
 			If Not glf_gameTilted Then
 				If GameTime > PTpts Then PTpts = GameTime + 600 : Glf_KeyDown LeftTiltKey
@@ -150,10 +154,10 @@ Sub PT
 			PTTo "tilted", 200
 		Case "tilted"
 			PTCheck Not MinerOn, "a tilt ends it" : PThold = False
-			PTMove PTa, 437, 1780, 0, 15 : PTMove PTb2, 437, 1700, 0, 15 : PTTo "next", 3000
+			PTMove PTa, 437, 1780, 0, 15 : PTMove PTb2, 437, 1700, 0, 15 : PTMove PTb3, 437, 1620, 0, 15 : PTTo "next", 3000
 		Case "next"
 			If (glf_gameTilted Or Not BallLive Or Not BallAtPlunger) And GameTime < PTt + 12000 Then Exit Sub
-			PTCheck Not glf_gameTilted And glf_BIP = 1 And BallAtPlunger And PTNum("ball") = 2, "both balls came home, and the next ball waits: ball " & PTNum("ball") & ", in play " & glf_BIP
+			PTCheck Not glf_gameTilted And glf_BIP = 1 And BallAtPlunger And PTNum("ball") = 2, "all three balls came home, and the next ball waits: ball " & PTNum("ball") & ", in play " & glf_BIP
 			PTCheck MinerLeft = 8, "the third one takes eight hits"
 			PTTo "end", 0
 		Case "end"

@@ -45,7 +45,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Flux Well throws stay off the drain), `test outlanes`, `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
@@ -68,6 +68,7 @@ before you move it, or VPX thinks it is still there and that ball won't trigger 
 | `table.ini` | Optional, and ignored by git: your own VPX settings for **Open Pack Folder** |
 | `art/raw/` | Source pictures (so far all from Midjourney), in the order they were made; `set1/cut/` holds the cut-out pieces. `set6` is the three mine carts and `set8` the FILL MINE CARTS and POWER UP CRYSTALS signs: their `cut.py` cuts them out |
 | `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `carts.py` the gem pyramids in the carts, `bonus.py` the clear 2X to 5X inserts, `lantern.py` the lantern and its inserts, `miner.py` the three dots behind the captive ball's insert, `spots.py` the gem inserts at the captive ball and the stamp mill and the circle at the kicker target |
+| `art/spires/` | `gradient.py` paints the light of the three crystal spires from blue at the foot to pinkish purple at the tips, by height on their meshes: `uv run --with numpy --with pillow art/spires/gradient.py` |
 | `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |

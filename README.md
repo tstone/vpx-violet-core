@@ -1,11 +1,10 @@
 # Violet Core
 
-A pinball table for [Visual Pinball X](https://github.com/vpinball/vpinball): an aetherpunk crystal mine with
-three crystal spires, a mine-shaft hoist, a clear ramp and a captive-ball tube.
+A gem mining adventure for [Visual Pinball X](https://github.com/vpinball/vpinball)
 
 ![Violet Core with its backglass](docs/violet-core.png)
 
-**Status: early.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, collect gems into three
+**Status: in-development.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, collect gems into three
 mine carts and ship them, and play a stand-in mode for each of the three crystals. The points are first guesses.
 The plan is a real mode for each crystal, the Flux Well as a fourth power-up, then a wizard mode.
 

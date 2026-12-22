@@ -284,10 +284,26 @@ fade = 0.6
 
 [[clips]]
 name = "SFX_ModeShot"
+raw = "chisper-sparkle-burst-645301.mp3"
+cuts = [[0.0, 1.55]]
+reverb = 0.3
+tail = 1.5
+fade = 0.3
+
+[[clips]]
+name = "SFX_Jackpot"
 raw = "liecio-collect-points-190037.mp3"
 cuts = [[0.0, 0.65]]
 reverb = 0.5
 tail = 2.0
+
+[[clips]]
+name = "SFX_Switchback"
+raw = "floraphonic-power-up-sparkle-1-177983.mp3"
+cuts = [[0.0, 1.05]]
+reverb = 0.8
+tail = 3.0
+fade = 0.3
 
 [[clips]]
 name = "VO_Drain"
@@ -316,6 +332,14 @@ fade = 0.1
 [[clips]]
 name = "VO_Drain"
 raw = "look-out-below.mp3"
+cuts = [[0.0, 1.65]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_LanternAgain"
+raw = "dont-forget-your-lantern.mp3"
 cuts = [[0.0, 1.65]]
 reverb = 0.15
 tail = 1.2

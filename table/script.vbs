@@ -159,6 +159,7 @@ Const PTS_SHOT = 500000
 Const PTS_MILL = 3000000
 Const PTS_DIG = 1000000         'the whole D-I-G bank
 Const PTS_GEM = 1000000         'one gem
+Const PTS_GEM_COMBO = 3000000   'three gems within COMBO_GEMS_MS
 Const PTS_RUSH = 2000000        'one gem during a gem rush, instead of PTS_GEM
 Const PTS_RUN = 5000000         'every shot of a cart run
 Const PTS_SHIP = 20000000       'for a cart that ships: the shot that wins its run
@@ -208,7 +209,7 @@ Sub ConfigureGlfDevices
 		.StartEvents = Array("ball_started")
 		.StopEvents = Array("ball_will_end", "tilt")
 		With .Multiballs("miner")
-			.BallCount = 2
+			.BallCount = 3
 			.ShootAgain = Abs(BallSaveSeconds > 0) * MINER_SAVE_MS
 			.GracePeriod = 2000
 			.HurryUp = 3000
@@ -220,6 +221,13 @@ Sub ConfigureGlfDevices
 			.GracePeriod = 2000
 			.HurryUp = 3000
 			.StartEvents = Array("vc_gemrush")
+		End With
+		With .BallSaves("outlane")
+			.ActiveTime = OUTLANE_SAVE_MS
+			.GracePeriod = 0
+			.BallsToSave = 1
+			.AutoLaunch = True
+			.EnableEvents = Array("vc_outlane_save")
 		End With
 		If BallSaveSeconds > 0 Then
 			With .BallSaves("new_ball")
@@ -258,6 +266,7 @@ Sub ConfigureGlfDevices
 	AddPinEventListener "ball_save_kicker_enabled", "vc_kick_on", "OnKickSave", 100, Null
 	AddPinEventListener "ball_save_kicker_grace_period", "vc_kick_grace", "OnSaveLight", 100, 0
 	AddPinEventListener "ball_save_kicker_saving_ball", "vc_kick_saved", "OnBallSaved", 100, "kicker"
+	AddPinEventListener "ball_save_outlane_saving_ball", "vc_outlane_saved", "OnBallSaved", 100, "outlane"
 	AddPinEventListener "ball_save_miner_timer_start", "vc_miner_save", "OnMinerSave", 100, Null
 	AddPinEventListener "multiball_miner_hurry_up", "vc_miner_hurry", "OnSaveHurry", 100, Null
 	AddPinEventListener "multiball_miner_grace_period", "vc_miner_grace", "OnSaveLight", 100, 0
@@ -290,10 +299,10 @@ Function OnDrain(args)
 	OnDrain = args(1)
 End Function
 Function OnBallStarted(args) : CoilsOff 0 : Served = False : MusicRest = False : NewBall : End Function
-Function OnBallWillEnd(args) : MusicLive = False : SaveOver : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : CalloutQueue = "" : BallEnd : End Function
+Function OnBallWillEnd(args) : MusicLive = False : SaveOver : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : CalloutQueue = "" : BallEnd : End Function
 Function OnGameEnded(args) : GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER" : End Function
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
-Function OnTilt(args) : CoilsOff 1 : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
+Function OnTilt(args) : CoilsOff 1 : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
 ' Ball save begins when a new ball drops out of the helix (SwServed), or at the first points if it got onto the playfield some other way.
 ' The ball that it sends back does not get another one.
 Dim Served
@@ -339,7 +348,37 @@ Sub ShootAgainRest              'without ball save the light means: this player 
 	ShootAgain.State = Abs(CLng(GetPlayerState("extra_balls")) > 0)
 End Sub
 Function OnBallSaved(args) : GameMessage "BALL SAVED" : SaveForget args(0) : ShootAgainRest : End Function
-Sub SaveOver : SaveForget "new_ball" : SaveForget "kicker" : ShootAgainRest : End Sub
+Sub SaveOver : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
+' Outlane saves. The right one is lit by lighting all four bolts of the Flux Well, the left one by hitting the striker and making the
+' stamp mill slam, both since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
+' ball is saved, unless another ball save is on anyway (it stays lit then). Their small diamond inserts show which ones are lit.
+Const OUTLANE_SAVE_MS = 4000    'from the outlane switch: time enough for the ball to reach the drain
+Const SAVE_COLOR = &HC8F0FF     'warm white
+Sub OutlanesShow
+	LaneLeftOut.Color = SAVE_COLOR : LaneRightOut.Color = SAVE_COLOR : LaneLeftOut_Lit.Color = SAVE_COLOR : LaneRightOut_Lit.Color = SAVE_COLOR
+	LaneLeftOut.State = Abs(CLng(GetPlayerState("save_left")) > 0)
+	LaneRightOut.State = Abs(CLng(GetPlayerState("save_right")) > 0)
+End Sub
+Sub OutlaneLight(side)          '"left" or "right"
+	If CLng(GetPlayerState("save_" & side)) > 0 Then Exit Sub
+	SetPlayerState "save_" & side, 1 : OutlanesShow
+	GameMessageNext UCase(side) & " OUTLANE SAVE"
+End Sub
+Sub OutlaneStep(what)           'the striker or the stamp mill, towards the left outlane save
+	If Not BallLive Or glf_gameTilted Then Exit Sub
+	If CLng(GetPlayerState("save_left")) > 0 Then Exit Sub
+	SetPlayerState "save_" & what, 1
+	If CLng(GetPlayerState("save_striker")) > 0 And CLng(GetPlayerState("save_mill")) > 0 Then
+		SetPlayerState "save_striker", 0 : SetPlayerState "save_mill", 0 : OutlaneLight "left"
+	End If
+End Sub
+Sub OutlaneRolled(side)
+	If Not GlfLoaded Or Not BallLive Or glf_gameTilted Then Exit Sub
+	If CLng(GetPlayerState("save_" & side)) = 0 Then Exit Sub
+	If SaveUntil > GameTime Or GameTime < KickSaveEnd Then Exit Sub       'another ball save takes this ball
+	SetPlayerState "save_" & side, 0 : OutlanesShow
+	DispatchPinEvent "vc_outlane_save", Null
+End Sub
 Sub SaveForget(name)            'GLF does not say when a save is used up, and its old timer could end the next one
 	SaveUntil = 0
 	If name = "kicker" Then KickSaveEnd = 0
@@ -795,7 +834,7 @@ End Sub
 '   captive ball and at the two pistons of the stamp mill: there the clear gem inserts ShotCaptive, ShotPistonL, ShotPistonR show them.
 ' Their colors are in GemColors; GemPaint gives a gem one of them. The carts: CartTeal1-6, CartPurple1-6, CartCobalt1-6, bottom row first.
 ' Miner: MinerDot1 to MinerDot3, clear RGB inserts behind the captive ball's gem insert; the third one is the closest to it. MinerPaint sets their color.
-' Others: DigD DigI DigG, LaneLeftOut LaneLeftIn LaneRightIn LaneRightOut, ShootAgain.
+' Others: DigD DigI DigG, LaneLeftOut LaneRightOut (the outlane saves: small clear diamonds), ShootAgain.
 Const SPOTS_AT_START = 1     '0 = off, 1 = on
 Dim SpotLights, ShotLights, GemLights, FluxLights, DigLights, BonusLights, LaneLights, MinerLights, CartLights
 SpotLights = Array(Spot1, Spot2, Spot3, Spot4, Spot5, Spot6, Spot7, Spot8, Spot9)
@@ -806,7 +845,7 @@ CartLights = Array(CartTeal1, CartTeal2, CartTeal3, CartTeal4, CartTeal5, CartTe
 DigLights = Array(DigD, DigI, DigG)
 BonusLights = Array(Bonus2X, Bonus3X, Bonus4X, Bonus5X)
 MinerLights = Array(MinerDot1, MinerDot2, MinerDot3)
-LaneLights = Array(LaneLeftOut, LaneLeftIn, LaneRightIn, LaneRightOut)
+LaneLights = Array(LaneLeftOut, LaneRightOut)
 FluxLights = Array(FluxBolt1, FluxBolt2, FluxBolt3, FluxBolt4)
 GemLights = Array(GemLeftOrbit, GemHoist, GemLeftRamp, GemUpperLoop, GemRightOrbit, GemRightLane)
 Dim GemBlink : For Each GemBlink In GemLights : GemBlink.BlinkInterval = 70 : Next
@@ -830,15 +869,19 @@ Sub GIState(s)
 End Sub
 
 ' The three big spires: "L" = left (teal), "C" = center (cobalt), "R" = right (purple).
-' SpireColor "C", bottom, middle, tip   sets the colors. SpireLevel "C", 0 to 1   fills it with light from the bottom up.
+' SpireColor "C", bottom, middle, tip   tints its three bands; their lightmaps are painted blue to pink already (art/spires/gradient.py),
+' so white shows them as they are. SpireSpill "C", color   colors the light it throws around. SpireLevel "C", 0 to 1   fills it with light
+' from the bottom up.
 Sub SpireColor(n, b, m, t)
-	Dim z, c, i : z = Array("B", "M", "T", "Spill") : c = Array(b, m, t, m)
-	For i = 0 To 3 : Eval("Spire" & n & "_" & z(i)).Color = c(i) : Next
-	For i = 0 To 2 : Eval("Spire" & n & "_" & z(i) & "_Lit").Color = c(i) : Next
+	Dim z, c, i : z = Array("B", "M", "T") : c = Array(b, m, t)
+	For i = 0 To 2 : Eval("Spire" & n & "_" & z(i)).Color = c(i) : Eval("Spire" & n & "_" & z(i) & "_Lit").Color = c(i) : Next
+End Sub
+Sub SpireSpill(n, c)
+	Eval("Spire" & n & "_Spill").Color = c
 	Select Case n
-		Case "L" : SpireL_Spill_Fixed.Color = m : SpireL_Spill_Floor.Color = m : SpireL_Spill_Tube.Color = m
-		Case "C" : SpireC_Spill_Fixed.Color = m : SpireC_Spill_Floor.Color = m
-		Case "R" : SpireR_Spill_Fixed.Color = m : SpireR_Spill_Floor.Color = m
+		Case "L" : SpireL_Spill_Fixed.Color = c : SpireL_Spill_Floor.Color = c : SpireL_Spill_Tube.Color = c
+		Case "C" : SpireC_Spill_Fixed.Color = c : SpireC_Spill_Floor.Color = c
+		Case "R" : SpireR_Spill_Fixed.Color = c : SpireR_Spill_Floor.Color = c
 	End Select
 End Sub
 
@@ -877,7 +920,7 @@ Const TEAL = &HEBE13C            'the main shots
 Const COBALT = &HFF6E28
 Const VIOLET = &HFF55AA
 Const AMBER = &H148CFF           'the lantern: an orange gold
-Const GREEN = &H3CFF28           'what brings gems: D-I-G and the stamp mill's own lights (never a gem insert)
+Const GREEN = &H3CFF28           'what brings gems: D-I-G and the stamp mill's own lights (never a gem insert); the switchback
 Const WHITE = &HFFFFFF           'shots towards the next mode, and the ball: Shoot Again
 Const BLUE = &HFF6E28            'a crystal: blue at its foot
 Const PINK = &HC846FF            'and pink at its tip
@@ -886,7 +929,7 @@ For Each ColorN In Array("DigD", "DigI", "DigG") : ArrowColor ColorN, GREEN : Ne
 For Each ColorN In Array("Bonus2X", "Bonus3X", "Bonus4X") : ArrowColor ColorN, PINK : Next
 ArrowColor "Bonus5X", TEAL : ArrowColor "ShootAgain", WHITE
 CartsPaint
-For Each ColorN In Array("L", "C", "R") : SpireColor ColorN, BLUE, RGB(150, 80, 255), PINK : Next
+For Each ColorN In Array("L", "C", "R") : SpireColor ColorN, RGB(255, 255, 255), RGB(255, 255, 255), RGB(255, 255, 255) : SpireSpill ColorN, RGB(95, 70, 255) : Next
 Sub GemPaint(i, color)          'color: a place in GemColors
 	GemPainted(i) = color
 	ArrowColor GemLights(i).Name, GemColors(color)
@@ -1043,6 +1086,7 @@ Sub KickTarget_Slingshot
 	Zap StrikerF_Iron
 	CalloutOnce "VO_Coils", 3200, 450
 	KickSave
+	OutlaneStep "striker"
 	KTSetFace 12
 	KTStep = 0
 	KickTarget.TimerEnabled = 1
@@ -1088,7 +1132,32 @@ Const BigStrength = 52.0            'the same three for the big throw
 Const BigRange = 170
 Const BigPulses = 10
 
-Dim MagnetOn, MagnetNext, MagnetLeft, MagnetReady, MagnetPull, MagnetReach
+Dim MagnetOn, MagnetNext, MagnetLeft, MagnetReady, MagnetPull, MagnetReach, MagnetWatch
+MagnetWatch = 0
+
+' A ball the magnet lets go of never heads straight for the gap between the flippers: if it would cross the flippers' line between
+' DRAIN_LEFT and DRAIN_RIGHT, it is turned at the same speed onto the right flipper, along a line that stays clear of the right
+' slingshot (which would kick it across). This watches near the well and down the right half to the slingshots, where the rubbers
+' below the well can knock a ball back towards the middle, while the magnet pulses and MAGNET_WATCH_MS after.
+Const DRAIN_Y = 1850            'about where the flipper tips are at rest
+Const DRAIN_LEFT = 355          'the gap between them, a ball's width wider on each side
+Const DRAIN_RIGHT = 520
+Const AIM_X = 520               'on the right flipper, left of the slingshot's corner
+Const AIM_Y = 1760
+Const STEER_LOW = 1460          'below this the slingshots are in the way: no more steering
+Const MAGNET_WATCH_MS = 400
+Sub MagnetSteer(b)
+	Dim dx, dy, x, s, d
+	If b.Z > 50 Or b.VelY < 1 Then Exit Sub
+	dx = b.X - AnvilMagnet.X : dy = b.Y - AnvilMagnet.Y
+	If FluxBig Then d = BigRange Else d = MagnetRange
+	If dx * dx + dy * dy > (1.6 * d) ^ 2 And Not (b.X > AIM_X And b.Y > AnvilMagnet.Y And b.Y < STEER_LOW) Then Exit Sub
+	If b.Y >= STEER_LOW Then Exit Sub
+	x = b.X + b.VelX * (DRAIN_Y - b.Y) / b.VelY
+	If x <= DRAIN_LEFT Or x >= DRAIN_RIGHT Then Exit Sub
+	s = Sqr(b.VelX ^ 2 + b.VelY ^ 2) : dx = AIM_X - b.X : dy = AIM_Y - b.Y : d = Sqr(dx * dx + dy * dy)
+	b.VelX = s * dx / d : b.VelY = s * dy / d
+End Sub
 Dim FluxBig, FluxN, FluxLamp(5)
 FluxBig = False
 MagnetOn = False : MagnetNext = 0 : MagnetLeft = 0 : MagnetReady = 0
@@ -1113,6 +1182,7 @@ Sub MagnetFire
 	If FluxBig Then Exit Sub
 	If FluxCount = 4 Then
 		FluxBig = True                          'the fourth bolt never waits
+		OutlaneLight "right"
 		For FluxN = 0 To 5 : FluxLamp(FluxN) = SpotLights(FluxN).State : Next
 		MagnetLeft = BigPulses + Int(Rnd * 3)
 		MagnetReady = GameTime + 4000
@@ -1121,7 +1191,7 @@ Sub MagnetFire
 		MagnetLeft = MagnetPulses + Int(Rnd * 3)
 		MagnetReady = GameTime + 2500
 	End If
-	MagnetOn = False
+	MagnetOn = False : MagnetWatch = 0
 	MagnetNext = GameTime
 	AnvilMagnetTimer.Enabled = True
 End Sub
@@ -1148,16 +1218,20 @@ Sub AnvilMagnetTimer_Timer
 			MagnetLeft = MagnetLeft - 1
 			MagnetNext = GameTime + 60 + Int(Rnd * 120)
 		Else
-			AnvilMagnetTimer.Enabled = False
-			If FluxBig Then FluxEnd
+			If MagnetWatch = 0 Then MagnetWatch = GameTime + MAGNET_WATCH_MS : If FluxBig Then FluxEnd
 			FluxWell.State = FluxIdle
+			For Each b In GetBalls : MagnetSteer b : Next
+			If GameTime >= MagnetWatch Then MagnetWatch = 0 : AnvilMagnetTimer.Enabled = False
 			Exit Sub
 		End If
 	End If
 	MagnetGlow.State = Abs(MagnetOn)
 	If MagnetOn Then FluxWell.State = 1 Else FluxWell.State = 0.1
 	If FluxBig Then FluxShow Abs(MagnetOn)
-	If Not MagnetOn Then Exit Sub
+	If Not MagnetOn Then
+		For Each b In GetBalls : MagnetSteer b : Next      'let go: not straight down the middle
+		Exit Sub
+	End If
 	If FluxBig Then MagnetPull = BigStrength : MagnetReach = BigRange Else MagnetPull = MagnetStrength : MagnetReach = MagnetRange
 	For Each b In GetBalls
 		dx = b.X - AnvilMagnet.X : dy = b.Y - AnvilMagnet.Y
@@ -1188,6 +1262,9 @@ Const GemVolume = 0.3          'a gem is collected
 Const GemSetVolume = 0.5       'instead of that, when it fills a cart
 Const ModeStartVolume = 0.8    'a crystal mode starts
 Const ModeShotVolume = 0.4     'a shot of a crystal mode
+Const JackpotVolume = 0.4      'a jackpot of the miner's multiball
+Const SwitchbackVolume = 0.5   'every shot of a switchback, unless a gem's sound is playing
+Dim GemSoundEnd : GemSoundEnd = 0      'until when the sound of the last gem collected plays
 
 Const SlamVolume = 1           'stamp mill
 Const ChainVolume = 0.5        'the hoist kicks the ball up
@@ -1263,8 +1340,9 @@ End Sub
 ' The VO_ clips. One of the four VO_Start at the start of a game; the others once per player and game: VO_Intro (what the game is
 ' about, one of INTRO_CLIPS) after INTRO_WAIT_MS of play and INTRO_HITS switch hits, and not at all if the player collects a gem
 ' first; VO_FirstGem at the first gem (one of FIRST_GEM_CLIPS), VO_Gems at the fourth (GEMS_SAID), VO_Coils at the
-' first hit on the striker, VO_Lantern when the lantern first drops to LAMP_CALLOUT, VO_Crystals when the crystals first can be lit
-' (CRYSTAL_GEMS gems), VO_Spinners when the lantern is empty for the first time. VO_Miner greets every player who joins, VO_ExtraBall
+' first hit on the striker, VO_Lantern when the lantern first drops to LAMP_CALLOUT,
+' VO_LanternAgain the next time it drops that low, after it had been well above, VO_Crystals when the crystals first can be lit
+' (CRYSTAL_GEMS gems; after a multiball, a cart run or a lantern that is out, if one is on), VO_Spinners when the lantern is empty for the first time. VO_Miner greets every player who joins, VO_ExtraBall
 ' goes with every extra ball, and a VO_Drain with every lost ball. VO_MidMode and VO_ModeDone belong to the crystal modes, VO_MinerBall
 ' and VO_Jackpot to the miner's multiball. VO_CartFull (one for each cart), VO_Brake, VO_RunShot and VO_GemRush to the cart run.
 ' Two never talk at the same time: the second one waits. The music goes down to CALLOUT_DUCK while somebody talks.
@@ -1378,6 +1456,7 @@ Dim MusicLastOpening : MusicLastOpening = ""
 Sub MusicTimer_Timer
 	Dim want, b, phrase
 	If GameTime < 500 Then Exit Sub
+	CrystalsCallDue
 	CalloutTick
 	If Not MusicLive And glf_gameStarted And Not glf_gameTilted Then
 		For Each b In GetBalls
@@ -1502,8 +1581,8 @@ End Sub
 Const DIG_RESET_MS = 1200        'from the last target to the bank coming back up
 Const START_GEM = 2              'the shot that always has one of the three gems at the start of a game
 Const GEMS_DIG = 3
-Const GEMS_SLOW = 16             'switch hits for a gem with an empty lantern
-Const GEMS_FAST = 6              'and with a full one
+Const GEMS_SLOW = 14             'switch hits for a gem with an empty lantern
+Const GEMS_FAST = 5              'and with a full one
 Const CART_GEMS = 6
 Dim DigTargets, DigDown(2), SpinLast(1), CartNames
 DigTargets = Array(Target007, Target006, Target005)
@@ -1658,14 +1737,15 @@ Sub GemShot(i)                  'i: a gem spot
 	was = CLng(GetPlayerState("gems_game"))
 	GemsGot n
 	If RushOn Then AddScore (PTS_RUSH - PTS_GEM) * n
+	GemCombo
 	full = False
 	For k = 1 To n : If CartAdd(c) Then full = True
 	Next
 	If full Then
-		PlayClip 7, "SFX_GemSet", 1, GemSetVolume, 0
-		Callout "VO_CartFull", -(c + 1), 2900, 600
+		PlayClip 7, "SFX_GemSet", 1, GemSetVolume, 0 : GemSoundEnd = GameTime + 1900
+		If MinerOn Or RushOn Then SetPlayerState "cart_call", 1 Else Callout "VO_CartFull", -(c + 1), 2900, 600      'the hoist waits for a multiball, and so does its callout
 	Else
-		PlayClip 7, "SFX_Gem", 1, GemVolume, AudioPan(GemSpotLight(i))
+		PlayClip 7, "SFX_Gem", 1, GemVolume, AudioPan(GemSpotLight(i)) : GemSoundEnd = GameTime + 1600
 	End If
 	If was = 0 Then
 		SetPlayerState "said_VO_Intro", 1        'the player has found out already
@@ -1679,6 +1759,19 @@ Sub GemShot(i)                  'i: a gem spot
 	If GemsLit = 0 Then GemsDeal 1             'there is always one to shoot for
 	CartsShow
 	If full Then ArrowsShow
+End Sub
+
+' A gem combo: three gems within COMBO_GEMS_MS pay PTS_GEM_COMBO. Then it counts from nothing again.
+Const COMBO_GEMS_MS = 8000
+Dim GemOneAt, GemTwoAt          'when the last gem and the one before it were collected, 0 for none since the last combo
+GemOneAt = 0 : GemTwoAt = 0
+Sub GemCombo
+	If GemTwoAt > 0 And GameTime - GemTwoAt <= COMBO_GEMS_MS Then
+		GemOneAt = 0 : GemTwoAt = 0
+		AddScore PTS_GEM_COMBO : GameMessageNext "GEM COMBO  " & ScoreString(WithX(PTS_GEM_COMBO))
+	Else
+		GemTwoAt = GemOneAt : GemOneAt = GameTime
+	End If
 End Sub
 
 Const CHEER_MS = 1100
@@ -1765,7 +1858,7 @@ Sub CartShip(c)
 	SetPlayerState "cart" & c, 0 : SetPlayerState "travel" & c, 0
 	PlayerAdd "ship" & c, 1
 	PlayerAdd "ships_ball", 1
-	PlayerAdd "ships", 1
+	If PlayerAdd("ships", 1) = 1 Then ExtraBall        'the first cart a player ships
 	PlayClip 6, "SFX_Slam", 1, SlamVolume, 0
 	ShipGlow = GameTime + SHIP_GLOW_MS : RushGlow.Color = GemColors(c)
 	AddScore PTS_SHIP : GameMessageNext CartNames(c) & " CART  " & ScoreString(WithX(PTS_SHIP))
@@ -1823,7 +1916,7 @@ RunOn = False : RunCart = 0 : RunShot = -1 : RunWas = -1 : RunMoved = 0 : RunNex
 ' True while a crystal mode runs (see "The crystal modes"). A mode may only start if ModeMayStart.
 Dim ModeRunning
 ModeRunning = False
-Function ModeMayStart : ModeMayStart = Not (ModeRunning Or RunOn Or LampOut) : End Function
+Function ModeMayStart : ModeMayStart = Not (ModeRunning Or RunOn Or LampOut Or MinerOn Or RushOn) : End Function      'never in a multiball
 
 Sub RushTick                    'ten times a second: the crystal in the cart at the back left
 	If Not BallLive Then ShipGlow = 0 : RushGlow.Color = RUSH_GLOW : CartShow 0 : Exit Sub
@@ -1908,12 +2001,27 @@ Sub RunStop                     'the ball is over, or tilted: the cart keeps wha
 	RunOn = False : RunWas = -1 : RunMode = -1
 End Sub
 
-Function OnRushEnded(args) : RushOn = False : CartShow 0 : ArrowsShow : End Function
+Function OnRushEnded(args) : RushOn = False : CartShow 0 : ArrowsShow : CartCallDue : End Function
+Sub CartCallDue                 'after a multiball: the callout of a cart that filled during it, if one is waiting at the hoist
+	Dim c
+	If CLng(GetPlayerState("cart_call")) = 0 Or MinerOn Or RushOn Then Exit Sub
+	SetPlayerState "cart_call", 0
+	c = HoistCart
+	If BallLive And c >= 0 Then Callout "VO_CartFull", -(c + 1), 2900, 600
+End Sub
 
 Sub GemsGot(n)                  'gems collected: for the bonus of this ball, and in the game towards lighting the crystals
 	Dim was : was = CLng(GetPlayerState("gems_game"))
 	PlayerAdd "gems_ball", n : PlayerAdd "gems_game", n
-	If ModesOn And was < CRYSTAL_GEMS And was + n >= CRYSTAL_GEMS Then CalloutOnce "VO_Crystals", 2900, 450 : ArrowsShow
+	If ModesOn And was < CRYSTAL_GEMS And was + n >= CRYSTAL_GEMS Then SetPlayerState "crystals_call", 1 : CrystalsCallDue : ArrowsShow
+End Sub
+
+Sub CrystalsCallDue             'VO_Crystals once a crystal could start: it waits out a multiball, a cart run and a lantern that is out
+	If Not GlfLoaded Then Exit Sub
+	If Not glf_gameStarted Or Not BallLive Then Exit Sub
+	If CLng(GetPlayerState("crystals_call")) = 0 Or Not ModeMayStart Then Exit Sub
+	SetPlayerState "crystals_call", 0
+	CalloutOnce "VO_Crystals", 2900, 450
 End Sub
 
 '*****************************************
@@ -1951,7 +2059,15 @@ Sub LampGlass_Timer
 		level = level - passed / 1000 / LAMP_SECONDS
 		If level < 0 Then level = 0
 		SetPlayerState "lamp", level
-		If level <= LAMP_CALLOUT Then CalloutOnce "VO_Lantern", 3400, 0
+		If level <= LAMP_CALLOUT Then
+			If CLng(GetPlayerState("said_VO_Lantern")) = 0 Then
+				CalloutOnce "VO_Lantern", 3400, 0
+			ElseIf CLng(GetPlayerState("lamp_up")) > 0 Then
+				CalloutOnce "VO_LanternAgain", 1700, 0
+			End If
+		ElseIf level > LAMP_CALLOUT + 0.15 And CLng(GetPlayerState("said_VO_Lantern")) > 0 And CLng(GetPlayerState("lamp_up")) = 0 Then
+			SetPlayerState "lamp_up", 1              'it was low once and has been filled up again
+		End If
 		If level = 0 And Not LampOut Then SetPlayerState "lamp_out", 1 : CalloutOnce "VO_Spinners", 2100, 300
 	End If
 	If BallLive And MusicLive And LiftState = 0 And Not SpireKicker.TimerEnabled Then IntroTick passed
@@ -2026,7 +2142,7 @@ Sub BonusShow                   'the playfield multiplier
 	For i = 0 To 3 : BonusLights(i).State = Abs(x >= i + 2) : Next
 End Sub
 
-Sub ExtraBall                   'no award gives one at the moment
+Sub ExtraBall                   'for the first cart that ships and for the second crystal that is finished
 	PlayerAdd "extra_balls", 1                  'GLF gives the ball and takes one off when this ball is over
 	If ShootAgain.State <> 2 Then ShootAgainRest
 	GameMessageNext "EXTRA BALL"
@@ -2036,7 +2152,7 @@ End Sub
 ' What the player has of their own comes back with every ball.
 Sub NewBall
 	GemFlashAt = 0 : GemNew = 0
-	DigReset : GemsShow : CartsShow : BonusShow : ModeShow
+	DigReset : GemsShow : CartsShow : BonusShow : ModeShow : OutlanesShow
 	If ShootAgain.State <> 2 Then ShootAgainRest
 	SetPlayerState "gems_ball", 0 : SetPlayerState "ships_ball", 0
 	If PlayerAdd("balls_started", 1) = 1 Then GemsStart
@@ -2063,7 +2179,7 @@ End Sub
 ' Shot numbers, the same as the gems: 0 left orbit, 1 hoist, 2 left ramp, 3 upper loop, 4 right orbit, 5 right lane,
 ' then 6 scoop, 7 captive ball, 8 striker, 9 and 10 the pistons, 11 Flux Well.
 Const MODE_SHOTS = 3              'of the five white arrows
-Const CRYSTAL_GEMS = 4           'gems a player collects in a game before the crystals can be lit
+Const CRYSTAL_GEMS = 6           'gems a player collects in a game before the crystals can be lit
 Const TIERS_BUILT = 1
 Const TEAL_SHOTS = 4
 Const COBALT_STEPS = 4
@@ -2205,6 +2321,7 @@ Sub ModeDone
 	CalloutDrop "VO_MidMode"
 	c = PlayerAdd("modes_done", 1)      'the first mode a player finishes gets clip 1, whichever it was, the second one clip 2, and so on
 	If c <= MODE_CLIPS Then Callout "VO_ModeDone", -c, 4400, 900
+	If c = 2 Then ExtraBall        'the second crystal a player finishes
 End Sub
 
 ' One callout at a shot in the second half of every mode, at random, and only once for a mode that goes on after a drain.
@@ -2243,6 +2360,30 @@ Sub ModeShow                    'the multiplier, with the next X flashing while 
 	ArrowsShow
 End Sub
 
+' The switchback: the left ramp, which the upper flipper shoots and which brings the ball back to it. The first one makes its arrow flash slowly in green, white when it has no other color. Every next one
+' within LOOP_MS pays LOOP_PTS and makes it flash faster. The LOOP_MAX-th completes it, and it starts again. It stops when LOOP_MS pass
+' without a loop, at the end of the ball, and in a cart run.
+Const LOOP_MS = 4000            'the ball is back at the upper flipper about 1.6 s after the switch
+Const LOOP_MAX = 5
+Const LOOP_CLIPS = 0            'VO_Switchback clips, said when it is complete: one more for every recording added to sounds/clips.toml
+Dim LOOP_PTS, LOOP_BLINK, LoopN, LoopUntil
+LOOP_PTS = Array(0, 0, 1000000, 2000000, 3000000, 5000000)    'for loop number 2 to 5
+LOOP_BLINK = Array(220, 450, 320, 210, 130)                    'how fast the arrow flashes after 1 to 4 loops
+LoopN = 0 : LoopUntil = 0
+Sub LoopShot
+	If Not BallLive Or RunOn Then Exit Sub
+	LoopTick
+	LoopN = LoopN + 1 : LoopUntil = GameTime + LOOP_MS
+	If GameTime >= GemSoundEnd Then PlayClip 10, "SFX_Switchback", 1, SwitchbackVolume, 0      'not over a gem's sound
+	If LoopN >= 2 Then AddScore LOOP_PTS(LoopN) : GameMessageNext "SWITCHBACK " & LoopN & "  " & ScoreString(WithX(LOOP_PTS(LoopN)))
+	If LoopN >= LOOP_MAX Then
+		LoopN = 0
+		If LOOP_CLIPS > 0 Then Callout "VO_Switchback", LOOP_CLIPS, 2500, 0
+	End If
+End Sub
+Sub LoopTick : If LoopN > 0 And (GameTime > LoopUntil Or RunOn) Then LoopN = 0
+End Sub
+
 Sub ModesTick                   'twenty times a second while somebody plays
 	If ModeFlash > 0 Then
 		If GameTime < ModeFlash Then
@@ -2256,6 +2397,7 @@ Sub ModesTick                   'twenty times a second while somebody plays
 	ShowTick
 	CheerTick
 	RunTick
+	LoopTick
 	ArrowsShow
 End Sub
 
@@ -2398,7 +2540,7 @@ Sub MinerJackpot(shot)
 	Dim i, n
 	If shot > 5 Then Exit Sub
 	AddScore PTS_JACKPOT * (1 + Abs(MinerGear(shot)))
-	PlayClip 7, "SFX_ModeShot", 1, ModeShotVolume, 0
+	PlayClip 9, "SFX_Jackpot", 1, JackpotVolume, 0
 	If CalloutQueue <> "" Or GameTime < CalloutEnd + 300 Then Exit Sub        'somebody is talking
 	If MinerGear(shot) Then n = 5 Else n = 4          'clip 5 is about the gold, and only for green
 	Do
@@ -2408,7 +2550,7 @@ Sub MinerJackpot(shot)
 	If i = 5 Then Callout "VO_Jackpot", -i, 1900, 250 Else Callout "VO_Jackpot", -i, 1100, 250
 End Sub
 
-Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : End Function
+Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : CartCallDue : End Function
 
 '*****************************************
 '   The arrows
@@ -2418,7 +2560,7 @@ Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : End Function
 ' lanes when the lantern is out, and the color of a full cart at the hoist, flashing fast. The jackpots of the miner's multiball take
 ' the place of the white. The captive ball's gem insert flashes when one more hit starts it. In a cart run only its shot is lit.
 ' The scoop's lamp goes with its arrow. The Flux Well has no arrow: the lamp over the magnet stands in for it.
-Dim Arrows, ArrowOne(11), ArrowTwo(11), ArrowThree(11), ArrowHow(11)       'up to three colors that take turns (or the same ones), and 0 off, 1 on, 2 flashing, 3 flashing fast
+Dim Arrows, ArrowOne(11), ArrowTwo(11), ArrowThree(11), ArrowHow(11), ArrowRate(11)       'up to three colors that take turns (or the same ones), and 0 off, 1 on, 2 flashing, 3 flashing fast
 Arrows = Array(ShotLeftOrbit, ShotHoist, ShotLeftRamp, ShotUpperLoop, ShotRightOrbit, ShotRightLane, ShotScoop, _
 	ShotCaptive, ShotKicker, ShotPistonL, ShotPistonR, MagnetLED)
 ArrowsForget
@@ -2458,7 +2600,7 @@ Sub ArrowAdd(c)                 'one more color for this arrow to take turns wit
 End Sub
 
 Sub ArrowsShow
-	Dim i, c, g, one, two, three, how, free, made, n, live, wait, crystal, hoist
+	Dim i, c, g, one, two, three, how, free, made, n, live, wait, crystal, hoist, rate
 	If ShowAt > 0 Then Exit Sub
 	live = BallLive : free = ModesOn And Not ModeRunning
 	wait = LampOut And Not ModeRunning
@@ -2506,6 +2648,13 @@ Sub ArrowsShow
 				If how = 0 Then how = 1
 			End If
 		End If
+		rate = 220
+		If i = 2 And LoopN > 0 Then         'the switchback, at the left ramp: green, so it is never taken for a white arrow
+			If ArrowSlots = 1 And ArrowSlot(0) = WHITE Then ArrowSlots = 0
+			ArrowAdd GREEN
+			If how < 2 Then how = 2
+			rate = LOOP_BLINK(LoopN)
+		End If
 		If RunOn Then
 			ArrowSlots = 0 : how = 0
 			If i = RunShot Then ArrowAdd GemColors(RunCart) : how = 3
@@ -2515,10 +2664,10 @@ Sub ArrowsShow
 		If ArrowSlots > 1 Then two = ArrowSlot(1) : three = two
 		If ArrowSlots > 2 Then three = ArrowSlot(2)
 		If Not live Then how = 0
-		If how <> ArrowHow(i) Or one <> ArrowOne(i) Or two <> ArrowTwo(i) Or three <> ArrowThree(i) Then
-			ArrowHow(i) = how : ArrowOne(i) = one : ArrowTwo(i) = two : ArrowThree(i) = three
+		If how <> ArrowHow(i) Or one <> ArrowOne(i) Or two <> ArrowTwo(i) Or three <> ArrowThree(i) Or rate <> ArrowRate(i) Then
+			ArrowHow(i) = how : ArrowOne(i) = one : ArrowTwo(i) = two : ArrowThree(i) = three : ArrowRate(i) = rate
 			If how > 0 Then ArrowPaint i, one
-			If how = 3 Then Arrows(i).BlinkInterval = 90 Else Arrows(i).BlinkInterval = 220
+			If how = 3 Then Arrows(i).BlinkInterval = 90 Else Arrows(i).BlinkInterval = rate
 			If how = 3 Then Arrows(i).State = 2 Else Arrows(i).State = how
 			If i = 6 Then ScoopLED.BlinkInterval = 220 : ScoopLED.State = how
 		End If
@@ -2588,6 +2737,7 @@ Sub EndTick
 		Case 5
 			last = CLng(GetPlayerState("ball")) >= glf_game.BallsPerGame And CLng(GetPlayerState("extra_balls")) = 0
 			If last Then EndGo 6, "FINAL SCORE", 3000 Else EndGo 6, "TOTAL SCORE", 2000
+			PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
 		Case 6
 			If CLng(GetPlayerState("extra_balls")) > 0 Then EndGo 7, "SHOOT AGAIN", 1500 Else EndDone
 		Case 7 : EndDone
@@ -2645,14 +2795,14 @@ End Sub
 ' The lanes beside the flippers, and the ball waiting at the plunger.
 Sub LeftInlane_Hit : Lane_Rolled "LeftInlane" : End Sub
 Sub RightInlane_Hit : Lane_Rolled "RightInlane" : End Sub
-Sub SwLeftOutlane_Hit : Lane_Rolled "LeftOutlane" : End Sub
-Sub SwRightOutlane_Hit : Lane_Rolled "RightOutlane" : End Sub
+Sub SwLeftOutlane_Hit : Lane_Rolled "LeftOutlane" : OutlaneRolled "left" : End Sub
+Sub SwRightOutlane_Hit : Lane_Rolled "RightOutlane" : OutlaneRolled "right" : End Sub
 Function BallAtPlunger : BallAtPlunger = (SwShooterLane.BallCntOver > 0) : End Function    'its Hit event belongs to GLF
 
 ' Hooks for the rules. The orbits and the upper loop go past a spinner, which counts towards the gems instead.
 Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : AddScore PTS_SHOT : GemShot 0 : ModeShot 0 : End Sub
 Sub Shot_UpperLoop : LastShot = "UpperLoop" : AddScore PTS_SHOT : GemShot 3 : ModeShot 3 : End Sub
-Sub Shot_LeftRamp : LastShot = "LeftRamp" : HitScore PTS_SHOT : GemShot 2 : ModeShot 2 : End Sub
+Sub Shot_LeftRamp : LastShot = "LeftRamp" : HitScore PTS_SHOT : GemShot 2 : LoopShot : ModeShot 2 : End Sub      'the gem first: its sound goes before the switchback's
 Sub Shot_RightLane : LastShot = "RightLane" : HitScore PTS_SHOT : GemShot 5 : ModeShot 5 : End Sub
 Sub Shot_ClearRamp : LastShot = "ClearRamp" : HitScore PTS_SHOT : End Sub
 Sub Lane_Rolled(lane) : LastShot = lane : HitScore PTS_LANE : End Sub
@@ -3253,6 +3403,7 @@ End Sub
 
 ' The stamp hit the die.
 Sub Mill_Struck
+	OutlaneStep "mill"
 End Sub
 
 

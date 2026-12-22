@@ -5,7 +5,9 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 
 | File | By | Used for |
 |---|---|---|
+| `chisper-sparkle-burst-645301.mp3` | chisper | SFX_ModeShot |
 | `floraphonic-metal-slam-5-189786.mp3` | floraphonic | SFX_Slam |
+| `floraphonic-power-up-sparkle-1-177983.mp3` | floraphonic | SFX_Switchback |
 | `floraphonic-rocks-and-gravel-slide-1-204994.mp3` | floraphonic | Amb_Slide |
 | `floraphonic-rocks-and-gravel-slide-2-204997.mp3` | floraphonic | SFX_Rockslide |
 | `floraphonic-rocks-and-gravel-slide-4-204995.mp3` | floraphonic | SFX_Rockslide |
@@ -21,7 +23,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 | `herrparadox-mining_pickaxe_hit_crystal_rock_sharp-514333.mp3` | herrparadox | Amb_Pickaxe, SFX_Pickaxe |
 | `koiroylers-sparkle-355937.mp3` | koiroylers | SFX_Gem |
 | `koiroylers-magic-spell-353606.mp3` | koiroylers | SFX_ModeStart |
-| `liecio-collect-points-190037.mp3` | liecio | SFX_ModeShot |
+| `liecio-collect-points-190037.mp3` | liecio | SFX_Jackpot |
 | `universfield-magic-spell-02-250240.mp3` | universfield | SFX_GemSet |
 | `yodguard-coin-collect-1-540179.mp3` | yodguard | not used yet |
 | `zenosounds-cave-water-dripping-625149.mp3` | zenosounds | Amb_Drip |
@@ -38,6 +40,7 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `those-carts-wont-fill-themselves.mp3` | VO_Start |
 | `careful-them-coils-still-got-a-bite.mp3` | VO_Coils |
 | `keeping-your-lantern-lit.mp3` | VO_Lantern |
+| `dont-forget-your-lantern.mp3` | VO_LanternAgain |
 | `i-always-wanted-to-power-up-those-crystals.mp3` | VO_Crystals |
 | `keep-digging-for-more-gems.mp3` | VO_Gems |
 | `another-miner.mp3` | VO_Miner |

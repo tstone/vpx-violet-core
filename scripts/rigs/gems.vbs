@@ -2,7 +2,7 @@
 ' with a ball: D-I-G, the stamp mill, every gem shot once, and what carries over from ball to ball.
 Dim PTsound, PTsounds : PTsound = 0 : PTsounds = 0
 Dim PTscore, PTwant : PTscore = 0 : PTwant = 0
-Dim PTfills : PTfills = 0
+Dim PTfills, PTk : PTfills = 0 : PTk = 0
 Dim PTstate, PTt, PTbad, PTb, PTn, PTi, PTdead, PTpts, PTwas, PTcol
 PTstate = "deal" : PTt = 0 : PTbad = 0 : PTn = 0 : PTdead = 60000
 Sub PTCheck(ok, what)
@@ -87,7 +87,7 @@ Sub PT
 			PTCheck seen(0) > 150 And seen(1) > 150 And seen(2) > 150, "teal, purple and cobalt at random: " & seen(0) & ", " & seen(1) & ", " & seen(2)
 			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
 			SetPlayerState "lamp", 1 : PTCheck GemsEvery = GEMS_FAST, "a full lantern: a gem every " & GemsEvery & " hits"
-			SetPlayerState "lamp", 0.7 : PTCheck GemsEvery = 9, "at the start: every " & GemsEvery
+			SetPlayerState "lamp", 0.7 : PTCheck GemsEvery = 8, "at the start: every " & GemsEvery
 			SetPlayerState "lamp", 0.1 : PTCheck GemsEvery = GEMS_SLOW - 1, "a tenth: every " & GemsEvery
 			SetPlayerState "lamp", 1 : SetPlayerState "gem_hits", 0
 			For k = 1 To GEMS_FAST - 1 : HitScore 0 : Next
@@ -112,10 +112,29 @@ Sub PT
 			PTTo "blinked", GEM_BLINK_MS * 2
 		Case "blinked"
 			PTCheck GemFlashAt = 0 And ShotCaptive.State = 1 And ArrowOne(7) = GemColors(1), "and then it stays lit: " & ShotCaptive.State
-			GemFlashes = 0 : PTClear : PTTo "carts", 0
+			GemFlashes = 0 : PTClear : PTTo "combo", 0
+		Case "combo"            'three gems within COMBO_GEMS_MS, then the switchback
+			GemOneAt = 0 : GemTwoAt = 0
+			PTpts = GetPlayerState("score") : PTGem 0, 1 : k = GetPlayerState("score") - PTpts
+			PTGem 1, 1 : PTCheck GemTwoAt > 0, "two gems are no gem combo yet"
+			PTpts = GetPlayerState("score") : PTGem 2, 1
+			PTCheck GemTwoAt = 0 And GetPlayerState("score") - PTpts = k + WithX(PTS_GEM_COMBO), "the third within " & COMBO_GEMS_MS & " ms is a gem combo: " & (GetPlayerState("score") - PTpts - k)
+			GemTwoAt = GameTime - COMBO_GEMS_MS - 10 : GemOneAt = GameTime : PTGem 0, 1
+			PTCheck GemTwoAt > 0, "not when the first of the three was too long ago"
+			GemSoundEnd = GameTime + 500 : PTk = SfxCount : LoopN = 0 : LoopShot : ArrowsShow
+			PTCheck SfxCount = PTk, "no switchback sparkle while a gem's sound plays: " & SfxName
+			GemSoundEnd = 0 : LoopN = 0 : LoopShot : ArrowsShow : PTCheck SfxName = "SFX_Switchback1", "with the switchback sparkle: " & SfxName
+			PTCheck LoopN = 1 And Arrows(2).State = 2 And ArrowOne(2) = GREEN And Arrows(2).BlinkInterval = LOOP_BLINK(1), "the first left ramp: its arrow flashes slowly, green: " & Arrows(2).State & " " & Arrows(2).BlinkInterval
+			PTpts = GetPlayerState("score") : LoopShot : ArrowsShow
+			PTCheck LoopN = 2 And GetPlayerState("score") - PTpts = WithX(LOOP_PTS(2)) And Arrows(2).BlinkInterval = LOOP_BLINK(2), "the second pays and flashes faster: " & Arrows(2).BlinkInterval
+			LoopShot : LoopShot : PTpts = GetPlayerState("score") : LoopShot
+			PTCheck LoopN = 0 And GetPlayerState("score") - PTpts = WithX(LOOP_PTS(5)), "the fifth completes the switchback: " & LoopN
+			LoopShot : LoopUntil = GameTime - 1 : LoopTick : ArrowsShow
+			PTCheck LoopN = 0 And Arrows(2).BlinkInterval = 220, "and it stops after " & LOOP_MS & " ms without a loop"
+			PTClear : PTTo "carts", 0
 		Case "carts"
 			PTClear : SetPlayerState "gem_hits", -1000
-			PTpts = GetPlayerState("score") : PTGem 0, 1
+			GemOneAt = 0 : GemTwoAt = 0 : PTpts = GetPlayerState("score") : PTGem 0, 1     'no gem combo in the way
 			PTCheck CartGems(0) = 1 And GetPlayerState("score") = PTpts + PTS_GEM And PTNum("gems_ball") >= 1, "a teal gem goes into the teal cart and pays " & PTS_GEM
 			PTCheck GemsLit = 1, "and with none left, a new one is there at once"
 			PTGem 1, 1 : PTGem 1, 1 : PTCheck CartGems(1) = 2, "two purple gems put two in the purple cart"
@@ -129,8 +148,13 @@ Sub PT
 			SetPlayerState "gem_n2", 1 : GemsShow
 			PTFill 0 : PTCheck CartFull(0) And PTCarts = "6f20", "six fill the teal cart, which flashes: " & PTCarts
 			PTCheck InStr(CalloutQueue, "VO_CartFull|-1|") > 0, "with the teal cart's callout: " & CalloutQueue
+			CalloutQueue = "" : MinerOn = True : PTFill 1 : MinerOn = False
+			PTCheck CartFull(1) And InStr(CalloutQueue, "VO_CartFull") = 0 And CLng(GetPlayerState("cart_call")) = 1, "a cart that fills in a multiball waits with its callout: " & CalloutQueue
+			OnMinerEnded Null
+			PTCheck InStr(CalloutQueue, "VO_CartFull|-1|") > 0 And CLng(GetPlayerState("cart_call")) = 0, "and the cart that goes next is called out when it is over: " & CalloutQueue
+			SetPlayerState "cart1", 0 : SetPlayerState "order1", 0 : CalloutQueue = "" : CartsShow
 			PTCheck ShotHoist.State = 2 And ShotHoist.BlinkInterval = 90 And ArrowOne(1) = GemColors(0), "the hoist flashes teal, fast"
-			PTpts = GetPlayerState("score") : PTGem 0, 1
+			GemOneAt = 0 : GemTwoAt = 0 : PTpts = GetPlayerState("score") : PTGem 0, 1     'no gem combo in the way
 			PTCheck CartGems(0) = 6 And GetPlayerState("score") = PTpts + PTS_GEM \ 3, "a teal gem for a full cart pays a third"
 			MinerOn = True : ArrowsShow : GemShot 1
 			PTCheck Not RunOn And ShotHoist.State <> 2, "the hoist waits while a multiball runs" : MinerOn = False
@@ -155,6 +179,9 @@ Sub PT
 			PTpts = GetPlayerState("score") : CartShip 0
 			PTCheck CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") = PTpts + PTS_SHIP, "shipping empties the cart and pays " & PTS_SHIP
 			PTCheck ShipGlow > 0, "and the cart over the hoist glows teal"
+			PTCheck PTNum("extra_balls") = 1, "the first cart that ships gives an extra ball"
+			CartShip 0 : PTCheck PTNum("extra_balls") = 1, "and only the first one"
+			SetPlayerState "ship0", 1 : SetPlayerState "ships", 1 : SetPlayerState "ships_ball", 1 : SetPlayerState "extra_balls", 0 : ShootAgainRest
 			PTFill 2 : PTFill 1 : PTCheck HoistCart = 2, "of two full carts, the one that filled first goes first"
 			ArrowsShow : PTCheck ArrowOne(1) = GemColors(1) And ArrowTwo(1) = GemColors(2) And PTCarts = "06f6f", "the hoist takes turns between their colors: " & PTCarts
 			ShipGlow = 0

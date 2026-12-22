@@ -13,6 +13,9 @@ OUTLINE = [(-11, 15), (11, 15), (19, 5), (0, -19), (-19, 5)]    # x to the right
 FACETS = [([(-11, 15), (11, 15), (8, 5), (-8, 5)], 1.0), ([(-19, 5), (-11, 15), (-8, 5)], .72), ([(19, 5), (11, 15), (8, 5)], .6),
           ([(-19, 5), (-8, 5), (0, -19)], .85), ([(-8, 5), (8, 5), (0, -19)], .7), ([(8, 5), (19, 5), (0, -19)], .5)]
 METRES = 0.00053975                                         # one table unit in a mesh file
+DIAMOND = [(0, 33), (33, 0), (0, -33), (-33, 0)]           # a cut diamond for small shots that are not gems: the shape and size of TOO DARK
+DIAMOND_FACETS = [([(0, 13), (13, 0), (0, -13), (-13, 0)], 1.0), ([(0, 33), (33, 0), (13, 0), (0, 13)], .6), ([(33, 0), (0, -33), (0, -13), (13, 0)], .5),
+                  ([(0, -33), (-33, 0), (-13, 0), (0, -13)], .85), ([(-33, 0), (0, 33), (0, 13), (-13, 0)], .72)]
 HALF, SIZE, GROW = 50, 512, 1.04                            # the picture covers 100 x 100 units
 SHOT = 1.0                                                 # every gem insert, against the size the pictures are drawn for: the shots, the carts, the small shots
 
@@ -29,7 +32,8 @@ def places():
 def outline(middle, right, up, grow=SHOT):
     return [middle + (right * x + up * y) * grow for x, y in OUTLINE]
 
-def pictures():
+def pictures(outline=OUTLINE, facets=FACETS, names=("Insert_Gem", "Insert_GemClear", "InsertLit_Gem")):
+    """The plastic, warm and clear, and the lit glass of a gem insert, or of another shape with its facets."""
     from PIL import Image
     g = ((np.arange(SIZE) + .5) / SIZE * 2 - 1) * HALF
     X, Y = np.meshgrid(g, -g)
@@ -42,9 +46,9 @@ def pictures():
             if a[1] != b[1]:
                 inside ^= ((a[1] > Y) != (b[1] > Y)) & (X < (b[0] - a[0]) * (Y - a[1]) / (b[1] - a[1]) + a[0])
         return np.where(inside, -d, d)
-    dist = distance([(x * GROW, y * GROW) for x, y in OUTLINE])
+    dist = distance([(x * GROW, y * GROW) for x, y in outline])
     cut, ridge = np.full(X.shape, .7), np.full(X.shape, 1e9)
-    for points, level in FACETS:
+    for points, level in facets:
         d = distance(points)
         cut[d < 0] = level
         ridge = np.minimum(ridge, np.abs(d))
@@ -57,7 +61,9 @@ def pictures():
     outside = np.maximum(dist, 0)
     glow = np.exp(-outside / 8) * np.clip(1 - outside / 27, 0, 1) * .55 * (dist > -1.9)
     lit = np.repeat(np.clip(body + glow, 0, 1)[..., None], 3, -1)
-    for name, im in (("Insert_Gem", plastic((1.0, .93, .82))), ("Insert_GemClear", plastic((.97, .99, 1.03))), ("InsertLit_Gem", lit)):
+    for name, im in zip(names, (plastic((1.0, .93, .82)), plastic((.97, .99, 1.03)), lit)):
+        if name is None:
+            continue
         Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(TABLE / "images" / f"{name}.png", optimize=True)
         (TABLE / "images" / f"{name}.json").write_bytes((TABLE / "images" / "InsertLit_Large.json").read_bytes())
 
@@ -84,7 +90,7 @@ def mesh(path, points, uv, z):
     path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(body)) + struct.pack("<I4s", len(head), b"JSON") + head
                      + struct.pack("<I4s", len(body), b"BIN\0") + body)
 
-def insert(name, middle, right, up, scale=1.0, plastic="Insert_Gem"):
+def insert(name, middle, right, up, scale=1.0, plastic="Insert_Gem", outline=OUTLINE, lit="InsertLit_Gem"):
     """One gem insert of this size: its Light (like the D-I-G letters), the plastic and the lit glass. Returns its part names.
     plastic: Insert_Gem is warm like the gems at the shots, Insert_GemClear is clear, for inserts that show many colors."""
     read = lambda n: json.loads((TABLE / "parts" / f"{n}.json").read_text(encoding="utf-8"))
@@ -97,7 +103,7 @@ def insert(name, middle, right, up, scale=1.0, plastic="Insert_Gem"):
     write(name, light)
     uv = lambda q: ((q[0] / HALF + 1) / 2, (q[1] / HALF + 1) / 2)
     square = [(-HALF, -HALF), (HALF, -HALF), (HALF, HALF), (-HALF, HALF)]
-    for kind, shape, z, image in (("Insert", [(x * GROW, y * GROW) for x, y in OUTLINE][::-1], .25, plastic), ("Lit", square, .55, "InsertLit_Gem")):
+    for kind, shape, z, image in (("Insert", [(x * GROW, y * GROW) for x, y in outline][::-1], .25, plastic), ("Lit", square, .55, lit)):
         part = read(f"DigG_{kind}")
         part.update(image=image, mesh=f"meshes/{name}_{kind}.glb")
         if kind == "Lit":

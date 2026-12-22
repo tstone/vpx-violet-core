@@ -72,9 +72,12 @@ Sub PT
 			PTCheck PTsaid = "VO_Intro1 ", "with " & INTRO_HITS & " hits as well, what the game is about: " & PTsaid
 			PTTo "two", 0
 		Case "two"
-			ModesOn = True : KickTarget_Slingshot : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "said", 9000
+			ModesOn = True : MinerOn = True : KickTarget_Slingshot : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "held", 6000
+		Case "held"
+			PTCheck PTsaid = "VO_Coils1 ", "the striker, and the crystals coming on at " & CRYSTAL_GEMS & " gems wait out the multiball: " & PTsaid
+			MinerOn = False : PTTo "said", 4500
 		Case "said"
-			PTCheck PTsaid = "VO_Coils1 VO_Crystals1 ", "the striker and the crystals coming on at " & CRYSTAL_GEMS & " gems, one after the other: " & PTsaid
+			PTCheck PTsaid = "VO_Crystals1 " And CLng(GetPlayerState("crystals_call")) = 0, "then the crystals, once the multiball is over: " & PTsaid
 			PTCheck PTlow = CALLOUT_DUCK And MusicDuck = 1, "the music went down to " & PTlow & " and came back to " & MusicDuck
 			SetPlayerState "lamp", 0.31 : PTTo "lamp", 5500
 		Case "lamp"
@@ -104,9 +107,10 @@ Sub PT
 			PTCheck PTover = 0, "never two at a time"
 			SetPlayerState "modes_done", 0 : SetPlayerState "mid2", 0 : SetPlayerState "prog2", 1
 			ModeNow = 2 : ModeRunning = True : ModeHit 9 : ModeHit 1 : ModeHit 11
-			ModeNow = 0 : ModeRunning = True : ModeDone : PTTo "modes", 15000
+			ModeNow = 0 : ModeRunning = True : ModeDone : PTTo "modes", 19000
 		Case "modes"
-			PTCheck PTsaid = "VO_ModeDone1 VO_ModeDone2 ", "the first two modes a player finishes, in order, and a late one in the middle is dropped: " & PTsaid
+			PTCheck PTsaid = "VO_ModeDone1 VO_ModeDone2 VO_ExtraBall1 ", "the first two modes a player finishes, in order, a late one in the middle is dropped, and the second gives an extra ball: " & PTsaid
+			PTCheck CLng(GetPlayerState("extra_balls")) = 2, "the second crystal gives an extra ball"
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

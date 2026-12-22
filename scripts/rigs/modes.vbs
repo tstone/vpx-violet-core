@@ -54,6 +54,7 @@ Sub PT
 	If PTstate = "done" Then Exit Sub
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If glf_gameStarted Then If PTReady Then For i = 0 To 2 : SetPlayerState "cart" & i, 0 : Next      'no cart fills by chance and lights a travel shot
+	LoopN = 0                   'no switchback: the left ramp arrow belongs to the crystals here
 	If glf_gameStarted Then If PTReady Then If GemN(6) + GemN(7) + GemN(8) > 0 Then For i = 6 To 8 : SetPlayerState "gem_n" & i, 0 : Next : ArrowsShow     'nor a gem at the captive ball or the mill
 	If SfxName = "SFX_ModeStart1" Then PTheard = True       'a drip may come right after it
 	If ShowAt = 0 Then

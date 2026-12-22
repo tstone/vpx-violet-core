@@ -8,7 +8,7 @@ Parts marked **planned** are not in the table yet.
 ## The goal
 
 Collect gems and fill the three mine carts, one for each gem color. Ship full carts out of the mine for rewards.
-Once you have collected 4 gems, light and finish the three crystals, left to right: each one you finish makes the playfield multiplier 1X bigger for the rest of the game.
+Once you have collected 6 gems, light and finish the three crystals, left to right: each one you finish makes the playfield multiplier 1X bigger for the rest of the game.
 
 **Planned:** a real mode for each crystal (the ones in the table now stand in for them), the Flux Well as the fourth power-up
 once all three crystals are done (up to 5X), a wizard mode, and an energy multiball from the High Voltage target.
@@ -18,14 +18,15 @@ once all three crystals are done (up to 5X), a wizard mode, and an energy multib
 | Color | Meaning |
 |---|---|
 | **Lit** | Shoot here. What you have hit goes dark |
-| Red | Always bad: the outlanes and TOO DARK |
+| Red | Always bad: TOO DARK |
 | White arrows | Arrows to shoot for, to light a crystal |
 | White circle | Your ball: Shoot Again and ball save |
+| Warm white diamonds | In the outlanes: an outlane save is lit |
 | Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 5X, the playfield multiplier (5X in teal: the Flux Well) |
 | Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: a full cart waits there. In a cart run: its moving shot |
 | Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
 | Orange gold | The lantern: how full it is, and the arrows that flash when it needs light |
-| Green | What brings gems: D-I-G and the stamp mill |
+| Green | What brings gems: D-I-G and the stamp mill. The left ramp flashing green: a switchback is on |
 
 An arrow that means more than one thing takes turns between the colors.
 
@@ -36,13 +37,17 @@ An arrow that means more than one thing takes turns between the colors.
 - **The striker saves too:** the first 3 hits on the kicking target each turn on a ball save of 3 seconds, plus a hidden second. That is per player
   and game. A hit while a longer ball save is running does not use one up.
 - **Shoot Again lit steadily:** you have an extra ball.
+- **Extra balls:** one for the first cart you ship, and one for the second crystal you finish. Each comes once per game.
+- **Outlane saves:** a lit diamond in an outlane saves the next ball that goes down that outlane, and then goes dark. It stays lit
+  from ball to ball until it is used, and a ball save that is on anyway goes first. The right one is lit by lighting all four
+  bolts of the Flux Well. The left one is lit by hitting the striker and making the stamp mill strike, in any order.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
 
 ## The crystals
 
 **Start a mode**
 
-The crystals stay dark until you have collected 4 gems in the game. Then the old miner says so, and they go in a fixed order,
+The crystals stay dark until you have collected 6 gems in the game. Then the old miner says so, and they go in a fixed order,
 left to right: you always start the left one first, then the center one, then the right one.
 
 1. Five large arrows are lit white: left orbit, left ramp, upper loop, right orbit and right lane. The hoist is not one of them.
@@ -58,7 +63,7 @@ left to right: you always start the left one first, then the center one, then th
 - Every crystal has one mode. A crystal that is done does not flash.
 - The score display does not explain any of this. The arrows and the spires show where you are.
 - White arrows you have hit, and a start that is ready, carry over to your next ball.
-- When the lantern is empty or a cart run is on, the starts don't flash and nothing starts.
+- When the lantern is empty, or a cart run or a multiball is on, the starts don't flash and nothing starts.
 
 **During a mode**
 
@@ -78,6 +83,7 @@ again, shoot the same crystal, and you go on where you were. You can also do ano
 These modes stand in until the real ones are designed.
 
 **Playfield multiplier.** Every crystal you finish adds 1X to everything you score for the rest of the game, the bonus included.
+The second crystal you finish also gives an extra ball.
 The 2X to 5X inserts on the plank above the flippers show it, and they are the crystals' progress too: a crystal is printed behind
 2X, 3X and 4X and the Flux Well behind 5X. The left crystal lights 2X, the center one 3X and the right one 4X. While a crystal
 mode runs, the X it will light flashes. The Flux Well will give the last one.
@@ -93,12 +99,12 @@ When you finish a mode there is a longer line: the first mode you finish gets th
 
 ## Miner's multiball
 
-Hit the captive ball to start a multiball with two balls: **4 hits** the first time, 6 the second time, then 8, and so on.
+Hit the captive ball to start a multiball with three balls: **4 hits** the first time, 6 the second time, then 8, and so on.
 
 - Three yellow dots behind the captive ball's gem insert show how far you are. The first time, every hit lights one. Later they need more hits, so each
   hit fills them a bit more. When all three are full, the arrow flashes: one more hit.
 - Hits don't count while a crystal mode, a multiball or a cart run is on, and the dots are dark. The hits you have carry over to your next ball.
-- The second ball comes by itself. Both balls are saved for 10 seconds, plus a hidden 2 seconds.
+- The other two balls come by themselves. All balls are saved for 10 seconds, plus a hidden 2 seconds.
 - It ends when only one ball is left, and that ball plays on.
 
 All six large arrows are jackpots, as often as you make them:
@@ -108,8 +114,8 @@ All six large arrows are jackpots, as often as you make them:
 | Green | the three with the miner's gear: left ramp, upper loop, right orbit | 5,000,000 |
 | Yellow | left orbit, hoist, right lane | 2,500,000 |
 
-You can start a crystal mode during the multiball. The shots still count towards one, although the white arrows make way for the jackpots.
-Arrows that mean both take turns between the two colors, and such a shot pays both. The mode goes on when the multiball is over.
+No crystal mode starts during the multiball. The shots still count towards one, although the white arrows make way for the jackpots,
+and its start lights up once the multiball is over.
 
 ## The lantern
 
@@ -120,8 +126,8 @@ The fuller it is, the sooner new gems come.
 
 | | |
 |---|---|
-| Start of the game | 70%: a new gem every 9 switch hits |
-| Full | a new gem every 6 switch hits |
+| Start of the game | 70%: a new gem every 8 switch hits |
+| Full | a new gem every 5 switch hits |
 | From full to empty | 90 seconds of play |
 | One turn of a spinner | +2% |
 | Below 25% | the flame flickers |
@@ -153,12 +159,14 @@ more come until you collect some. A new gem flashes twice before it stays lit.
 Gems stay until you collect them, also on your next ball.
 Your first gem of the game and your second each make the mine carts flash in their color.
 
+**Gem combo:** collect 3 gems within 8 seconds for 3,000,000. Then it counts from nothing again.
+
 ## Mine carts
 
 The three carts above the flippers hold teal, purple and cobalt gems, 6 each, shown as a pyramid of 3, 2 and 1.
 Every gem you collect goes into the cart of its color and pays 1,000,000. A gem for a full cart pays a third.
 
-**A full cart** flashes fast, and the old miner calls it out. The hoist (the mine head) flashes in its color: shoot it to start the
+**A full cart** flashes fast, and the old miner calls it out (after the multiball, if one is on). The hoist (the mine head) flashes in its color: shoot it to start the
 cart's **run**. With more than one full cart, the one that filled first goes first. The hoist waits while a multiball runs.
 
 ## Cart run
@@ -178,6 +186,7 @@ cart has to make it up and out of the mine:
 - A run needs one shot the first time its color ships, two the second time, and so on: deeper into the mine. Each pays 5,000,000.
   After a hit the shot moves on at once. A shot that was lit until a moment ago still counts.
 - The last shot ships the cart: 20,000,000, the cart above the hoist lane glows in its color, and the **gem rush** starts.
+  The first cart you ship also gives an extra ball.
 - Lose the ball and the run is over, but the cart stays full at the hoist and keeps the shots it made. There is no time limit.
 
 ## Gem rush
@@ -191,7 +200,22 @@ that was running. Three new gems light to start it.
 
 ## Flux Well
 
-Four targets, one bolt each. Every hit makes the magnet throw the ball around. With all four bolts lit, the throw is bigger and the mine lamps flash. Then the bolts start again.
+Four targets, one bolt each. Every hit makes the magnet throw the ball around, but never straight down between the flippers. With all four bolts lit, the throw is bigger, the mine lamps flash, and the right outlane save is lit. Then the bolts start again.
+
+## Switchback
+
+The left ramp, up from the upper flipper, brings the ball back to the upper flipper. Shoot it to start a switchback: its arrow
+flashes slowly in green. Every ramp after it, each within 4 seconds of the one before, pays more and makes
+the arrow flash faster:
+
+| Ramp | |
+|---|---|
+| 2nd | 1,000,000 |
+| 3rd | 2,000,000 |
+| 4th | 3,000,000 |
+| 5th | 5,000,000, and the switchback is complete |
+
+After the 5th, or 4 seconds without a ramp, it starts again from the first. It stops at the end of the ball and during a cart run.
 
 ## Stamp mill
 
@@ -199,7 +223,7 @@ Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 1
 A piston that is out is lit green; one that is in is dark. For the last 3 seconds the other one blinks: be quick.
 When the center crystal wants a piston, both are blue instead.
 Both pistons also come back out when the ball is over.
-With both pistons in at the same time, the mill strikes and pays 3,000,000.
+With both pistons in at the same time, the mill strikes and pays 3,000,000. With a hit on the striker, that lights the left outlane save.
 
 ## End of the ball
 
@@ -222,6 +246,8 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Shot of a cart run | 5,000,000 |
 | Shipping a cart (its last run shot) | 20,000,000 |
 | Gem in a gem rush | 2,000,000 |
+| Gem combo (3 gems within 8 seconds) | 3,000,000 |
+| Switchback, ramps 2 to 5 | 1,000,000, 2,000,000, 3,000,000, 5,000,000 |
 | Shot of a crystal mode | 3,000,000 and up, see above |
 | Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
 | Stamp mill | 3,000,000 |
