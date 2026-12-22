@@ -1,7 +1,8 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image
 from lib import *
 from route import R_
-from flux import well
+from mana import well
 import gems,lantern,miner,carts,spots
 shots=json.load(open(A+'/data/shots43.json'))
 near=lambda x,y:float(np.hypot(*(R_-(x,y)).T).min())
@@ -22,7 +23,7 @@ def glow(x,y,r,c,o): return f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{r
 ar=dict(zip(('teal','violet','cobalt'),arms(150)))
 LOAD={c:carts.places()[f'Cart{c}2'] for c in('Teal','Purple','Cobalt')}
 floor+='<g style="mix-blend-mode:screen">'+glow(*LOAD['Teal'],150,TEAL,.30)+glow(*LOAD['Purple'],150,VIO,.36)+glow(*LOAD['Cobalt'],140,COB,.34)+glow(400,470,120,VIO,.25)+glow(690,560,100,COB,.22)+glow(437,1730,190,VIO,.2)+glow(437,1915,120,COB,.16)+'</g>'
-# a blue seam in the rock: everything above the crack that runs from the left orbit down to the Flux Well, and on under the
+# a blue seam in the rock: everything above the crack that runs from the left orbit down to the Mana Well, and on under the
 # wooden deck. The rock keeps its texture, only its color turns blue; past the crack it fades back into the purple
 SEAM=[(112,676),(168,700),(252,746),(335,728),(419,811),(438,885),(475,894),(512,941),(549,1006),(633,1039),(705,1075)]
 _sp=' '.join(f'{x},{y}' for x,y in SEAM+[(800,1000),(880,620),(880,250),(60,250),(40,640)])
@@ -98,28 +99,23 @@ def wob(a):
 crack=''
 # --- crystals, props
 cx,cy,cw,ch=carts.box(); HW,HX,HY=104,584,1482   # the helmet: width, middle
-SIGN_H=66   # every painted sign is this tall, KEEP OUT too, so their boards and letters look the same size
-def board(name,x,y,rot,w,h):   # a sign from set8, nailed up crooked
-    W=SIGN_H*w/h; return G('ds',f'<image href="../raw/set8/cut/{name}.png" x="{-W/2:.1f}" y="{-SIGN_H/2:.1f}" width="{W:.1f}" height="{SIGN_H}" preserveAspectRatio="none" transform="translate({x} {y}) rotate({rot})" style="filter:brightness(1.1)"/>')
-cr=board('sign',278,1497,-7,1433,647)+board('crystals',615,955,11,1618,683)+G('ds',f'<image href="../raw/set6/cut/carts.png" x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/><image href="../raw/set6/cut/helmet.png" x="{HX-HW/2:.1f}" y="{HY-HW*284/333/2:.1f}" width="{HW}" height="{HW*284/333:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/>')
+SIGN_H=76   # every painted sign is this tall, so their boards and letters look the same size
+def board(name,x,y,rot):   # a sign from set8, nailed up crooked
+    w,h=Image.open(f'{A}/../raw/set8/cut/{name}.png').size; W=SIGN_H*w/h; return G('ds',f'<image href="../raw/set8/cut/{name}.png" x="{-W/2:.1f}" y="{-SIGN_H/2:.1f}" width="{W:.1f}" height="{SIGN_H}" preserveAspectRatio="none" transform="translate({x} {y}) rotate({rot})" style="filter:brightness(1.1)"/>')
+cr=board('sign',278,1497,-7)+board('crystals',615,955,11)+G('ds',f'<image href="../raw/set6/cut/carts.png" x="{cx:.1f}" y="{cy:.1f}" width="{cw:.1f}" height="{ch:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/><image href="../raw/set6/cut/helmet.png" x="{HX-HW/2:.1f}" y="{HY-HW*284/333/2:.1f}" width="{HW}" height="{HW*284/333:.1f}" preserveAspectRatio="none" style="filter:brightness(1.08)"/>')
 sm=G('ds',''.join(img('crystal2_'+c,x,y,w,r) for c,x,y,w,r in(('violet',132,1262,62,-30),('teal',792,1300,66,40),('violet',816,708,54,10),('cobalt',800,420,60,70))))
 BR='style="filter:brightness(1.25) saturate(1.12)"'
 def spark(n,x,y,w,rot):   # one crystal piece, blue below and pink above
     a=img(n,x,y,w,rot,False,None,'style="filter:hue-rotate(-38deg) saturate(1.2) brightness(1.15)"'); b=img(n,x,y,w,rot,False,None,'style="filter:hue-rotate(42deg) saturate(1.25) brightness(1.2)"')
     k=f'sp{x}{y}'; return f'<linearGradient id="{k}g" x1="0" y1="1" x2="0" y2="0"><stop offset=".3" stop-color="#000"/><stop offset=".75" stop-color="#fff"/></linearGradient><mask id="{k}" maskUnits="userSpaceOnUse" x="{x-w}" y="{y-w}" width="{2*w}" height="{2*w}"><rect x="{x-w}" y="{y-w}" width="{2*w}" height="{2*w}" fill="url(#{k}g)"/></mask>{a}<g mask="url(#{k})">{b}</g>'
-def stats():   # behind the playfield multiplier: a crystal behind 2X, 3X and 4X, the Flux Well behind 5X
+def stats():   # behind the playfield multiplier: a crystal behind 2X, 3X and 4X, each one a different piece
     o=''
-    for n in('Bonus2X','Bonus3X','Bonus4X','Bonus5X'):
-        x,y=INS[n]['x'],INS[n]['y']
-        if n=='Bonus5X':   # a small Flux Well: the swirl in a wide iron collar with rivets, like the real one
-            o+=f'<circle cx="{x}" cy="{y}" r="44" fill="#59ecff" opacity=".35" filter="url(#sh)" style="mix-blend-mode:screen"/><clipPath id="fxs"><circle cx="{x}" cy="{y}" r="32"/></clipPath><g clip-path="url(#fxs)"><image href="../raw/set1/cut/flux_swA.png" x="{x-58}" y="{y-58}" width="116" height="116" style="filter:brightness(1.9) saturate(1.4)"/></g>'
-            o+=f'<circle cx="{x}" cy="{y}" r="35" fill="none" stroke="{INK}" stroke-width="11"/><circle cx="{x}" cy="{y}" r="35" fill="none" stroke="#596274" stroke-width="7"/><circle cx="{x}" cy="{y}" r="38.2" fill="none" stroke="#8d98ab" stroke-width="1.4"/>'
-            o+=''.join(f'<circle cx="{x+35*math.cos(math.radians(b)):.1f}" cy="{y+35*math.sin(math.radians(b)):.1f}" r="2.4" fill="#99a4b6" stroke="{INK}" stroke-width="1.3"/>' for b in range(0,360,45))
-        else: o+=img('crystal2_violet',x,y-9,70,0,False,None,'style="filter:saturate(.22) brightness(1.7) contrast(1.06)"')
+    for n,piece,w in(('Bonus2X','crystal1_violet',78),('Bonus3X','crystal2_violet',70),('Bonus4X','crystal3_violet',74)):
+        x,y=INS[n]['x'],INS[n]['y']; o+=img(piece,x,y-9,w,0,False,None,'style="filter:saturate(.22) brightness(1.7) contrast(1.06)"')
     return G('ds',o)
 LN=json.load(open(A+'/data/lantern.json'))
 pr=G('ds',f'<image href="../props/lantern.png" x="{LN["x"]}" y="{LN["y"]}" width="{LN["w"]}" height="{LN["h"]}" preserveAspectRatio="none" {BR}/>'+'')+G('ds',img('props1_5',458,1748,122,38)+img('props1_5',416,1748,122,-38,True))
-plank=G('ds',img('props3_0',437,1608,66,90.6,False,290))
+plank=G('ds',img('props3_0',437,1610,66,90.6,False,250))
 # --- dark seat under every insert so it reads over busy art
 R2=random.Random(21)
 def rubble():
@@ -137,7 +133,7 @@ if VAR=='B':
     lanes+=G('ds2','<image href="../props/fuse.png" x="0" y="1380" width="952" height="620" preserveAspectRatio="none" style="filter:brightness(1.12)"/>')
     tnt=lambda x,f:img('new10_5' if 0 else TN,x,1902,94,-12 if f else 12,f,None,'style="filter:brightness(1.35) saturate(1.1)"')
     TN=next(n for n in('new9_2',) if n in I); lanes+=G('ds',tnt(357,True)+tnt(517,False))
-sign=G('ds',img('sign39',437,1758,SIGN_H*1608/675,0,False,None,'style="filter:brightness(1.35) saturate(1.05)"'))
+sign=board('keepout',437,1758,0)
 # on-theme shot markers: rope at the shaft, pick axe at the left ramp, rock spill and shovel at the center orbit, steel beams at the right lane
 def beam(x,y,l,rot,w=17):
     t=img('props1_2',0,0,w*1.5,0,False,l*1.1,'style="filter:grayscale(1) brightness(3.1) contrast(.85)"'); h=l/2; k=w/2

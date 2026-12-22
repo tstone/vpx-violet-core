@@ -115,14 +115,6 @@ tail = 1.2
 fade = 0.1
 
 [[clips]]
-name = "VO_Crystals"
-raw = "i-always-wanted-to-power-up-those-crystals.mp3"
-cuts = [[0.0, 2.95]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
 name = "SFX_Slam"
 raw = "floraphonic-metal-slam-5-189786.mp3"
 cuts = [[0.0, 1.2]]
@@ -253,10 +245,10 @@ reverb = 0.15
 tail = 1.2
 fade = 0.1
 
-# The story of the crystals, told a piece at a time: VO_Story1 at 3 gems, 2 at 6 gems, 3 at the second white arrow, 4 when a crystal mode starts
+# The story, told a piece at a time. The script says when: see "Callouts" there
 [[clips]]
 name = "VO_Story"
-raw = "story-feed1.mp3"
+raw = "i-always-wondered-about-these-crystals.mp3"
 cuts = [[0.0, 4.36]]
 reverb = 0.15
 tail = 1.2
@@ -264,24 +256,129 @@ fade = 0.1
 
 [[clips]]
 name = "VO_Story"
-raw = "story-feed2.mp3"
-cuts = [[0.0, 7.08]]
+raw = "old-timers-sword-those-crystals-grew-fat.mp3"
+cuts = [[0.0, 5.41]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1
 
 [[clips]]
 name = "VO_Story"
-raw = "story-feed3.mp3"
-cuts = [[0.0, 6.19]]
+raw = "real-powers-humming-inside-those-glowing-stones.mp3"
+cuts = [[0.0, 5.12]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1
 
 [[clips]]
 name = "VO_Story"
+raw = "somethings-drinking-up-what-those-crystals-give-off.mp3"
+cuts = [[0.0, 5.02]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "somethings-pulling-energy-out-of-thin-air.mp3"
+cuts = [[0.0, 5.31]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "that-glowing-whilrpool-probably-the-trouble.mp3"
+cuts = [[0.0, 7.35]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Story"
+raw = "all-three-crystals-activated-now.mp3"
+cuts = [[0.0, 4.59]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_CrystalStart"
 raw = "story-feed4.mp3"
 cuts = [[0.0, 4.36]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_LampJoke"
+raw = "lanterns-fading-already-cheap-oil.mp3"
+cuts = [[0.0, 3.86]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Whirlpool"
+raw = "dont-mind-the-whirlpool.mp3"
+cuts = [[0.0, 3.11]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+# The Mother Lode, the finale at the Mana Well
+[[clips]]
+name = "VO_WellReady"
+raw = "that-whirlpools-fit-to-burst.mp3"
+cuts = [[0.0, 2.6]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_WellAwake"
+raw = "shes-waking-up-if-youre-sure.mp3"
+cuts = [[0.0, 4.18]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Lode"
+raw = "mother-lode-grab-everything.mp3"
+cuts = [[0.0, 2.83]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_LodeAll"
+raw = "the-whole-mines-coming-loose.mp3"
+cuts = [[0.0, 2.3]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_Overload"
+raw = "she-cant-hold-it-get-what-you-can.mp3"
+cuts = [[0.0, 2.8]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_MineClosed"
+raw = "reckon-thats-the-mine-closed.mp3"
+cuts = [[0.0, 3.01]]
+reverb = 0.15
+tail = 1.2
+fade = 0.1
+
+[[clips]]
+name = "VO_LastBall"
+raw = "last-ball-that-whirlpools-still-waiting.mp3"
+cuts = [[0.0, 3.59]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1
@@ -525,78 +622,6 @@ fade = 0.1
 name = "VO_MidMode"
 raw = "watch-them-sparks.mp3"
 cuts = [[0.0, 1.65]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode1-complete.mp3"
-cuts = [[0.0, 4.3]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode2-complete.mp3"
-cuts = [[0.0, 4.0]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode3-complete.mp3"
-cuts = [[0.0, 4.4]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode4-complete.mp3"
-cuts = [[0.0, 3.8]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode5-complete.mp3"
-cuts = [[0.0, 4.2]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode6-complete.mp3"
-cuts = [[0.0, 4.3]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode7-complete.mp3"
-cuts = [[0.0, 4.2]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode8-complete.mp3"
-cuts = [[0.0, 4.2]]
-reverb = 0.15
-tail = 1.2
-fade = 0.1
-
-[[clips]]
-name = "VO_ModeDone"
-raw = "mode9-complete.mp3"
-cuts = [[0.0, 3.35]]
 reverb = 0.15
 tail = 1.2
 fade = 0.1

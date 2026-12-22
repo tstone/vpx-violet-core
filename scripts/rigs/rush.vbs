@@ -1,6 +1,7 @@
 ' The cart run with a ball: the hoist holds the ball for its light show in the dark while a crystal mode pauses, the run's shot moves,
 ' and the lit shot ships the cart and starts the gem rush, a multiball with two balls. Then a run that a drain ends.
-Dim PTstate, PTt, PTbad, PTb, PTpts, PTfirst, PTdark, PTholding, PTkeep
+Dim PTstate, PTt, PTbad, PTb, PTpts, PTfirst, PTdark, PTholding, PTkeep, PTflare
+PTflare = False
 PTstate = "plunge" : PTt = 0 : PTbad = 0 : PTdark = 1 : PTholding = False
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
@@ -36,6 +37,7 @@ Sub PT
 	If PTstate <> "drained" And PTstate <> "next" And Not PTReady Then Exit Sub
 	If PTholding Then PTPin PTkeep
 	If ShowAt > 0 And GIWarm.State < PTdark Then PTdark = GIWarm.State
+	If VeinFlare > GameTime And VeinLights(11).State > 0.5 And ManaWell.State = 1 Then PTflare = True
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "plunge"
@@ -54,11 +56,13 @@ Sub PT
 		Case "held"
 			PTCheck RunOn And RunCart = 0 And ModeNow = -1 And LiftState = 1 And ShowAt > 0, "the hoist starts the teal run and holds the ball for the show; the crystal mode pauses"
 			PTCheck InStr(CalloutQueue, "VO_Brake|") > 0 Or SfxName = "VO_Brake1", "release the brake: " & SfxName
+			PTCheck VeinLights(2).State > 0.1 And VeinLights(11).State = 0 And VeinShown = GemColors(0), "a teal pulse runs down the vein: " & Round(VeinLights(2).State, 2)
 			PTfirst = GameTime : PTTo "release", 0
 		Case "release"
 			If LiftState = 1 Then Exit Sub
 			PTCheck GameTime - PTfirst > RUN_SHOW_MS - 1000 - 300, "the ball goes when the show is over, " & (GameTime - PTfirst + 700) & " ms after it came"
 			PTCheck PTdark < 0.3, "the lights went down for it: " & PTdark
+			PTCheck VeinAt = 0 And VeinLights(11).State = 0 And PTflare, "it reached the well, which flared up"
 			Set PTkeep = PTLive : PTholding = True : PTTo "lit", 600
 		Case "lit"
 			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 2 And ArrowOne(0) = GemColors(0), "only the run's shot is lit, the left orbit: the gems are dark"

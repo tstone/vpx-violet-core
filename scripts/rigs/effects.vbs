@@ -28,7 +28,7 @@ Sub PT
 		Case 2 : PTwant = "LeftOrbit" : PTShoot 148, 985, -5, -40 : Debug.Print "PT -- left orbit"
 		Case 3 : PTwant = "SFX_Rockslide" : PTShoot 600, 420, -4, -18 : Debug.Print "PT -- weak center orbit, rolls back"
 		Case 4 : PTwant = "SFX_Pickaxe" : PTShoot 250, 1125, -25, -2 : Debug.Print "PT -- DIG target"
-		Case 5 : PTwant = "SFX_Zap" : PTShoot 600, 1110, 25, -8 : Debug.Print "PT -- flux target"
+		Case 5 : PTwant = "SFX_Zap" : PTShoot 600, 1110, 25, -8 : Debug.Print "PT -- mana target"
 		Case 6 : PTwant = "SFX_Zap" : PTShoot 490, 520, 0, -25 : Debug.Print "PT -- striker"
 		Case 7 : PTwant = "Amb_Slide" : SlideNext = 0 : PTShoot 450, 1300, 0, 0 : Debug.Print "PT -- ambience: slide"
 		Case 8 : PTwant = "Amb_Pickaxe" : FarPickaxeNext = 0 : PTShoot 450, 1300, 0, 0 : Debug.Print "PT -- ambience: far pickaxe"

@@ -1,4 +1,4 @@
-' The outlane saves: the Flux Well lights the right one, the striker and the stamp mill together the left one. A ball down a lit outlane
+' The outlane saves: the Mana Well lights the right one, the striker and the stamp mill together the left one. A ball down a lit outlane
 ' is saved and the insert goes dark; down a dark one, the ball is over.
 Dim PTstate, PTt, PTbad, PTball, PTdead
 PTstate = "start" : PTt = 0 : PTbad = 0 : PTball = 0 : PTdead = 100000
@@ -24,13 +24,13 @@ Sub PT
 		Case "plunge" : PTLive.VelY = -60 : PTTo "light", 2500
 		Case "light"
 			PTCheck PTLit = "00" And UBound(LaneLights) = 1, "both outlane inserts are dark, and there are only these two: " & PTLit
-			FluxBolt1.State = 1 : FluxBolt2.State = 1 : FluxBolt3.State = 1 : FluxBolt4.State = 1 : MagnetFire
+			ManaMask = 15 : MagnetFire
 			PTCheck PTLit = "01" And PTNum("save_right") = 1, "four bolts light the right outlane: " & PTLit
 			KickTarget_Slingshot
 			PTCheck PTLit = "01", "the striker alone does not light the left one"
 			Mill_Struck
 			PTCheck PTLit = "11" And PTNum("save_striker") + PTNum("save_mill") = 0, "the striker and the stamp mill do: " & PTLit
-			FluxEnd : AnvilMagnetTimer.Enabled = False : PTTo "right", 1000         'no throw
+			ManaEnd : AnvilMagnetTimer.Enabled = False : PTTo "right", 1000         'no throw
 		Case "right"
 			PTball = PTNum("ball") : PTMove 823, 1590, 12 : PTTo "rightsaved", 6000
 		Case "rightsaved"

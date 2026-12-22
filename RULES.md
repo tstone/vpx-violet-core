@@ -8,10 +8,10 @@ Parts marked **planned** are not in the table yet.
 ## The goal
 
 Collect gems and fill the three mine carts, one for each gem color. Ship full carts out of the mine for rewards.
-Once you have collected 6 gems, light and finish the three crystals, left to right: each one you finish makes the playfield multiplier 1X bigger for the rest of the game.
+Once you have collected 6 gems, light and activate the three crystals, left to right: each one you activate makes the playfield multiplier 1X bigger for the rest of the game.
+Fill every cart and activate two crystals, and the Mana Well is ready for the finale: the **Mother Lode**. Whether you start it, and when, is up to you.
 
-**Planned:** a real mode for each crystal (the ones in the table now stand in for them), the Flux Well as the fourth power-up
-once all three crystals are done (up to 5X), a wizard mode, and an energy multiball from the High Voltage target.
+**Planned:** a real mode for each crystal (the ones in the table now stand in for them), and an energy multiball from the High Voltage target.
 
 ## What the colors mean
 
@@ -22,7 +22,9 @@ once all three crystals are done (up to 5X), a wizard mode, and an energy multib
 | White arrows | Arrows to shoot for, to light a crystal |
 | White circle and light | Your ball: Shoot Again and ball save. The light in the plunger lane blinks while a ball waits there, and fast after a ball save |
 | Warm white diamonds | In the outlanes: an outlane save is lit |
-| Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 5X, the playfield multiplier (5X in teal: the Flux Well) |
+| Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 4X, the playfield multiplier |
+| The four bolts of the Mana Well, pulsing, and light trickling down the crack into the well | The Mother Lode is ready |
+| All three gem colors, flashing fast | The scoop: the Mother Lode starts here. In it: every shot that holds gems |
 | Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: a full cart waits there. In a cart run: its moving shot |
 | Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
 | Orange gold | The lantern: how full it is, the arrows that flash when it needs light, and the flames under the spinners, which flash as they charge it |
@@ -40,14 +42,14 @@ An arrow that means more than one thing takes turns between the colors.
 - **Extra balls:** one for the first cart you ship, and one for the second crystal you finish. Each comes once per game.
 - **Outlane saves:** a lit diamond in an outlane saves the next ball that goes down that outlane, and then goes dark. It stays lit
   from ball to ball until it is used, and a ball save that is on anyway goes first. The right one is lit by lighting all four
-  bolts of the Flux Well. The left one is lit by hitting the striker and making the stamp mill strike, in any order.
+  bolts of the Mana Well. The left one is lit by hitting the striker and making the stamp mill strike, in any order.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
 
 ## The crystals
 
 **Start a mode**
 
-The crystals stay dark until you have collected 6 gems in the game. Then the old miner says so, and they go in a fixed order,
+The crystals stay dark until you have collected 6 gems in the game. Then they go in a fixed order,
 left to right: you always start the left one first, then the center one, then the right one.
 
 1. Five large arrows are lit white: left orbit, left ramp, upper loop, right orbit and right lane. The hoist is not one of them.
@@ -77,25 +79,22 @@ again, shoot the same crystal, and you go on where you were. You can also do ano
 | Crystal | Skill | Mode | Each shot | Finished |
 |---|---|---|---|---|
 | **Left** | flow | Left orbit, hoist, right orbit and right lane are lit. Make each one once, in any order | 3,000,000 | 35,000,000 |
-| **Center** | aim | One target at a time, in this order: captive ball, either piston, hoist, Flux Well. A wrong target does nothing | 3,000,000 | 50,000,000 |
+| **Center** | aim | One target at a time, in this order: captive ball, either piston, hoist, Mana Well. A wrong target does nothing | 3,000,000 | 50,000,000 |
 | **Right** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
 
 These modes stand in until the real ones are designed.
 
 **Playfield multiplier.** Every crystal you finish adds 1X to everything you score for the rest of the game, the bonus included.
 The second crystal you finish also gives an extra ball.
-The 2X to 5X inserts on the plank above the flippers show it, and they are the crystals' progress too: a crystal is printed behind
-2X, 3X and 4X and the Flux Well behind 5X. The left crystal lights 2X, the center one 3X and the right one 4X. While a crystal
-mode runs, the X it will light flashes. The Flux Well will give the last one.
+The 2X to 4X inserts on the plank above the flippers show it, and they are the crystals' progress too: a crystal is printed behind
+each. The left crystal lights 2X, the center one 3X and the right one 4X. While a crystal
+mode runs, the X it will light flashes.
 
 The flowing shots of the combo mode are the left orbit, left ramp, upper loop, right orbit and right lane.
 Its arrows flash while the 7 seconds run, and faster at the end. The shot that starts the mode counts as the first one, the same
 shot twice in a row counts as a combo, and the third shot in a row is the second combo.
 
-The Flux Well has no arrow. The lamp above it flashes when it is next.
-
-**Callouts.** Once in the second half of every mode, after a shot, the old miner says something. A player never hears the same line twice in a game.
-When you finish a mode there is a longer line: the first mode you finish gets the first one, the second mode the second one, and so on.
+The Mana Well has no arrow. The lamp above it flashes when it is next.
 
 ## Miner's multiball
 
@@ -147,7 +146,7 @@ to collect it. Those inserts only ever show gems; when the captive ball's has th
 
 **Where gems come from**
 
-- Every player starts the game with two.
+- Every player starts the game with three.
 - Knocking down **D-I-G** gives 3: the pickaxe, shovel and rope targets (their letters are lit green, and each goes dark when its target is down).
 - Every few switch hits: slings, targets, lanes and shots. A spinner counts once each time the ball goes through its lane. How
   many hits depends on the lantern, see above.
@@ -166,7 +165,7 @@ Your first gem of the game and your second each make the mine carts flash in the
 The three carts above the flippers hold teal, purple and cobalt gems, 6 each, shown as a pyramid of 3, 2 and 1.
 Every gem you collect goes into the cart of its color and pays 1,000,000. A gem for a full cart pays a third.
 
-**A full cart** flashes fast, and the old miner calls it out (after the multiball, if one is on). The hoist (the mine head) flashes in its color: shoot it to start the
+**A full cart** flashes fast. The hoist (the mine head) flashes in its color: shoot it to start the
 cart's **run**. With more than one full cart, the one that filled first goes first. The hoist waits while a multiball runs.
 
 ## Cart run
@@ -198,9 +197,52 @@ that was running. Three new gems light to start it.
 - The crystal in the mine cart at the back left flashes while it lasts.
 - It ends when only one ball is left. A full cart waits at the hoist until then, and the miner's multiball can't start.
 
-## Flux Well
+## Mana Well
 
 Four targets, one bolt each. Every hit makes the magnet throw the ball around, but never straight down between the flippers. With all four bolts lit, the throw is bigger, the mine lamps flash, and the right outlane save is lit. Then the bolts start again.
+
+The swirl in the well glows brighter as your lantern burns down, and with every crystal you activate.
+
+## The Mother Lode
+
+The finale. It ends your game with a bang, so it only starts when you want it to.
+
+**Getting it ready.** Fill each of the three carts at least once, and activate two crystals. When you have all
+of that, the four bolts of the Mana Well pulse, and light trickles down the crack
+in the rock into the well. Nothing makes you start it: you can go on for the third crystal, or for more gems.
+
+**Starting it takes two steps:**
+
+1. Light all four bolts of the Mana Well. That wakes it, and the center scoop flashes in all three gem colors for 15 seconds.
+2. Shoot the scoop. If you don't, the well goes back to sleep and the game goes on. Light the four bolts to wake it again.
+
+While the well is awake, no crystal mode, cart run or miner's multiball starts. It can't be woken during one of those either.
+
+**What happens.** All light runs into the well. Then it bursts: your lantern is full and stays full, and you have three balls, which are
+saved until the end. There are four phases of 15 seconds. The shots of a phase are always full of gems, as often as you make them,
+and everything else is dark:
+
+| Phase | Shots |
+|---|---|
+| 1, left | left orbit, hoist, captive ball |
+| 2, middle | left ramp, upper loop, center scoop, right orbit, striker |
+| 3, right | both pistons, right lane, Mana Well |
+| 4 | all of them |
+
+**What you did before pays off here.** Every gem is worth 5,000,000 times your playfield multiplier: 3X with two crystals, 4X with three.
+And the more gems you have collected in the game, the more each shot holds:
+
+| Gems in the game | Gems at every shot |
+|---|---|
+| up to 39 | 2 |
+| 40 to 59 | 3 |
+| 60 or more | 4 |
+
+**Overload.** After the fourth phase the lights are brighter than ever, and start to flicker. Then the mine goes dark, from the back to
+the flippers. What is still lit still pays. The lantern goes out last, and with it the flippers.
+
+That is the end of your game, whichever ball you were on. Every ball you had left, extra balls included, pays 50,000,000, times the playfield
+multiplier. Other players play on.
 
 ## Switchback
 
@@ -221,13 +263,13 @@ It goes on for as long as you keep looping. After 4 seconds without a ramp it st
 
 Two pistons feed the stamp mill. A hit drives a piston in, and it stays in for 11 seconds.
 A piston that is out is lit green; one that is in is dark. For the last 3 seconds the other one blinks: be quick.
-When the center crystal wants a piston, both are blue instead.
+When the center crystal wants a piston, or it is lit in the Mother Lode, it is blue instead.
 Both pistons also come back out when the ball is over.
 With both pistons in at the same time, the mill strikes and pays 3,000,000. With a hit on the striker, that lights the left outlane save.
 
 ## End of the ball
 
-Bonus: 250,000 for every gem collected on this ball and 5,000,000 for every cart shipped on it, times the playfield multiplier.
+Bonus: 250,000 for every gem collected on this ball and 5,000,000 for every cart shipped on it, times the playfield multiplier. After the Mother Lode also 50,000,000 for every ball you had left.
 
 After a drain the score display shows the gems and carts of this ball, the multiplier, and the bonus running into the score. Then it shows the
 total score, or the final score after the last ball, and the next ball comes up. Hold both flippers to skip to the total.
@@ -251,5 +293,7 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Shot of a crystal mode | 3,000,000 and up, see above |
 | Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
 | Stamp mill | 3,000,000 |
+| Gem of the Mother Lode | 5,000,000, with 2 to 4 at every shot |
+| Ball left after the Mother Lode | 50,000,000 |
 
 Everything is times the playfield multiplier.

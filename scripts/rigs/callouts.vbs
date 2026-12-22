@@ -64,7 +64,7 @@ Sub PT
 				PTn = PTn + GemN(PTi) : If GemN(PTi) > 0 Then PTc = PTc Or CLng(2 ^ GemColor(PTi))
 			Next
 			PTCheck PTn = 3 And PTc = 7 And GemN(START_GEM) = 1, "the game starts with three gems, one of each color, one on the left ramp: " & PTn & " gems, colors " & PTc & ", ramp " & GemN(START_GEM)
-			For PTi = 1 To 4 : SetPlayerState "said_story" & PTi, 1 : Next      'the story is checked at the end
+			For PTi = 2 To 7 : SetPlayerState "said_story" & PTi, 1 : Next      'the rest of the story is checked at the end
 			IntroHits = 0 : IntroPlay = INTRO_WAIT_MS : PTTo "nohits", 1500
 		Case "nohits"
 			PTCheck PTsaid = "", "after " & INTRO_WAIT_MS & " ms of play but no switch hits, not yet what the game is about: " & PTsaid
@@ -76,13 +76,13 @@ Sub PT
 			ModesOn = True : MinerOn = True : KickTarget_Slingshot : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "held", 6000
 		Case "held"
 			PTCheck PTsaid = "VO_Coils1 ", "the striker, and the crystals coming on at " & CRYSTAL_GEMS & " gems wait out the multiball: " & PTsaid
-			MinerOn = False : PTTo "said", 4500
+			MinerOn = False : PTTo "said", 6500
 		Case "said"
-			PTCheck PTsaid = "VO_Crystals1 " And CLng(GetPlayerState("crystals_call")) = 0, "then the crystals, once the multiball is over: " & PTsaid
+			PTCheck PTsaid = "VO_Story1 " And CLng(GetPlayerState("crystals_call")) = 0, "then the story of the crystals begins, once the multiball is over: " & PTsaid
 			PTCheck PTlow = CALLOUT_DUCK And MusicDuck = 1, "the music went down to " & PTlow & " and came back to " & MusicDuck
 			SetPlayerState "lamp", 0.31 : PTTo "lamp", 5500
 		Case "lamp"
-			PTCheck PTsaid = "VO_Lantern1 ", "the lantern at 30%: " & PTsaid
+			PTCheck PTsaid = "VO_LampJoke1 ", "the lantern at 30%: " & PTsaid
 			SetPlayerState "gems_game", 0 : SetPlayerState "said_VO_Intro", 0 : IntroPlay = 0 : PTGem : PTTo "gem", 3500
 		Case "gem"
 			PTCheck PTsaid = "VO_FirstGem1 " And CLng(GetPlayerState("said_VO_Intro")) = 1, "the first gem, and what the game is about is not said any more: " & PTsaid
@@ -98,7 +98,7 @@ Sub PT
 			PTDrains
 			SetPlayerState "lamp_out", 0
 			PTGem
-			SetPlayerState "lamp", 0.31 : SetPlayerState "gems_game", 0 : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "again", 5000
+			SetPlayerState "lamp", 0.4 : SetPlayerState "gems_game", 0 : GemsGot CRYSTAL_GEMS : KickTarget_Slingshot : PTTo "again", 5000
 		Case "again"
 			PTCheck PTsaid = "" And PTlow = 1, "nobody says it twice"
 			ExtraBall : PTTo "extra", 4500
@@ -106,32 +106,51 @@ Sub PT
 			PTMids
 			PTCheck PTsaid = "VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = 1, "an extra ball: " & PTsaid
 			PTCheck PTover = 0, "never two at a time"
-			SetPlayerState "modes_done", 0 : SetPlayerState "mid2", 0 : SetPlayerState "prog2", 1
-			ModeNow = 2 : ModeRunning = True : ModeHit 9 : ModeHit 1 : ModeHit 11
-			ModeNow = 0 : ModeRunning = True : ModeDone : PTTo "modes", 19000
-		Case "modes"
-			PTCheck PTsaid = "VO_ModeDone1 VO_ModeDone2 VO_ExtraBall1 ", "the first two modes a player finishes, in order, a late one in the middle is dropped, and the second gives an extra ball: " & PTsaid
-			PTCheck CLng(GetPlayerState("extra_balls")) = 2, "the second crystal gives an extra ball"
-			For PTi = 1 To 4 : SetPlayerState "said_story" & PTi, 0 : Next
-			SetPlayerState "gems_game", 0 : MinerOn = True : GemsGot STORY_GEMS : PTTo "story0", 3000
-		Case "story0"
-			PTCheck PTsaid = "", "the story waits out a multiball: " & PTsaid
-			MinerOn = False : PTTo "story1", 4500
+			For PTi = 1 To 7 : SetPlayerState "said_story" & PTi, 0 : Next
+			SetPlayerState "gems_game", 0 : SetPlayerState "lamp", 1 : GemsGot CRYSTAL_GEMS : PTTo "story1", 6500
 		Case "story1"
-			PTCheck PTsaid = "VO_Story1 ", "then the first piece of the story, at " & STORY_GEMS & " gems: " & PTsaid
-			GemsGot CRYSTAL_GEMS - STORY_GEMS : PTTo "story2", 7500
-		Case "story2"
-			PTCheck PTsaid = "VO_Story2 ", "the second at " & CRYSTAL_GEMS & ": " & PTsaid
-			SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 0 : ModeShot 0 : PTTo "story2b", 2000
-		Case "story2b"
+			PTCheck PTsaid = "VO_Story1 ", "the first piece of the story, at " & CRYSTAL_GEMS & " gems: " & PTsaid
+			SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 0 : ModeShot 0 : PTTo "story2a", 2000
+		Case "story2a"
 			PTCheck PTsaid = "", "nothing at the first white arrow: " & PTsaid
-			ModeShot 2 : PTTo "story3", 6500
+			ModeShot 2 : PTTo "story2", 7000
+		Case "story2"
+			PTCheck PTsaid = "VO_Story2 ", "the second at the second white arrow: " & PTsaid
+			SetPlayerState "lamp", 1 : ModeShot 3 : ModeShot 1 : PTTo "crystal", 5000
+		Case "crystal"
+			PTCheck PTsaid = "VO_CrystalStart1 " And ModeNow = 0, "the first crystal mode: " & PTsaid
+			CalloutQueue = "" : Callout "VO_MidMode", -1, 2300, 500 : ModeDone : PTTo "story3", 7000
 		Case "story3"
-			PTCheck PTsaid = "VO_Story3 ", "the third at the second white arrow: " & PTsaid
-			SetPlayerState "lamp", 1 : SetPlayerState "lamp_out", 0 : ModeShot 3
-			ModeShot Array(1, 5, 6)(NextCrystal) : PTTo "story4", 5500
+			PTCheck PTsaid = "VO_Story3 ", "the third as the first crystal is activated, and a late one from the middle is dropped: " & PTsaid
+			SetPlayerState "lamp", 1 : ModeShot 0 : ModeShot 2 : PTTo "story4", 6500
 		Case "story4"
-			PTCheck PTsaid = "VO_Story4 " And ModeNow >= 0, "the fourth as the crystal starts: " & PTsaid & ", crystal " & ModeNow
+			PTCheck PTsaid = "VO_Story4 ", "the fourth at the second white arrow towards the next one: " & PTsaid
+			SetPlayerState "lamp", 0.5 : PTTo "story5a", 200
+		Case "story5a"
+			PTn = CLng(GetPlayerState("lamp_lows")) : SetPlayerState "lamp", 0.301 : PTTo "story5", 7000
+		Case "story5"
+			PTCheck PTsaid = "VO_Story5 " And CLng(GetPlayerState("lamp_lows")) = PTn, "the fifth as the lantern gets low: " & PTsaid
+			SetPlayerState "lamp", 1 : ModeShot 3 : ModeShot 6 : PTTo "nostory", 4000
+		Case "nostory"
+			PTCheck PTsaid = "" And ModeNow = 2, "so not again when the second crystal starts: " & PTsaid
+			PTn = CLng(GetPlayerState("extra_balls")) : ModeDone : PTTo "story6", 12500
+		Case "story6"
+			PTCheck PTsaid = "VO_Story6 VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = PTn + 1, "the sixth as it is activated, and an extra ball: " & PTsaid
+			ManaHit 0 : ManaHit 1 : PTTo "whirl", 5000
+		Case "whirl"
+			PTCheck PTsaid = "VO_Whirlpool1 ", "the whirlpool, once: " & PTsaid
+			SetPlayerState "lamp", 1 : ModeShot 0 : ModeShot 2 : ModeShot 3 : ModeShot 5 : ModeDone : PTTo "story7", 7000
+		Case "story7"
+			PTCheck PTsaid = "VO_Story7 ", "the seventh with the third crystal: " & PTsaid
+			SetPlayerState "carts_filled", 7 : PTTo "wellready", 4500
+		Case "wellready"
+			PTCheck PTsaid = "VO_WellReady1 ", "all carts have been full as well: the finale is ready: " & PTsaid
+			glf_game.BallsPerGame = 3 : SetPlayerState "ball", 3 : SetPlayerState "extra_balls", 0 : PTTo "lastball0", 3000
+		Case "lastball0"
+			PTCheck PTsaid = "", "nothing more on the same ball: " & PTsaid
+			PlayerAdd "balls_started", 1 : PTTo "lastball", 6000
+		Case "lastball"
+			PTCheck PTsaid = "VO_LastBall1 ", "and a reminder on the last ball: " & PTsaid
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

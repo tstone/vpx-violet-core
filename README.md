@@ -5,8 +5,8 @@ A gem mining adventure for [Visual Pinball X](https://github.com/vpinball/vpinba
 ![Violet Core with its backglass](docs/violet-core.png)
 
 **Status: in-development.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, collect gems into three
-mine carts and ship them, and play a stand-in mode for each of the three crystals. The points are first guesses.
-The plan is a real mode for each crystal, the Flux Well as a fourth power-up, then a wizard mode.
+mine carts and ship them, play a stand-in mode for each of the three crystals, and end it with the Mother Lode, a finale at the
+Mana Well. The points are first guesses. The plan is a real mode for each crystal, and music for the finale.
 
 ## Play it
 

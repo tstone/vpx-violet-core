@@ -168,7 +168,7 @@ Sub PT
 			If PTi = 1 Then PTCheck PTLights = "9b2 10b2" And PS_Light(0) = 3 And PS_Light(1) = 3, "the stamp mill is blue while the mode wants it"
 			If PTi = 2 Then PTCheck PS_Light(0) = 2 And PS_Light(1) = 0 And Arrows(9).State = 0, "then the other piston is green again"
 			If PTi = 4 Then PTTo "violet", 2500 : Exit Sub
-			If PTi = 3 Then PTCheck PTLights = "11b2", "the lamp at the Flux Well flashes blue"
+			If PTi = 3 Then PTCheck PTLights = "11b2", "the lamp at the Mana Well flashes blue"
 			PTPut 450, 700, 0, 0 : PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "deep", 1600
 		Case "violet"
 			PTPut 450, 700, 0, 0 : PTQualify : PTCheck PTLights = "5b2", "only the right crystal is left: " & PTLights

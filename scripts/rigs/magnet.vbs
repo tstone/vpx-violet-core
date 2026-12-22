@@ -1,4 +1,4 @@
-' Throws a ball from around the Flux Well straight at the gap between the flippers, as a magnet throw might. The first throw is made with
+' Throws a ball from around the Mana Well straight at the gap between the flippers, as a magnet throw might. The first throw is made with
 ' the magnet idle and must head for the gap (or the test aims wrong). Every other throw is made just as the magnet lets go, and must
 ' reach a flipper instead: PT FAIL when a ball first comes down to the flippers in the gap between them, or goes into the right outlane.
 Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTpath, PTq

@@ -42,7 +42,6 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `careful-them-coils-still-got-a-bite.mp3` | VO_Coils |
 | `keeping-your-lantern-lit.mp3` | VO_Lantern |
 | `dont-forget-your-lantern.mp3` | VO_LanternAgain |
-| `i-always-wanted-to-power-up-those-crystals.mp3` | VO_Crystals |
 | `keep-digging-for-more-gems.mp3` | VO_Gems |
 | `another-miner.mp3` | VO_Miner |
 | `whoops.mp3`, `mine-collapse.mp3`, `do-not-go-in-there.mp3`, `look-out-below.mp3` | VO_Drain |
@@ -51,11 +50,20 @@ Made for this table with the ElevenLabs voice generator, so they are not on Pixa
 | `miners-multiball.mp3` | VO_MinerBall |
 | `jackpot1.mp3`, `jackpot2.mp3`, `eureka1.mp3`, `eureka2.mp3`, `theres-gold-in-them-hills.mp3` | VO_Jackpot |
 | `hit-it-like-it-owes-ya.mp3`, `hold-tight.mp3`, `keep-em-rolling.mp3`, `line-her-up.mp3`, `seal-that-seam.mp3`, `thats-the-stuff.mp3`, `up-the-hoist.mp3`, `watch-out-its-getting-wild.mp3`, `watch-them-sparks.mp3` | VO_MidMode |
-| `mode1-complete.mp3` to `mode9-complete.mp3` | VO_ModeDone |
 | `shoot-them-gems.mp3` | VO_Intro |
 | `thats-it-right-into-the-cart.mp3` | VO_FirstGem |
 | `teal-carts-full.mp3`, `purple-carts-full.mp3`, `cobalt-carts-full.mp3` | VO_CartFull |
 | `release-the-brake.mp3` | VO_Brake |
 | `keep-her-movin.mp3`, `one-more.mp3`, `almost-topside.mp3` | VO_RunShot |
 | `gem-rush-grab-em-all.mp3` | VO_GemRush |
-| `story-feed1.mp3` to `story-feed4.mp3` | VO_Story |
+| `i-always-wondered-about-these-crystals.mp3`, `old-timers-sword-those-crystals-grew-fat.mp3`, `real-powers-humming-inside-those-glowing-stones.mp3`, `somethings-drinking-up-what-those-crystals-give-off.mp3`, `somethings-pulling-energy-out-of-thin-air.mp3`, `that-glowing-whilrpool-probably-the-trouble.mp3`, `all-three-crystals-activated-now.mp3` | VO_Story |
+| `story-feed4.mp3` | VO_CrystalStart |
+| `lanterns-fading-already-cheap-oil.mp3` | VO_LampJoke |
+| `dont-mind-the-whirlpool.mp3` | VO_Whirlpool |
+| `that-whirlpools-fit-to-burst.mp3` | VO_WellReady |
+| `shes-waking-up-if-youre-sure.mp3` | VO_WellAwake |
+| `mother-lode-grab-everything.mp3` | VO_Lode |
+| `the-whole-mines-coming-loose.mp3` | VO_LodeAll |
+| `she-cant-hold-it-get-what-you-can.mp3` | VO_Overload |
+| `reckon-thats-the-mine-closed.mp3` | VO_MineClosed |
+| `last-ball-that-whirlpools-still-waiting.mp3` | VO_LastBall |

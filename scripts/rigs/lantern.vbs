@@ -63,12 +63,12 @@ Sub PT
 		Case "right"
 			PTCheck LampLevel > 0.32, "the right spinner from 0.3 to " & Round(LampLevel, 2)
 			PTCheck PTflameR And LampSpinR.State = 0, "its flame flashed, and is dark again"
-			SetPlayerState "said_VO_Lantern", 1 : SetPlayerState "said_VO_LanternAgain", 0 : SetPlayerState "lamp_up", 0 : PTSet 0.6 : PTTo "up", 400
+			SetPlayerState "lamp_lows", 1 : SetPlayerState "said_VO_Lantern", 0 : SetPlayerState "lamp_low", 1 : PTSet 0.6 : PTTo "up", 400
 		Case "up"
-			PTCheck CLng(GetPlayerState("lamp_up")) = 1 And CLng(GetPlayerState("said_VO_LanternAgain")) = 0, "filled up again after the first callout, and nothing said yet"
+			PTCheck CLng(GetPlayerState("lamp_low")) = 0 And CLng(GetPlayerState("said_VO_Lantern")) = 0, "filled up again after the first callout, and nothing said yet"
 			PTSet 0.29 : PTTo "again", 400
 		Case "again"
-			PTCheck CLng(GetPlayerState("said_VO_LanternAgain")) = 1, "low again: don't forget your lantern"
+			PTCheck CLng(GetPlayerState("said_VO_Lantern")) = 1 And CLng(GetPlayerState("lamp_lows")) = 2, "low again: keep your lantern lit"
 			PTstate = "end"
 		Case "end" : Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select

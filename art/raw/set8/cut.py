@@ -1,8 +1,8 @@
 # /// script
 # dependencies = ["numpy", "pillow", "scipy"]
 # ///
-"""Cuts the signs out of sign.png (FILL MINE CARTS) and crystals.png (POWER UP CRYSTALS): the white around them and the white gaps
-between their boards and posts go. Each picture is cropped to what is left.
+"""Cuts the signs out of sign.png (FILL MINE CARTS), crystals.png (ACTIVATE CRYSTALS) and keepout.png (KEEP OUT): the white around
+them, its pale stains and the specks go. Each picture is cropped to what is left.
 
     uv run art/raw/set8/cut.py
 """
@@ -12,10 +12,10 @@ import numpy as np
 from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
-for name in ("sign", "crystals"):
+for name in ("sign", "crystals", "keepout"):
     a = np.asarray(Image.open(HERE / f"{name}.png").convert("RGB")).astype(int)
     lo, hi = a.min(2), a.max(2)
-    back = (hi - lo < 30) & (lo > 150)                              # white paper and its grey shadows: no color in them
+    back = (hi - lo < 45) & (lo > 150)                              # white paper, its grey shadows and cream stains: hardly any color
     parts, n = ndimage.label(back)
     edge = set(np.r_[parts[0], parts[-1], parts[:, 0], parts[:, -1]]) - {0}
     out = np.isin(parts, list(edge))
@@ -25,7 +25,7 @@ for name in ("sign", "crystals"):
             out |= parts == i
     keep = ~out
     pieces, m = ndimage.label(keep)
-    keep = ndimage.sum(keep, pieces, range(m + 1))[pieces] > 1500   # specks
+    keep = pieces == 1 + np.argmax(ndimage.sum(keep, pieces, range(1, m + 1)))      # the board: no specks
     alpha = Image.fromarray((keep * 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))
     im = Image.fromarray(a.astype("uint8")).convert("RGBA")
     im.putalpha(alpha)
