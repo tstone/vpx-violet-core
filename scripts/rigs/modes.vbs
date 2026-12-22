@@ -32,7 +32,7 @@ Sub PTShoot(i)          'shot numbers as in ModeShot. Once the shot is made, the
 		Case 11 : PTPut 700, 1060, 25, 0
 	End Select
 End Sub
-Function PTLights       'the arrows that are on, with their colors, without the green ones of the stamp mill and the yellow one of the miner
+Function PTLights       'the arrows that are on, with their colors, without the yellow one of the miner
 	Dim i : PTLights = ""
 	For i = 0 To 11
 		If Arrows(i).State > 0 And ArrowOne(i) <> GREEN And ArrowOne(i) <> MinerColors(0) And ArrowOne(i) <> GemColors(0) And ArrowOne(i) <> GemColors(1) And ArrowOne(i) <> GemColors(2) Then PTLights = PTLights & i & PTColor(ArrowOne(i)) & Arrows(i).State & " "
@@ -78,7 +78,7 @@ Sub PT
 		Debug.Print "PT time from shot " & PTlist(PTi) & " to the flippers: " & (GameTime - PTfrom) & " ms, switches" & PTseen
 		PTPut 450, 700, 0, 0 : PTi = PTi + 1 : PTTo "time", 300 : Exit Sub
 	End If
-	If GameTime > PTpark And PTstate <> "lane" And PTstate <> "drained" And PTstate <> "again" And PTstate <> "strike" And PTstate <> "mill" And PTstate <> "end" Then PTPut 450, 700, 0, 0
+	If GameTime > PTpark And PTstate <> "lane" And PTstate <> "drained" And PTstate <> "again" And PTstate <> "end" Then PTPut 450, 700, 0, 0
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "lane"
@@ -91,7 +91,7 @@ Sub PT
 				GemsGot CRYSTAL_GEMS - 1 : PTCheck PTLights = "", "nor with " & (CRYSTAL_GEMS - 1) & " gems: " & PTLights
 				GemsGot 1 : PTCheck PTLights = "0w1 2w1 3w1 4w1 5w1", CRYSTAL_GEMS & " gems light five white arrows, not the hoist: " & PTLights
 				ModeShot 1 : PTCheck PTNum("qual") = 0, "the hoist does not count"
-				PTCheck Arrows(9).State = 0 And Arrows(10).State = 0 And PS_Light(0) = 2 And PS_Light(1) = 2, "the stamp mill is green, and its gem inserts stay dark without gems"
+				PTCheck Arrows(9).State = 0 And Arrows(10).State = 0, "the gem inserts of the ore cart stay dark without gems"
 				PTlist = Array(0, 0, 4, 2) : PTi = 0 : PTTo "white", 0 : Exit Sub
 			End If
 			LastShot = "" : PTseen = "" : PTfrom = 0 : PTat = GameTime : PTShoot PTlist(PTi) : PTstate = "timing"
@@ -128,17 +128,12 @@ Sub PT
 				ModeShot 2 : ModeShot 3
 				PTCheck PTLights = "1b1" And Bits(Progress(0)) = 3, "three shots made, and the upper flipper shots do nothing: " & PTLights
 				PTCheck GetPlayerState("score") >= PTpts + 3 * PTS_MODE, "and paid"
-				PS_Hit 0 : PTball = CLng(GetPlayerState("ball")) : PTpark = GameTime + 9000 : PTPut 527, 1780, 0, 8 : PTTo "drained", 1000 : Exit Sub
+				OreHit 0 : PTball = CLng(GetPlayerState("ball")) : PTpark = GameTime + 9000 : PTPut 527, 1780, 0, 8 : PTTo "drained", 1000 : Exit Sub
 			End If
 			PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "flow", 1700
 		Case "drained"
-			If PistonTimer.Enabled And GameTime - PS_InTime(0) < PS_HOLD_MS Then Exit Sub      'still on its way out
 			PTCheck ModeNow = -1 And Not ModeRunning And Bonus2X.State = 0 And PTSpire("L") = 3, "a drain ends the mode"
-			PTCheck Not PS_In(0) And PS_Shown(0) = 0 And PS_Light(0) = 2 And GameTime - PS_InTime(0) < PS_HOLD_MS, "and the piston is out again " & (GameTime - PS_InTime(0)) & " ms after it was hit"
-			PS_Hit 0 : PS_Hit 1 : PTTo "strike", 450
-		Case "strike" : PTCheck PS_Light(0) = 0 And PS_Light(1) = 0 And Arrows(9).State = 0 And Arrows(10).State = 0, "pistons that are in are dark" : PTCheck HM_State = 1 And HM_Drop < 0, "the stamp lifts" : MillReset : PTTo "mill", 1800
-		Case "mill"           'the ball drains just as the stamp lifts
-			PTCheck HM_State = 0 And HM_Drop = 0 And PS_Shown(0) + PS_Shown(1) = 0 And PS_Light(0) = 2 And PS_Light(1) = 2 And Not PistonTimer.Enabled, "a reset in the middle of a strike brings the whole mill home"
+			PTCheck OreMask = 1 And OreGlowL.State = 1 And OreGlowR.State = 0, "and the half of the ore cart that was lit before the drain still is: " & OreMask
 			PTTo "again", 0
 		Case "again"
 			PTCheck PTLights = "0w1 2w1 3w1 4w1 5w1" And Bits(Progress(0)) = 3, "the next ball starts with white arrows and keeps the progress: " & PTLights
@@ -159,16 +154,16 @@ Sub PT
 		Case "scoop" : PTCheck PTSpire("L") = 3, "the spire is full again" : PTPut 450, 700, 0, 0 : PTShoot 6 : PTTo "cobalt", 3400
 		Case "cobalt"
 			PTCheck ModeNow = 2 And PTLights = "7b2", "the scoop starts the center crystal: " & PTLights
-			ModeShot 11 : ModeShot 6 : PTCheck Progress(2) = 0, "wrong targets do nothing"
-			PTi = 0 : PTlist = Array(7, 10, 1, 11) : PTTo "deep", 3000
+			ModeShot 10 : ModeShot 6 : PTCheck Progress(2) = 0, "wrong targets do nothing"
+			PTi = 0 : PTlist = Array(7, 11, 1, 10) : PTTo "deep", 3000
 		Case "deep"
 			If PTi > 0 Then
 				If PTi < 4 Then PTCheck Progress(2) = PTi, "cobalt step " & PTi & " done, next " & PTLights Else PTCheck Tier(2) = 1 And ModeNow = -1 And PlayfieldX = 3 And Bonus3X.State = 1, "the center crystal is done, 3X"
 			End If
-			If PTi = 1 Then PTCheck PTLights = "9b2 10b2" And PS_Light(0) = 3 And PS_Light(1) = 3, "the stamp mill is blue while the mode wants it"
-			If PTi = 2 Then PTCheck PS_Light(0) = 2 And PS_Light(1) = 0 And Arrows(9).State = 0, "then the other piston is green again"
+			If PTi = 3 Then PTCheck PTLights = "9b2 10b2" And OreLoaded And OreState = 0, "both wheels of the ore cart are lit while the mode wants them"
+			If PTi = 4 Then PTCheck Arrows(9).State = 0 And Arrows(10).State = 0 And OreState > 0 And Not OreLoaded, "and one hit dumps it: " & OreState
 			If PTi = 4 Then PTTo "violet", 2500 : Exit Sub
-			If PTi = 3 Then PTCheck PTLights = "11b2", "the lamp at the Mana Well flashes blue"
+			If PTi = 1 Then PTCheck PTLights = "11b2", "the lamp at the Mana Well flashes blue"
 			PTPut 450, 700, 0, 0 : PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "deep", 1600
 		Case "violet"
 			PTPut 450, 700, 0, 0 : PTQualify : PTCheck PTLights = "5b2", "only the right crystal is left: " & PTLights

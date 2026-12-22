@@ -68,7 +68,7 @@ Sub PT
 			Next
 		Case 5
 			PTCheck Not PowerOff And GIWarm.State > 0.3 And GIViolet.State > 0.3 And Spot1.State > 0.2, "the light is back with the next ball: " & Round(GIWarm.State, 2)
-			PTCheck SpireC_T.State > 0.5 And Hoist_Crystal.BlendDisableLighting = CrystalRest(3), "and the spires and crystals"
+			PTCheck SpireC_T.State > 0.5 And Hoist_Crystal.BlendDisableLighting = CrystalRest(4), "and the spires and crystals"
 			PTCheck CaveShaft_Crystal.BlendDisableLighting > 0, "the crystal in the shaft breathes again"
 			PTStep 8, 0
 	End Select

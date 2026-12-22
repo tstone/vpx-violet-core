@@ -54,7 +54,7 @@ Sub PT
 	Dim n, what, PTc
 	If PTstate = "done" Or Not PTReady Then Exit Sub
 	For PTc = 0 To 2 : SetPlayerState "cart" & PTc, 0 : Next      'no cart fills by chance and lights a travel shot
-	If GemN(6) + GemN(7) + GemN(8) > 0 Then For PTc = 6 To 8 : SetPlayerState "gem_n" & PTc, 0 : Next : ArrowsShow      'no gem by chance at the captive ball or the mill
+	If GemN(6) + GemN(7) + GemN(8) > 0 Then For PTc = 6 To 8 : SetPlayerState "gem_n" & PTc, 0 : Next : ArrowsShow      'no gem by chance at the captive ball or the ore cart
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate & ", in play " & glf_BIP & PTpath : PTstate = "end" : PTt = 0
 	If CalloutEnd <> PTwas Then PTwas = CalloutEnd : PTsaid = PTsaid & SfxName & " "
 	If ShowAt > 0 And ShowWhich = 3 Then PTshow = True

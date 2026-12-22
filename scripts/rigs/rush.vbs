@@ -1,6 +1,6 @@
-' The cart run with a ball: the hoist holds the ball for its light show in the dark while a crystal mode pauses, the run's shot moves,
-' and the lit shot ships the cart and starts the gem rush, a multiball with two balls. Then a run that a drain ends.
-Dim PTstate, PTt, PTbad, PTb, PTpts, PTfirst, PTdark, PTholding, PTkeep, PTflare
+' The cart run with a ball: the hoist holds the ball for its light show in the dark while a crystal mode pauses, only the ore cart is lit,
+' and one hit on a wheel ships the cart and starts the gem rush, a multiball with two balls. Then a run that a drain ends.
+Dim PTstate, PTt, PTbad, PTb, PTpts, PTfirst, PTdark, PTholding, PTkeep, PTflare, PTlow, PThigh
 PTflare = False
 PTstate = "plunge" : PTt = 0 : PTbad = 0 : PTdark = 1 : PTholding = False
 Sub PTCheck(ok, what)
@@ -65,18 +65,25 @@ Sub PT
 			PTCheck VeinAt = 0 And VeinLights(11).State = 0 And PTflare, "it reached the well, which flared up"
 			Set PTkeep = PTLive : PTholding = True : PTTo "lit", 600
 		Case "lit"
-			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 2 And ArrowOne(0) = GemColors(0), "only the run's shot is lit, the left orbit: the gems are dark"
-			PTCheck Bonus2X.State = 0, "and the X the crystal would light too"
-			PTfirst = GameTime : PTTo "move", 0
-		Case "move"
-			If RunShot = 0 Then Exit Sub
-			PTCheck RunShot = 3, "it moves on to the upper loop"
-			PTpts = GetPlayerState("score") : GemShot 3
-			PTCheck Not RunOn And CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") = PTpts + PTS_RUN + PTS_SHIP, "one shot wins the first run: the cart ships, " & (GetPlayerState("score") - PTpts)
+			PTCheck GemLights(3).State = 0 And ShotCaptive.State = 0 And ShotHoist.State = 0 And ShotLeftOrbit.State = 0 And ShotWheelL.State = 2 And ShotWheelR.State = 2 And ArrowOne(9) = GemColors(0), "only the ore cart is lit, in teal: the gems are dark"
+			PTCheck Bonus2X.State = 0 And OreLoaded And RunShot = -1, "and the X the crystal would light too"
+			OreMask = 2 : SetPlayerState "ore", 2 : PTlow = 9 : PThigh = -1 : PTfirst = GameTime + 1500 : PTTo "pulse", 0
+		Case "pulse"
+			If OreGlowL.State < PTlow Then PTlow = OreGlowL.State
+			If OreGlowL.State > PThigh Then PThigh = OreGlowL.State
+			If GameTime < PTfirst Then Exit Sub
+			PTCheck PTlow < 0.2 And PThigh > 0.8, "its crystals pulse: " & Round(PTlow, 2) & " to " & Round(PThigh, 2)
+			GemShot 0 : PTCheck RunOn, "an arrow does not finish the run"
+			PTpts = GetPlayerState("score") : PTholding = False : PTPut 594, 682, 7.5, -20.7 : PTTo "hit", 400      'a real shot at the left wheel
+		Case "hit"
+			PTholding = True
+			PTCheck Not RunOn And CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") >= PTpts + PTS_SHOT + PTS_RUN + PTS_SHIP And GetPlayerState("score") < PTpts + PTS_RUN * 2 + PTS_SHIP, "one ball at a wheel wins the first run: the cart ships, " & (GetPlayerState("score") - PTpts)
+			PTCheck OreState > 0, "and the ore cart dumps: " & OreState
 			PTCheck RushOn And ModeNow = 0 And ModeRunning And GemN(3) = 1, "the gem rush starts, the crystal mode goes on, and the gem at that shot is not collected: " & RushOn & " mode " & ModeNow & " " & ModeRunning & " gem " & GemN(3)
 			PTCheck InStr(CalloutQueue, "VO_GemRush|") > 0 Or SfxName = "VO_GemRush1", "gem rush: " & CalloutQueue
 			PTTo "rush", 3000
 		Case "rush"
+			PTCheck OreState = 0 And OreMask = 2 And CLng(GetPlayerState("ore")) = 2, "the ore cart is back, and so is the half that was lit: " & OreState & " " & OreMask
 			PTCheck glf_BIP = 2, "a second ball: in play " & glf_BIP
 			PTCheck ShowAt = 0 And GemLights(3).State = 1 And ShotCaptive.State = 1 And Bonus2X.State = 2, "the gems from before are back, and the X of the crystal flashes again: " & ShowAt & " " & GemLights(3).State & " " & ShotCaptive.State & " " & Bonus2X.State
 			PTCheck CartShows = 1, "the crystal in the cart over the hoist flashes"
@@ -91,7 +98,7 @@ Sub PT
 			If RushOn And GameTime < PTt + 8000 Then Exit Sub
 			PTCheck Not RushOn And glf_BIP = 1 And CartShows = 0, "one ball left: the gem rush is over"
 			ShowMs = 0 : GemShot 1
-			PTCheck RunOn And RunCart = 1 And RunShot = 4, "the purple run starts at the right orbit"
+			PTCheck RunOn And RunCart = 1 And RunLast, "the purple run starts, with only the ore cart to hit"
 			PTholding = False : PTDrain PTkeep : PTTo "drained", 1000
 		Case "drained"
 			If Not BallAtPlunger Then Exit Sub

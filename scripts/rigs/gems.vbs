@@ -1,5 +1,5 @@
 ' The gems and the mine carts: how gems come, one to a spot, the carts, the hoist, the cart run and its three ways of moving. Then
-' with a ball: D-I-G, the stamp mill, every gem shot once, and what carries over from ball to ball.
+' with a ball: D-I-G, the ore cart, every gem shot once, and what carries over from ball to ball.
 Dim PTsound, PTsounds : PTsound = 0 : PTsounds = 0
 Dim PTscore, PTwant : PTscore = 0 : PTwant = 0
 Dim PTfills, PTk : PTfills = 0 : PTk = 0
@@ -70,7 +70,7 @@ Sub PT
 			GemsDeal 3 : PTCheck GemsLit = 3, "3 gems: " & GemsLit
 			GemsDeal 30 : n = 0 : For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 1 Then n = n + 1
 			Next
-			PTCheck GemsLit = GEM_SPOTS And n = GEM_SPOTS, "one gem on every spot, the captive ball and the stamp mill too, and then the playfield is full: " & GemsLit
+			PTCheck GemsLit = GEM_SPOTS And n = GEM_SPOTS, "one gem on every spot, the captive ball and the ore cart too, and then the playfield is full: " & GemsLit
 			GemFlashAt = 0 : GemsShow : n = 0 : For i = 0 To 5 : If GemLights(i).State = 1 Then n = n + 1
 			Next
 			PTCheck n = 6, "gems are lit steady, none flashes"
@@ -142,8 +142,8 @@ Sub PT
 			PTGem 1, 1 : PTGem 1, 1 : PTCheck CartGems(1) = 2, "two purple gems put two in the purple cart"
 			PTCheck PTCarts = "120", "the pyramids show it: " & PTCarts
 			SetPlayerState "gem_n7", 1 : SetPlayerState "gem_color7", 2 : GemsShow
-			PTCheck ArrowOne(9) = GemColors(2) And ArrowTwo(9) = GemColors(2) And ShotPistonL.State > 0, "a cobalt gem at the left piston of the stamp mill lights its gem insert in cobalt only: " & ArrowOne(9) & " " & ArrowTwo(9) & " " & ShotPistonL.State
-			PTpts = CartGems(2) : PS_Hit 0 : PTCheck CartGems(2) = PTpts + 1 And GemN(7) = 0, "a hit on the piston collects it"
+			PTCheck ArrowOne(9) = GemColors(2) And ArrowTwo(9) = GemColors(2) And ShotWheelL.State > 0, "a cobalt gem at the left wheel of the ore cart lights its gem insert in cobalt only: " & ArrowOne(9) & " " & ArrowTwo(9) & " " & ShotWheelL.State
+			PTpts = CartGems(2) : OreHit 0 : PTCheck CartGems(2) = PTpts + 1 And GemN(7) = 0, "a hit on the wheel collects it"
 			SetPlayerState "cart2", PTpts : SetPlayerState "gem_n6", 1 : SetPlayerState "gem_color6", 0 : GemsShow
 			PTCheck ArrowOne(7) = GemColors(0) And ShotCaptive.State = 1, "a teal gem at the captive ball is lit steady there"
 			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
@@ -168,16 +168,16 @@ Sub PT
 			PTn = 0 : For i = 1 To 6 : RunNext = 0 : RunTick : PTn = PTn * 10 + RunShot : Next
 			PTCheck PTn = 324542, "teal goes left to right and back: " & PTn
 			PTpts = GetPlayerState("score") : GemShot 4
-			PTCheck TravelMade(0) = 1 And RunOn And RunShot = 3 And GetPlayerState("score") = PTpts + PTS_RUN, "the shot that was lit a moment ago still counts and pays " & PTS_RUN & ", and the cart moves on: " & RunShot
+			PTCheck TravelMade(0) = 1 And RunOn And RunShot = -1 And RunLast And ShotWheelL.State = 2 And ShotWheelR.State = 2 And ShotLeftRamp.State = 0 And GetPlayerState("score") = PTpts + PTS_RUN, "the shot that was lit a moment ago still counts and pays " & PTS_RUN & ", and only the ore cart is left: " & RunShot
 			PTCheck InStr(CalloutQueue, "VO_RunShot|-2|") + InStr(CalloutQueue, "VO_RunShot|-3|") > 0, "one to go: " & CalloutQueue
 			RunStop : GemsShow : PTCheck Not RunOn And CartFull(0) And TravelMade(0) = 1 And GemLights(3).State = 1 And ShotCaptive.State = 1, "a drain ends it: the cart stays full with the shot it made, and the gems are back"
-			RunBegin 1 : PTn = RunShot : For i = 1 To 5 : RunNext = 0 : RunTick : PTn = PTn * 10 + RunShot : Next
+			SetPlayerState "ship1", 1 : SetPlayerState "ship2", 1 : RunBegin 1 : PTn = RunShot : For i = 1 To 5 : RunNext = 0 : RunTick : PTn = PTn * 10 + RunShot : Next
 			PTCheck PTn = 423504, "purple goes top to bottom, from side to side, and from the top again: " & PTn
 			RunStop : RunBegin 2 : k = 0
 			For i = 1 To 60 : n = RunShot : RunNext = 0 : RunTick : If RunShot = n Or RunShot = 1 Or RunShot > 5 Then k = k + 1
 			Next
 			PTCheck k = 0, "cobalt jumps, never to where it was, and never to the hoist"
-			RunStop : SetPlayerState "travel0", 0 : SetPlayerState "ship0", 0
+			RunStop : SetPlayerState "travel0", 0 : SetPlayerState "ship0", 0 : SetPlayerState "ship1", 0 : SetPlayerState "ship2", 0
 			PTpts = GetPlayerState("score") : CartShip 0
 			PTCheck CartGems(0) = 0 And PTNum("ship0") = 1 And PTNum("ships") = 1 And PTNum("ships_ball") = 1 And GetPlayerState("score") = PTpts + PTS_SHIP, "shipping empties the cart and pays " & PTS_SHIP
 			PTCheck ShipGlow > 0, "and the cart over the hoist glows teal"
@@ -206,8 +206,8 @@ Sub PT
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
 			PTCheck DigD.State + DigI.State + DigG.State = 3, "and its letters are lit"
-			k = GemsLit : PTPut 450, 700, 0, 0 : Mill_Fire : PistonTimer.Enabled = True : PTwas = k : PTTo "mill", 1700
-		Case "mill"
+			PTPut 450, 700, 0, 0 : OreMask = 0 : OreHit 0 : OreHit 1 : PTwas = GemsLit : PTTo "dumped", 1700
+		Case "dumped"
 			PTCheck GemsLit = PTwas, "and gives no gems: " & GemsLit
 			PTClear : SetPlayerState "gem_hits", -1000
 			For i = 0 To 5 : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, i Mod 3 : Next

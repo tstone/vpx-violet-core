@@ -1,6 +1,6 @@
-"""The small shots that are not arrows: a gem insert at the captive ball and at each piston of the stamp mill, where gems can wait like
+"""The small shots that are not arrows: a gem insert at the captive ball and at each wheel of the ore cart, where gems can wait like
 at the large arrows. Clear, with an RGB light below; the script gives them their colors. They keep the names of the arrows they
-replace (ShotCaptive, ShotPistonL, ShotPistonR). The scoop, the start of the center crystal, has a clear diamond instead of an arrow:
+replace (ShotCaptive, ShotWheelL, ShotWheelR). The scoop, the start of the center crystal, has a clear diamond instead of an arrow:
 only the main shots have arrows. The outlanes have the same small diamond, lit while their ball save is; the inlanes have no inserts. The kicker target has no insert: its light ShotKicker stays, hidden, for the script, and the print
 leaves it out (NONE). The print (comp.py) takes their places and shapes from here.
 
@@ -12,7 +12,7 @@ import numpy as np
 import gems
 
 HERE = Path(__file__).resolve().parent
-GEMS = ["ShotCaptive", "ShotPistonL", "ShotPistonR"]
+GEMS = ["ShotCaptive", "ShotWheelL", "ShotWheelR"]
 DIAMONDS = ["ShotScoop", "LaneLeftOut", "LaneRightOut"]
 SMALL = 21 / 33                              # the small diamond, against TOO DARK's size, which its pictures are drawn for
 LANES = {"LaneLeftOut": (51, 1550), "LaneRightOut": (823, 1550)}       # upright, where the old round lane inserts were

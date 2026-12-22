@@ -146,7 +146,8 @@ Sub PT
 			PTCheck glf_currentPlayer = "PLAYER 2" And CLng(GetPlayerState("ball")) = 3, "to the last ball: " & glf_currentPlayer & " ball " & GetPlayerState("ball")
 			PTPut 527, 1990, 8 : PTTo "gone", 9000
 		Case "gone"
-			PTCheck Not glf_gameStarted And AttractTimer.Enabled And Not PowerOff, "then the game is over"
+			If glf_gameStarted And GameTime < PTt + 12000 Then Exit Sub          'the bonus count takes its time
+			PTCheck Not glf_gameStarted And AttractTimer.Enabled And Not PowerOff, "then the game is over, " & (GameTime - PTt + 9000) & " ms after the last ball: " & glf_gameStarted & " " & AttractTimer.Enabled & " " & PowerOff & ", in play " & glf_BIP & ", ball " & GetPlayerState("ball")
 			PTs = "end"
 		Case "end" : Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTs = "done"
 	End Select

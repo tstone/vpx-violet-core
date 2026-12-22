@@ -37,10 +37,11 @@ Function PTLit           'the inserts that are lit
 	Next
 End Function
 Function PTGems : Dim i : PTGems = 0 : For i = 0 To GEM_SPOTS - 1 : PTGems = PTGems + GemN(i) : Next : End Function
-Function PTCrystals      'how many of 10 small (the one in the shaft, number 0, breathes) crystals and 3 spires do not look the way they do during play
-	Dim i, z : PTCrystals = 0
-	For i = 1 To 10
-		If Abs(Crystals(i).BlendDisableLighting - CrystalRest(i)) > 0.01 Then PTCrystals = PTCrystals + 1
+Function PTCrystals      'how many of 11 small (the one in the shaft, number 0, breathes) crystals and 3 spires do not look the way they do during play
+	Dim i, z, rest : PTCrystals = 0
+	For i = 1 To 11
+		rest = CrystalRest(i) : If i = 2 Or i = 3 Then rest = CRYSTAL_DARK + (CRYSTAL_BRIGHT - CRYSTAL_DARK) * ORE_DARK     'the ore cart: dark until its wheels are hit
+		If Abs(Crystals(i).BlendDisableLighting - rest) > 0.01 Then PTCrystals = PTCrystals + 1
 	Next
 	For Each z In Array("SpireL_", "SpireC_", "SpireR_")
 		If Eval(z & "B").State + Eval(z & "M").State + Eval(z & "T").State + Eval(z & "Spill").State < 3.99 Then PTCrystals = PTCrystals + 1
@@ -129,7 +130,6 @@ Sub PT
 		Case "drain"
 			If PTLive Is Nothing Then Exit Sub
 			If Right(PTturns, 4) = " 1/2" Then SetPlayerState "gems_ball", 3 : SetPlayerState "ships_ball", 1 : SetPlayerState "tier0", 1
-			PS_Init : PS_In(0) = True : PS_InTime(0) = GameTime : PistonTimer.Enabled = True      'a piston goes in just before the ball is lost
 			PTsteps = "" : PTPut 527, 1780, 0, 8 : PTTo "ended", 1500
 		Case "tilt"
 			If Not glf_gameTilted Then
@@ -169,7 +169,7 @@ Sub PT
 			PTCheck PanelAttract.Visible And PanelScores(1).Visible And PanelScores(1).Text = ScoreString(3 * PTS_LANE), "the panel shows them too"
 			PTFlip False, "flippers are off after the game"
 			PTCheck AttractTimer.Enabled And PTLit <> "", "the show is back"
-			PTCheck Not PS_In(0) And Not PS_In(1) And PS_Shown(0) + PS_Shown(1) = 0 And HM_State = 0, "the pistons are out after the game"
+			PTCheck OreState = 0 And OreTip = 0, "the ore cart stands level after the game"
 			Glf_KeyDown StartGameKey : Glf_KeyUp StartGameKey : PTTo "again", 500
 		Case "again"
 			If Not BallAtPlunger Then Exit Sub
