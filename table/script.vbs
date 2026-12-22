@@ -1184,6 +1184,7 @@ Sub MagnetFire
 		FluxBig = True                          'the fourth bolt never waits
 		OutlaneLight "right"
 		For FluxN = 0 To 5 : FluxLamp(FluxN) = SpotLights(FluxN).State : Next
+		If SpotFlick >= 0 And SpotFlick < 6 Then FluxLamp(SpotFlick) = SpotBase      'not caught in a flicker
 		MagnetLeft = BigPulses + Int(Rnd * 3)
 		MagnetReady = GameTime + 4000
 	Else
@@ -2114,6 +2115,37 @@ Sub LampShow(level, out)
 	End If
 	If f < LampFlare Then f = LampFlare
 	LampFlame.State = f
+End Sub
+
+' Now and then one of the mine lamps stutters for a moment, as on a loose wire, and comes back. Not while a light show, the Flux Well's
+' big throw or the dark after a drain has the lamps.
+Const SPOT_FLICKER_MIN = 20     'seconds between two flickers, at least
+Const SPOT_FLICKER_MAX = 45     'and at most
+Dim SpotFlick, SpotFlickEnd, SpotFlickNext       'SpotFlick: the lamp that flickers, -1 = none
+SpotFlick = -1 : SpotFlickEnd = 0 : SpotFlickNext = 0
+Spot1.TimerInterval = 30 : Spot1.TimerEnabled = True
+
+Function SpotBase               'how bright the lamps are meant to be now: the lantern sets it
+	SpotBase = 1
+	If LampShown >= 0 Then SpotBase = SPOT_DARKEST + (1 - SPOT_DARKEST) * LampShown
+End Function
+
+Sub Spot1_Timer
+	Dim busy : busy = PowerOff Or ShowAt > 0 Or FluxBig
+	If SpotFlickNext = 0 Then SpotFlickNext = GameTime + 1000 * (SPOT_FLICKER_MIN + Rnd * (SPOT_FLICKER_MAX - SPOT_FLICKER_MIN))
+	If SpotFlick < 0 Then
+		If GameTime < SpotFlickNext Then Exit Sub
+		If busy Then SpotFlickNext = GameTime + 3000 : Exit Sub
+		SpotFlick = Int(Rnd * 9) : SpotFlickEnd = GameTime + 250 + Int(Rnd * 500)
+	End If
+	If busy Or GameTime >= SpotFlickEnd Then
+		If Not (PowerOff Or FluxBig) Then SpotLights(SpotFlick).State = SpotBase      'those two keep what the lamps were before
+		SpotFlick = -1 : SpotFlickNext = 0
+		Exit Sub
+	End If
+	If Rnd < 0.4 Then
+		If SpotLights(SpotFlick).State < SpotBase * 0.9 Then SpotLights(SpotFlick).State = SpotBase Else SpotLights(SpotFlick).State = SpotBase * (0.05 + 0.45 * Rnd)
+	End If
 End Sub
 
 Sub CartShow(how)

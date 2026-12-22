@@ -1,7 +1,8 @@
 ' The mine goes dark after a drain: the sections go out from the back wall to the flippers while the bonus counts, the last one as it
-' has counted, everything stays dark until the next ball, and then comes back.
+' has counted, everything stays dark until the next ball, and then comes back. Before that, a mine lamp flickers and comes back.
 BallEndShow = True
-Dim PTs, PTt, PTb, PTbad, PTdrain, PTdark(5), PTlen, PTi
+Dim PTs, PTt, PTb, PTbad, PTdrain, PTdark(5), PTlen, PTi, PTflick
+PTflick = False
 PTs = 0 : PTt = 0 : PTbad = 0 : PTdrain = 0
 For PTi = 0 To 5 : PTdark(PTi) = 0 : Next
 Sub PTCheck(ok, what)
@@ -30,13 +31,17 @@ Sub PT
 			If Not PTBandDark(k) Then PTdark(k) = 0 Else If PTdark(k) = 0 Then PTdark(k) = GameTime - PTdrain       'from when it stays dark
 		Next
 	End If
+	If PTs = 1 And SpotFlick >= 0 Then If SpotLights(SpotFlick).State < SpotBase * 0.6 Then PTflick = True
 	If PTs = 8 Then Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTs = 9 : Exit Sub
 	If (PTs < 2 Or PTs = 5) And Not PTReady Then Exit Sub
 	If GameTime < PTt Then Exit Sub
 	Select Case PTs
-		Case 0 : PTPut 450, 500, 3, 5 : PTStep 1, 1500
+		Case 0 : PTPut 450, 500, 3, 5 : SpotFlickNext = GameTime + 200 : PTStep 1, 1500
 		Case 1
 			PTCheck GIWarm.State > 0.3 And GIViolet.State > 0.3 And Not PowerOff, "lit while the ball is in play"
+			For PTi = 0 To 8 : If Abs(SpotLights(PTi).State - SpotBase) > 0.02 Then PTflick = False
+			Next
+			PTCheck PTflick And SpotFlick < 0 And SpotFlickNext > GameTime + 15000, "a mine lamp flickered, came back, and the next waits"
 			SetPlayerState "gems_ball", 2 : SetPlayerState "ships_ball", 1
 			PTPut 527, 1990, 0, 8 : PTs = 2 : PTt = 0
 		Case 2
