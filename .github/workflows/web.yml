@@ -1,0 +1,55 @@
+name: web
+
+# Puts the browser version on this repository's GitHub Pages: VPX's web player
+# that opens the table of the newest release by itself (vc.py web).
+# Runs when a release is published, and by hand from the Actions tab.
+# Needs Settings -> Pages -> Source: GitHub Actions.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # a pre-release does not replace the page
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+
+      - name: Get the table
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # empty when run by hand: then the newest release
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release download $TAG --pattern 'Violet-Core-*.zip' --dir .work/release
+
+      - name: Make the page
+        run: uv run scripts/vc.py web --table .work/release/Violet-Core-*.zip
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

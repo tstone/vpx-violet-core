@@ -28,6 +28,13 @@ VPX_ZIP = "VPinballX-10.9.0-7328-01908a0fb-windows-x64-Release.zip"
 VPX_URL = f"https://github.com/vpinball/vpinball/releases/download/v10.9.0-7328-01908a0fb/{VPX_ZIP}"
 VPX_SHA256 = "bd078e4e521caf45343747c940f2b003a9378ebe70f330904987cadacdfc1430"
 
+# VPX's web player for the browser version (web/ holds what this table adds to it)
+WEB = ROOT / "web"
+VPX_WEB_ZIP = "VPinballX-10.9.0-7447-53174468b-wasm-Release.zip"
+VPX_WEB_URL = f"https://github.com/vpinball/vpinball/releases/download/v10.9.0-7447-53174468b/{VPX_WEB_ZIP}"
+VPX_WEB_SHA256 = "dd98fda576588831999d4242f48d9f6cd33e0f6094ba36c2fa0993f32c7097fa"
+VPX_WEB_SOURCE = "https://github.com/vpinball/vpinball/tree/53174468b7eeef3379f481c8f95400d735660e51"
+
 # Highest ball position (maxZ) each ball test should reach, in order
 EXPECTED = {"plunge": [65, 79, 83], "reverse-ramp": [80, 80]}
 
@@ -428,6 +435,46 @@ def release(a):
     if subprocess.run(cmd, cwd=ROOT).returncode:
         raise Stop("gh could not create the release")
 
+def web(a):
+    """VPX's web player with the table zip next to it and web/violet-core.js, which opens it, added to the page."""
+    if a.table:
+        table = Path(a.table).expanduser().resolve()
+        if not table.is_file():
+            raise Stop(f"{table} is not a file")
+    else:
+        table = build(argparse.Namespace(version=None, zip=True, force=False))
+    WORK.mkdir(exist_ok=True)
+    player = WORK / VPX_WEB_ZIP
+    if not player.exists() or sha256(player) != VPX_WEB_SHA256:
+        print(f"downloading {VPX_WEB_ZIP} (57 MB)")
+        with urllib.request.urlopen(VPX_WEB_URL) as r, open(player, "wb") as f:
+            shutil.copyfileobj(r, f, 2**20)
+        if sha256(player) != VPX_WEB_SHA256:
+            remove(player)
+            raise Stop("the download does not match the expected checksum")
+    site = DIST / "web"
+    remove(site)
+    with zipfile.ZipFile(player) as z:
+        z.extractall(site)
+    page = site / "vpinball.html"
+    html = read(page)
+    for old, new in (("<title>Visual Pinball X</title>", f"<title>{NAME}</title>"),
+                     ("</body>", f'<script src="violet-core.js" data-source="{VPX_WEB_SOURCE}"></script></body>')):
+        if html.count(old) != 1:
+            raise Stop(f"VPX's page has changed: {old} is not in it once. Check web/violet-core.js against the new page.")
+        html = html.replace(old, new)
+    write(site / "index.html", html)
+    page.unlink()
+    shutil.copy2(WEB / "violet-core.js", site)
+    shutil.copy2(table, site / "violet-core.zip")
+    size = sum(f.stat().st_size for f in site.rglob("*") if f.is_file())
+    print(f"made {site}  {size / 2**20:.0f} MB")
+    if a.serve:
+        from functools import partial
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        print(f"open http://localhost:{a.serve}/ in Chrome, Edge or Firefox (Ctrl+C stops it)")
+        ThreadingHTTPServer(("127.0.0.1", a.serve), partial(SimpleHTTPRequestHandler, directory=site)).serve_forever()
+
 
 def main():
     p = argparse.ArgumentParser(prog="vc.py", description="Build, test and release Violet Core.")
@@ -459,6 +506,9 @@ def main():
     s.add_argument("version", help="for example 0.1.0")
     s.add_argument("--publish", action="store_true", help="make the release public right away")
     s.add_argument("--dry-run", action="store_true", help="build the zip but upload nothing")
+    s = add("web", web, "make the browser version in dist/web/: VPX's web player that opens the table by itself")
+    s.add_argument("--table", metavar="ZIP", help="use this release zip instead of building one")
+    s.add_argument("--serve", type=int, nargs="?", const=8000, metavar="PORT", help="then serve it on localhost to try it (default port 8000)")
     a = p.parse_args()
     try:
         a.run(a)

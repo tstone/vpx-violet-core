@@ -19,6 +19,12 @@ The plan is a real mode for each crystal, the Flux Well as a fourth power-up, th
    The score panel is made for a full DMD screen (16:9). On a normal computer it shows at the top right by itself.
 5. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
 
+### In your browser
+
+[Play Violet Core in your browser](https://tstone.github.io/vpx-violet-core/), with no install. It runs the web version of
+Visual Pinball X 10.9, which is still in beta, so expect some rough edges. It needs a recent Chrome, Edge or Firefox on a
+computer. The first visit downloads about 160 MB. High scores and settings may not be kept between visits.
+
 [RULES.md](RULES.md) explains how to score, and what the lights mean.
 
 Press F12 during play to choose 3 or 5 balls and how easily the table tilts.

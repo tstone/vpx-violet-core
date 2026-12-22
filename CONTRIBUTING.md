@@ -50,6 +50,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
 | `release` | Maintainers only, see below |
+| `web` | Makes the browser version in `dist/web/`, see below |
 
 On Windows, `test` and `capture` run VPX on a hidden desktop, so you can keep working. On other systems a window opens.
 
@@ -119,3 +120,24 @@ uv run scripts/vc.py release 0.1.0
 
 This uploads the zip as a **draft** release. Check it on GitHub and publish it there, or add `--publish` to skip the draft.
 `--dry-run` builds the zip and uploads nothing.
+
+## Browser version
+
+The repo's GitHub Pages site is VPX's own web player, with the newest release's zip next to it. `web/violet-core.js` is
+added to the player's page: it downloads that zip and opens the table, instead of showing the table picker.
+`.github/workflows/web.yml` makes and publishes it each time a release is published (not a pre-release), or when you run it from the
+Actions tab. It needs **Settings → Pages → Source: GitHub Actions** once.
+
+To try it on your computer:
+
+```
+uv run scripts/vc.py web --serve
+```
+
+This builds the table, makes the site in `dist/web/` and serves it at `http://localhost:8000/`; `--table <zip>` uses a release zip
+instead of building. Open it in Chrome, Edge or Firefox. The player's service worker turns on what it needs (cross-origin isolation)
+and reloads the page once.
+
+`vc.py` pins the web player's VPX build (`VPX_WEB_ZIP`, its checksum and its source commit). To move to a new one, change all four lines.
+`web` stops if VPX's page no longer has the spots `violet-core.js` is added at. The loader calls the page's own functions
+(`importTableFiles`, `setStatus`), so check it against the new page.
