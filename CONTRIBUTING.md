@@ -45,7 +45,7 @@ Run each one as `uv run scripts/vc.py <command>`. Add `-h` to see its options.
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/` |
 | `unpack` | Brings VPX editor changes back into `table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Flux Well throws stay off the drain), `test outlanes`, `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Flux Well throws stay off the drain), `test outlanes`, `test power` (the lights going out after a drain), `test callouts` and `test music` run the others (give ball-traps and music `--seconds 280`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |

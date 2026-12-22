@@ -290,7 +290,7 @@ Sub Table1_OptionEvent(ByVal eventId)
 End Sub
 
 ' GLF calls these when things happen. args(1) is what it passes along the line, so it must be handed back.
-Function OnGameStart(args) : AttractTimer.Enabled = False : ClearInserts : CrystalsRest : GameMessage "" : CalloutQueue = "" : Callout "VO_Start", 4, 3100, 500 : OnGameStart = args(1) : End Function
+Function OnGameStart(args) : PowerOn : AttractTimer.Enabled = False : ClearInserts : CrystalsRest : GameMessage "" : CalloutQueue = "" : Callout "VO_Start", 4, 3100, 500 : OnGameStart = args(1) : End Function
 Function OnTroughEject(args)
 	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(swTrough1),0.25,0,0,1,AudioFade(swTrough1)
 End Function
@@ -298,9 +298,9 @@ Function OnDrain(args)
 	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
 	OnDrain = args(1)
 End Function
-Function OnBallStarted(args) : CoilsOff 0 : Served = False : MusicRest = False : NewBall : End Function
+Function OnBallStarted(args) : PowerOn : CoilsOff 0 : Served = False : MusicRest = False : NewBall : End Function
 Function OnBallWillEnd(args) : MusicLive = False : SaveOver : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : CalloutQueue = "" : BallEnd : End Function
-Function OnGameEnded(args) : GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER" : End Function
+Function OnGameEnded(args) : PowerOn : GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER" : End Function
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
 Function OnTilt(args) : CoilsOff 1 : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ModeStop : MillReset : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
 ' Ball save begins when a new ball drops out of the helix (SwServed), or at the first points if it got onto the playfield some other way.
@@ -806,7 +806,7 @@ Const SHAFT_SECONDS = 5      'length of one breath
 CaveGlow.Color = RGB(150, 70, 255) : CaveGlow.State = 1
 
 Sub CaveGlow_Timer
-	If AttractTimer.Enabled Then Exit Sub         'the light show has it
+	If AttractTimer.Enabled Or PowerOff Then Exit Sub         'the light show has it, or the mine is dark after a drain
 	CaveShaft_Crystal.BlendDisableLighting = SHAFT_DIM + (SHAFT_BRIGHT - SHAFT_DIM) * (0.5 + 0.5 * Sin(GameTime * 0.0062832 / SHAFT_SECONDS))
 End Sub
 '*****************************************
@@ -2072,7 +2072,8 @@ Sub LampGlass_Timer
 	End If
 	If BallLive And MusicLive And LiftState = 0 And Not SpireKicker.TimerEnabled Then IntroTick passed
 	LampShow level, LampOut
-	If LampOut Then
+	If PowerOff Then
+	ElseIf LampOut Then
 		If LampDark.State <> 2 Then LampDark.State = 2
 	Else
 		LampDark.State = 0
@@ -2096,6 +2097,7 @@ End Sub
 
 Sub LampShow(level, out)
 	Dim f
+	If PowerOff Then Exit Sub   'the mine is dark after a drain
 	If level < 0.35 * LampFlare Then LampGlass.State = 0.35 * LampFlare Else LampGlass.State = level      'the flare shows in an empty lantern too
 	If ShowAt = 0 And (Abs(level - LampShown) > 0.003 Or (level <> LampShown And (level = 0 Or level = 1))) Then
 		LampShown = level
@@ -2702,12 +2704,22 @@ Sub BallEnd
 	If Not BallEndShow Then Exit Sub
 	DrainCallout
 	MusicRest = True
+	PowerDown EndLength
 	EndGo 1, "BALL " & GetPlayerState("ball") & " OVER", 1500
 End Sub
 
 Function OnBallEnding(args)     'makes GLF wait
 	Set OnBallEnding = args(1)
 	If EndStep > 0 Then OnBallEnding.Add "wait_for", "vc_ball_end_done"
+End Function
+
+Function EndLength              'how long it takes from the drain to TOTAL SCORE, in milliseconds
+	EndLength = 1500
+	If EndGems > 0 Then EndLength = EndLength + 1300
+	If EndShips > 0 Then EndLength = EndLength + 1300
+	If EndPoints > 0 Then EndLength = EndLength + END_COUNT
+	If EndPoints > 0 And EndX >= 2 Then EndLength = EndLength + 1300
+	If EndLength < POWER_MIN Then EndLength = POWER_MIN
 End Function
 
 Sub EndGo(n, text, ms) : EndStep = n : EndText = text : EndNext = GameTime + ms : End Sub
@@ -2753,6 +2765,123 @@ Function EndScore               'the score to show: the bonus runs into it durin
 	If EndStep < 5 Then EndScore = EndFrom
 	If EndStep = 5 And GameTime < EndNext Then EndScore = EndFrom + Int(EndPoints * (1 - (EndNext - GameTime) / END_COUNT) / 10) * 10
 End Function
+
+'*****************************************
+'   The mine goes dark after a drain
+'*****************************************
+' While the bonus counts, the table shuts down in POWER_BANDS sections, from the back wall to the flippers. Each section stutters like
+' failing power and goes dark; the last one goes out as the bonus has counted into the score. Every light, spire zone and small crystal
+' belongs to the section it is in; the mine lamps go with what they shine on. The multiplier inserts wait until the bonus counts, and
+' with an extra ball Shoot Again flashes in the dark. Holding both flippers to skip the count lets the rest go out quickly.
+' The lights come back with the next ball (PowerOn, then NewBall), or with the light show after the last ball.
+Const POWER_BANDS = 6
+Const POWER_STUTTER = 360       'how long a section stutters before it is dark, in milliseconds
+Const POWER_MIN = 2400          'the shortest the whole shutdown takes
+Const POWER_TOP = 50            'from the back wall
+Const POWER_BOTTOM = 1920       'to the Shoot Again insert
+Dim PowerItems(), PowerKind(), PowerBand(), PowerLate(), PowerWas(), PowerCount     'kind: 0 a light, 1 a small crystal, 2 a multiplier insert, 3 Shoot Again
+Dim PowerAt(5), PowerOff        'PowerAt: when each section starts to stutter. PowerOff: from a drain until the lights come back
+PowerCount = 0 : PowerOff = False
+GIWarm.TimerInterval = 15
+
+Sub PowerAdd(group, kind)
+	Dim l
+	For Each l In group : PowerPlace l, l.Y, kind : Next
+End Sub
+
+Sub PowerPlace(p, y, kind)
+	Dim n, b
+	n = PowerCount : PowerCount = n + 1
+	ReDim Preserve PowerItems(n), PowerKind(n), PowerBand(n), PowerLate(n), PowerWas(n)
+	Set PowerItems(n) = p : PowerKind(n) = kind
+	b = Int((y - POWER_TOP) / (POWER_BOTTOM - POWER_TOP) * POWER_BANDS)
+	If b < 0 Then b = 0
+	If b > POWER_BANDS - 1 Then b = POWER_BANDS - 1
+	PowerBand(n) = b : PowerLate(n) = Int(Rnd * 80)          'not all lights of a section in step
+End Sub
+
+PowerAdd ShotLights, 0 : PowerAdd CartLights, 0 : PowerAdd DigLights, 0 : PowerAdd BonusLights, 2 : PowerAdd LaneLights, 0
+PowerAdd FluxLights, 0 : PowerAdd GemLights, 0 : PowerAdd MinerLights, 0 : PowerAdd GI, 0
+PowerPlace ShootAgain, ShootAgain.Y, 3
+PowerAdd Array(LampDark, LampGlass, LampFlame, CaveGlow, RushGlow, CaptiveGlow, MagnetGlow, FluxWell, StrikerGlow, _
+	PistonGlowL, PistonGlowR, SpireL_Glow, SpireC_Glow, SpireR_Glow, Lanterns, GIViolet, GIWarm), 0
+PowerSpire "L", 557 : PowerSpire "C", 262 : PowerSpire "R", 296
+PowerPlace Spot1, 880, 0 : PowerPlace Spot2, 550, 0 : PowerPlace Spot3, 1090, 0 : PowerPlace Spot4, 1110, 0 : PowerPlace Spot5, 330, 0
+PowerPlace Spot6, 100, 0 : PowerPlace Spot7, 700, 0 : PowerPlace Spot8, 1800, 0 : PowerPlace Spot9, 1800, 0
+PowerPlace CaveShaft_Crystal, 53, 1 : PowerPlace Cave_Crystal, 99, 1 : PowerPlace Hammer_Crystal, 415, 1 : PowerPlace Hoist_Crystal, 708, 1
+PowerPlace MagMill_Crystal, 1007, 1 : PowerPlace MineCart_Crystal, 783, 1 : PowerPlace SlingCart_Crystal, 1569, 1
+PowerPlace SlingRubble_Crystal, 1572, 1 : PowerPlace Trestle_Crystal, 300, 1 : PowerPlace TrestleLow_Crystal, 1468, 1
+PowerPlace RushCart_Crystal, 22, 1
+
+Sub PowerSpire(n, y)            'a spire goes dark from its tip down
+	PowerPlace Eval("Spire" & n & "_T"), y - 160, 0 : PowerPlace Eval("Spire" & n & "_M"), y - 80, 0
+	PowerPlace Eval("Spire" & n & "_B"), y, 0 : PowerPlace Eval("Spire" & n & "_Spill"), y, 0
+End Sub
+
+Sub PowerDown(ms)               'ms: how long the whole shutdown takes
+	Dim i
+	For i = 0 To POWER_BANDS - 1 : PowerAt(i) = GameTime + (ms - POWER_STUTTER) * i / (POWER_BANDS - 1) : Next
+	For i = 0 To PowerCount - 1 : PowerWas(i) = Empty : Next
+	PowerOff = True : GIWarm.TimerEnabled = True
+	GIWarm_Timer
+End Sub
+
+Sub GIWarm_Timer
+	Dim i, t, k
+	If EndHoldL And EndHoldR And EndStep > 0 And EndStep < 6 Then         'the count is skipped: the rest goes quickly
+		k = 0
+		For i = 0 To POWER_BANDS - 1
+			If PowerAt(i) > GameTime + 100 * k Then PowerAt(i) = GameTime + 100 * k : k = k + 1
+		Next
+	End If
+	For i = 0 To PowerCount - 1
+		t = GameTime - PowerAt(PowerBand(i)) - PowerLate(i)
+		If PowerKind(i) = 2 And EndStep > 0 And EndStep < 5 Then t = -1     'the multiplier is still being shown
+		If PowerKind(i) = 3 And EndStep = 7 Then t = -1                     'Shoot Again flashes
+		If t >= 0 Then
+			If IsEmpty(PowerWas(i)) Then
+				If PowerKind(i) = 1 Then PowerWas(i) = PowerItems(i).BlendDisableLighting Else PowerWas(i) = PowerItems(i).State
+			End If
+			PowerSet i, PowerStutter(t)
+		End If
+	Next
+	If EndStep = 7 And ShootAgain.State <> 2 Then ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
+End Sub
+
+Function PowerStutter(t)        'how much light is left, t milliseconds after its section started to go
+	Dim f : f = t / POWER_STUTTER
+	PowerStutter = 0
+	If f < 0.12 Then
+		PowerStutter = 0.3          'a brownout
+	ElseIf f < 0.3 Then
+		PowerStutter = 1
+	ElseIf f >= 0.42 And f < 0.58 Then
+		PowerStutter = 0.75
+	ElseIf f >= 0.72 And f < 0.82 Then
+		PowerStutter = 0.35
+	End If
+End Function
+
+Sub PowerSet(i, m)              'm: 0 = dark, 1 = as it was
+	Dim was : was = PowerWas(i)
+	If PowerKind(i) = 1 Then
+		If PowerItems(i).BlendDisableLighting <> was * m Then PowerItems(i).BlendDisableLighting = was * m
+		Exit Sub
+	End If
+	If m < 1 And was = 2 Then was = 1                  'a blinking light stutters as a lit one
+	If m < 1 Then was = was * m
+	If PowerItems(i).State <> was Then PowerItems(i).State = was
+End Sub
+
+Sub PowerOn                     'everything as it was; the next ball or the light show then sets what it needs
+	Dim i
+	If Not PowerOff Then Exit Sub
+	PowerOff = False : GIWarm.TimerEnabled = False
+	For i = 0 To PowerCount - 1
+		If Not IsEmpty(PowerWas(i)) Then PowerSet i, 1
+	Next
+	LampShown = -1 : ArrowsForget
+End Sub
 
 '*****************************************
 '   Lane and ramp switches
