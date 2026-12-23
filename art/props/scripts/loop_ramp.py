@@ -118,11 +118,12 @@ for s in (-1, 1):                                       # two flat ones hold the
     i = 4; p = c[i] + n[i] * s * (along(WIDTH, L[i]) - 13); disc(p[0], p[1], z[i] - .2, z[i] + .9, 4.2)
 out("LoopRamp_Ears", V, F, UV); out("LoopRamp_Screws", SV, SF)
 
-# ---- the ramps that carry the ball
-for name, points, new in (("Ramp009", PATH[:CLIMB], dict(width_bottom=75.0, width_top=60.0)), ("Ramp010", PATH[CLIMB - 1:-1], dict(type=0, width_bottom=60.0, width_top=60.0))):
+# ---- the ramps that carry the ball. The walls of the climb stay low: the wireform behind the crystals (Ramp013) ends at height 65, right
+# above the start of this ramp, and its ball has to roll over the wall into it. With walls of 62 it stops there
+for name, points, new, wall in (("Ramp009", PATH[:CLIMB], dict(width_bottom=75.0, width_top=60.0), 40.0), ("Ramp010", PATH[CLIMB - 1:-1], dict(type=0, width_bottom=60.0, width_top=60.0), 62.0)):
     path = os.path.join(ROOT, "table", "parts", name + ".json")
     j = json.load(open(path, encoding="utf-8")); first = j["dragpoints"][0]
     if name == "Ramp010": points = points[::-1]         # this one starts at the drop
     j["dragpoints"] = [dict(first, center={"x": float(x), "y": float(y)}) for x, y in points]
-    j.update(visible=False, left_wall_height=62.0, right_wall_height=62.0, **new)
+    j.update(visible=False, left_wall_height=wall, right_wall_height=wall, **new)
     json.dump(j, open(path, "w", encoding="utf-8", newline="\n"), indent=2)

@@ -1,11 +1,12 @@
 
 ' Fires a spread of shots, some of them hopping, at the two places where a ball once got through the parts and stayed,
 ' and drops some onto the ledge along the left wall, where one got wedged between the wall and the lower band,
-' and sends hopping left orbit shots into the bend, where they jumped the guide.
+' and sends hopping left orbit shots into the bend, where they jumped the guide,
+' and sends balls down the wireform behind the crystals, where one stopped at the end instead of rolling over into the clear ramp.
 ' PT FAIL means a ball came to rest inside one of them: slow when its time is up, and still in the same spot a second later.
 Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTq, PTz, PTslow, PTwasX, PTwasY : PTslow = False
 PTs = 0 : PTt = 1500 : PTn = 0 : PTi = 0 : PTbad = 0 : PTx = "" : PTq = 0 : PTz = 0
-Const PTshots = 204
+Const PTshots = 220
 Sub PTAim(x, y, tx, ty, speed, hop)
 	Dim d : d = Sqr((tx - x) ^ 2 + (ty - y) ^ 2)
 	PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = speed * (tx - x) / d : PTb.VelY = speed * (ty - y) / d : PTb.VelZ = hop
@@ -17,6 +18,7 @@ Function PTInside(x, y)
 	If x > 95 And x < 300 And y > 505 And y < 757 Then PTInside = "hoist island"
 	If x < 60 And y > 850 And y < 1740 And PTInside = "" Then PTInside = "left ledge"
 	If x < 230 And y > 230 And y < 470 Then PTInside = "left orbit bend"
+	If x > 560 And x < 690 And y > 150 And y < 260 And PTb.Z > 60 Then PTInside = "end of the wireform"
 	If Sqr((x - LiftKicker.X) ^ 2 + (y - LiftKicker.Y) ^ 2) < 20 Then PTInside = ""	'the lift, where a ball belongs
 End Function
 Sub PT
@@ -54,5 +56,6 @@ Sub PT
 		Case 11 : PTAim 160, 1000, 120, 700, s, h
 		Case 12, 13 : PTb.X = 64 + (k Mod 6) * 12 : PTb.Y = 1030 + (k - 144) * 14 : PTb.Z = 190 : PTb.VelX = -14 : PTb.VelY = 4 : PTb.VelZ = 0
 		Case 14, 15, 16 : PTb.X = 62 + (k Mod 3) * 9 : PTb.Y = 640 : PTb.Z = 25 + (k Mod 4) * 4 : PTb.VelX = -2 : PTb.VelY = -Array(30, 42, 55)((k \ 3) Mod 3) : PTb.VelZ = Array(4, 7, 11, 15)((k - 168) \ 9)
+		Case 17, 18 : a = Array(1, 4, 7, 10, 14, 18, 24, 30)(k Mod 8) : PTb.X = 440 : PTb.Y = 134 : PTb.Z = 98 : PTb.VelX = a * .87 : PTb.VelY = a * .49 : PTb.VelZ = 0
 	End Select
 End Sub
