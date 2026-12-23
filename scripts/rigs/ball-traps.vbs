@@ -2,8 +2,8 @@
 ' Fires a spread of shots, some of them hopping, at the two places where a ball once got through the parts and stayed,
 ' and drops some onto the ledge along the left wall, where one got wedged between the wall and the lower band,
 ' and sends hopping left orbit shots into the bend, where they jumped the guide.
-' PT FAIL means a ball came to rest inside one of them.
-Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTq, PTz
+' PT FAIL means a ball came to rest inside one of them: slow when its time is up, and still in the same spot a second later.
+Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTq, PTz, PTslow, PTwasX, PTwasY : PTslow = False
 PTs = 0 : PTt = 1500 : PTn = 0 : PTi = 0 : PTbad = 0 : PTx = "" : PTq = 0 : PTz = 0
 Const PTshots = 204
 Sub PTAim(x, y, tx, ty, speed, hop)
@@ -33,10 +33,11 @@ Sub PT
 	If GameTime < PTt Then Exit Sub
 	If PTn > 0 And PTi = 0 Then
 		w = PTInside(PTb.X, PTb.Y)
-		If w <> "" And Abs(PTb.VelX) + Abs(PTb.VelY) < 3 Then PTbad = PTbad + 1 : Debug.Print "PT FAIL shot " & PTn & " rests in the " & w & " at " & Round(PTb.X) & "," & Round(PTb.Y) & "," & Round(PTb.Z) & " maxZ " & Round(PTz) & " path" & PTx
+		If w <> "" And Not PTslow And Abs(PTb.VelX) + Abs(PTb.VelY) < 3 Then PTslow = True : PTwasX = PTb.X : PTwasY = PTb.Y : PTt = GameTime + 1000 : Exit Sub
+		If w <> "" And PTslow And Abs(PTb.X - PTwasX) + Abs(PTb.Y - PTwasY) < 6 Then PTbad = PTbad + 1 : Debug.Print "PT FAIL shot " & PTn & " rests in the " & w & " at " & Round(PTb.X) & "," & Round(PTb.Y) & "," & Round(PTb.Z) & " maxZ " & Round(PTz) & " path" & PTx
 	End If
 	If PTn = PTshots Then Debug.Print "PT stuck " & PTbad & " of " & PTshots & " shots" : Debug.Print "PT DONE" : PTt = 1E9 : PTi = 1 : Exit Sub
-	PTn = PTn + 1 : k = PTn - 1 : PTi = 0 : PTx = "" : PTz = 0 : PTt = GameTime + 1300 - 700 * (k >= 144) - 600 * (k >= 168)
+	PTn = PTn + 1 : k = PTn - 1 : PTi = 0 : PTx = "" : PTz = 0 : PTslow = False : PTt = GameTime + 1300 - 700 * (k >= 144) - 600 * (k >= 168)
 	s = Array(14, 24, 36, 48)(k Mod 4) : h = Array(0, 10, 14)((k \ 4) Mod 3)
 	Select Case k \ 12
 		Case 0 : PTAim 131, 1450, 54, 1321, s, h

@@ -55,9 +55,11 @@ Sub PT
 			PTPut 902, 1765, 0, -60 : PTgot = False : PTTo "drop", 0
 		Case "drop"
 			If PTb.X > 860 Or PTb.Y < 605 Or PTb.Z > 45 Then Exit Sub
-			PTfrom = GameTime : PTwait = Array(245, 430, 485)(PTn) + 5 * ((PTtry - 1) Mod 8) : PTTo "flip", 0
+			PTfrom = GameTime : PTwait = Array(245, 430, 0)(PTn) + 5 * ((PTtry - 1) Mod 8) : PTTo "flip", 0
 		Case "flip"
 			If GameTime - PTfrom < PTwait Then Exit Sub
+			If PTn = 2 And PTb.Y < 765 + 2 * ((PTtry - 1) Mod 6) Then Exit Sub       'the loop goes in from one spot on the flipper only
+			PTwait = GameTime - PTfrom
 			RightFlip True : PTTo "see", 0
 		Case "see"
 			If SkillOn And GameTime - PTfrom < 1600 And PTb.Y < 1600 Then Exit Sub

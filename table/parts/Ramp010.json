@@ -10,8 +10,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 808.387451171875,
-        "y": 576.5469970703125
+        "x": 806.3,
+        "y": 581.5
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 826.447021484375,
-        "y": 527.3749389648438
+        "x": 815.3,
+        "y": 557.9
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,8 @@
     },
     {
       "center": {
-        "x": 819.6261596679688,
-        "y": 469.9021911621094
+        "x": 822.3,
+        "y": 533.7
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -49,8 +49,8 @@
     },
     {
       "center": {
-        "x": 798.072021484375,
-        "y": 428.67132568359375
+        "x": 824.6,
+        "y": 508.6
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -62,8 +62,73 @@
     },
     {
       "center": {
-        "x": 741.151123046875,
-        "y": 396.04266357421875
+        "x": 821.7,
+        "y": 483.5
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 814.0,
+        "y": 459.5
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 800.8,
+        "y": 438.1
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 782.1,
+        "y": 421.3
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 760.3,
+        "y": 408.6
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 737.9,
+        "y": 397.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -92,10 +157,10 @@
   "reflection_enabled": true,
   "friction": 0.30000001192092896,
   "scatter": 0.0,
-  "visible": true,
+  "visible": false,
   "threshold": 2.0,
-  "type": 4,
-  "width_bottom": 75.0,
+  "type": 0,
+  "width_bottom": 60.0,
   "width_top": 60.0,
   "left_wall_height": 62.0,
   "right_wall_height": 62.0,
