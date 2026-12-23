@@ -21,6 +21,9 @@ Sub PT
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If PTstate = "right" Or PTstate = "left" Or PTstate = "race" Or PTstate = "racing" Or PTstate = "both" Or PTstate = "bothgo" Or PTstate = "dark" Then PTMove 437, 1250, 0      'parked, out of the magnet's way, until it goes
 	If GameTime < PTt Then Exit Sub
+	If (PTstate = "rightsaved" Or PTstate = "leftsaved" Or PTstate = "raced" Or PTstate = "bothsaved") And GameTime < PTt + 8000 Then      'a busy computer launches late. A ball moved before that is shot out of the outlane
+		If PTLive.X > 860 Or (PTLive.X > 700 And PTLive.Y > 1700) Then Exit Sub
+	End If
 	SetPlayerState "lamp", 0.5
 	Select Case PTstate
 		Case "start" : PTTo "plunge", 1200
