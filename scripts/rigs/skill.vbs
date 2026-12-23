@@ -45,7 +45,10 @@ Sub PT
 			i = GetPlayerState("score") : Shot_LeftRamp : PTCheck GetPlayerState("score") < i + PTS_SKILL, "a ramp after that is no skill shot"
 			PTTo "shoot", 0
 		Case "shoot"             'the ore cart, the ramp, the loop
-			RightFlip False : PTPut 450, 1300, 0, 0 : PTtry = PTtry + 1 : PTTo "lane", 100
+			RightFlip False
+			If BallAtPlunger Then PTLive.VelY = -60 : PTTo "shoot", 1500 : Exit Sub       'the last one drained: never move a ball that rests at the plunger
+			Set PTb = PTLive : If PTb.Y > 1750 Then Exit Sub                               'on its way out: wait for the next one
+			PTPut 450, 1300, 0, 0 : PTtry = PTtry + 1 : PTTo "lane", 100
 		Case "lane"
 			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
 			SetPlayerState "gem_hits", -1000 : MessageQueue = "" : GameMessage "" : SkillOn = True : SkillFlash = 0 : ArrowsShow : PTpts = GetPlayerState("score")

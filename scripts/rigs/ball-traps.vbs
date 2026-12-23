@@ -1,9 +1,11 @@
 
-' Fires a spread of shots, some of them hopping, at the two places where a ball once got through the parts and stayed.
+' Fires a spread of shots, some of them hopping, at the two places where a ball once got through the parts and stayed,
+' and drops some onto the ledge along the left wall, where one got wedged between the wall and the lower band,
+' and sends hopping left orbit shots into the bend, where they jumped the guide.
 ' PT FAIL means a ball came to rest inside one of them.
 Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTq, PTz
 PTs = 0 : PTt = 1500 : PTn = 0 : PTi = 0 : PTbad = 0 : PTx = "" : PTq = 0 : PTz = 0
-Const PTshots = 144
+Const PTshots = 204
 Sub PTAim(x, y, tx, ty, speed, hop)
 	Dim d : d = Sqr((tx - x) ^ 2 + (ty - y) ^ 2)
 	PTb.X = x : PTb.Y = y : PTb.Z = 25 : PTb.VelX = speed * (tx - x) / d : PTb.VelY = speed * (ty - y) / d : PTb.VelZ = hop
@@ -13,6 +15,8 @@ Function PTInside(x, y)
 	PTInside = ""
 	If x > 28 And x < 115 And y > 1195 And y < 1372 Then PTInside = "lower left band"
 	If x > 95 And x < 300 And y > 505 And y < 757 Then PTInside = "hoist island"
+	If x < 60 And y > 850 And y < 1740 And PTInside = "" Then PTInside = "left ledge"
+	If x < 230 And y > 230 And y < 470 Then PTInside = "left orbit bend"
 	If Sqr((x - LiftKicker.X) ^ 2 + (y - LiftKicker.Y) ^ 2) < 20 Then PTInside = ""	'the lift, where a ball belongs
 End Function
 Sub PT
@@ -32,7 +36,7 @@ Sub PT
 		If w <> "" And Abs(PTb.VelX) + Abs(PTb.VelY) < 3 Then PTbad = PTbad + 1 : Debug.Print "PT FAIL shot " & PTn & " rests in the " & w & " at " & Round(PTb.X) & "," & Round(PTb.Y) & "," & Round(PTb.Z) & " maxZ " & Round(PTz) & " path" & PTx
 	End If
 	If PTn = PTshots Then Debug.Print "PT stuck " & PTbad & " of " & PTshots & " shots" : Debug.Print "PT DONE" : PTt = 1E9 : PTi = 1 : Exit Sub
-	PTn = PTn + 1 : k = PTn - 1 : PTi = 0 : PTx = "" : PTz = 0 : PTt = GameTime + 1300
+	PTn = PTn + 1 : k = PTn - 1 : PTi = 0 : PTx = "" : PTz = 0 : PTt = GameTime + 1300 - 700 * (k >= 144) - 600 * (k >= 168)
 	s = Array(14, 24, 36, 48)(k Mod 4) : h = Array(0, 10, 14)((k \ 4) Mod 3)
 	Select Case k \ 12
 		Case 0 : PTAim 131, 1450, 54, 1321, s, h
@@ -47,5 +51,7 @@ Sub PT
 		Case 9 : PTAim 145, 1010, 165, 755, s, h
 		Case 10 : PTAim 125, 900, 130, 690, s, h
 		Case 11 : PTAim 160, 1000, 120, 700, s, h
+		Case 12, 13 : PTb.X = 64 + (k Mod 6) * 12 : PTb.Y = 1030 + (k - 144) * 14 : PTb.Z = 190 : PTb.VelX = -14 : PTb.VelY = 4 : PTb.VelZ = 0
+		Case 14, 15, 16 : PTb.X = 62 + (k Mod 3) * 9 : PTb.Y = 640 : PTb.Z = 25 + (k Mod 4) * 4 : PTb.VelX = -2 : PTb.VelY = -Array(30, 42, 55)((k \ 3) Mod 3) : PTb.VelZ = Array(4, 7, 11, 15)((k - 168) \ 9)
 	End Select
 End Sub

@@ -379,9 +379,10 @@ Sub ShootAgainRest              'without ball save the light means: this player 
 End Sub
 Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : ShootAgainRest : End Function
 Sub SaveOver : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
-' Outlane saves. The right one is lit by lighting all four bolts of the Mana Well, the left one by hitting the striker and a wheel
-' of the ore cart, both since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
+' Outlane saves. The right one is lit by lighting all four bolts of the Mana Well, the left one by OUTLANE_HITS hits on the
+' striker since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
 ' ball is saved, unless another ball save takes it first (it stays lit then). Their small diamond inserts show which ones are lit.
+Const OUTLANE_HITS = 3
 Const OUTLANE_SAVE_MS = 4000    'from the outlane switch: time enough for the ball to reach the drain
 Const OUTLANE_ROLL_MS = 1500    'with the hidden second that every ball save has on top, more than any ball needs from there to the drain
 Const SAVE_COLOR = &HC8F0FF     'warm white
@@ -395,13 +396,11 @@ Sub OutlaneLight(side)          '"left" or "right"
 	SetPlayerState "save_" & side, 1 : OutlanesShow
 	GameMessageNext UCase(side) & " OUTLANE SAVE"
 End Sub
-Sub OutlaneStep(what)           'the striker or the ore cart, towards the left outlane save
+Sub OutlaneStep                 'a hit on the striker, towards the left outlane save
 	If Not BallLive Or glf_gameTilted Or LodeOn Then Exit Sub
 	If CLng(GetPlayerState("save_left")) > 0 Then Exit Sub
-	SetPlayerState "save_" & what, 1
-	If CLng(GetPlayerState("save_striker")) > 0 And CLng(GetPlayerState("save_cart")) > 0 Then
-		SetPlayerState "save_striker", 0 : SetPlayerState "save_cart", 0 : OutlaneLight "left"
-	End If
+	If PlayerAdd("save_striker", 1) < OUTLANE_HITS Then Exit Sub
+	SetPlayerState "save_striker", 0 : OutlaneLight "left"
 End Sub
 Sub OutlaneRolled(side)
 	If Not GlfLoaded Or Not BallLive Or glf_gameTilted Or LodeOn Then Exit Sub
@@ -419,7 +418,12 @@ Dim OutlaneSpare : OutlaneSpare = ""
 Sub OutlaneUse(side) : SetPlayerState "save_" & side, 0 : OutlanesShow : End Sub
 Sub OutlaneSaved(name)          'name: the ball save that took a ball
 	If OutlaneSpare = "" Then Exit Sub
-	If name = "outlane" Then OutlaneUse OutlaneSpare Else DispatchPinEvent "vc_outlane_off", Null : RemoveDelay "ball_save_outlane_disable"
+	If name = "outlane" Then
+		OutlaneUse OutlaneSpare
+	Else
+		DispatchPinEvent "vc_outlane_off", Null
+		RemoveDelay "ball_save_outlane_disable"
+	End If
 	OutlaneSpare = ""
 End Sub
 Sub SaveForget(name)            'GLF does not say when a save is used up, and its old timer could end the next one
@@ -697,7 +701,11 @@ Sub SpireKicker_Hit
 	SpireKicker.TimerEnabled = 0
 	SpireKicker.TimerEnabled = 1
 	HitScore PTS_SHOT
-	If WellCalls Then LodeStart Else ModeShot 6
+	If WellCalls Then
+		LodeStart
+	Else
+		ModeShot 6
+	End If
 End Sub
 
 Sub SpireKicker_Timer
@@ -1137,7 +1145,7 @@ Sub KickTarget_Slingshot
 	Zap StrikerF_Iron
 	CalloutOnce "VO_Coils", 3200, 450
 	KickSave
-	OutlaneStep "striker"
+	OutlaneStep
 	If LodeOn Then ModeShot 8
 	KTSetFace 12
 	KTStep = 0
@@ -1300,7 +1308,11 @@ Sub AnvilMagnetTimer_Timer
 		For Each b In GetBalls : MagnetSteer b : Next      'let go: not straight down the middle
 		Exit Sub
 	End If
-	If ManaBig Then MagnetPull = BigStrength : MagnetReach = BigRange Else MagnetPull = MagnetStrength : MagnetReach = MagnetRange
+	If ManaBig Then
+		MagnetPull = BigStrength : MagnetReach = BigRange
+	Else
+		MagnetPull = MagnetStrength : MagnetReach = MagnetRange
+	End If
 	For Each b In GetBalls
 		dx = b.X - AnvilMagnet.X : dy = b.Y - AnvilMagnet.Y
 		dist = Sqr(dx * dx + dy * dy)
@@ -1496,7 +1508,7 @@ Sub CalloutTick
 			If c(0) = "VO_Start" Then kind = 9 Else kind = 10
 			PlayClip kind, c(0), CLng(c(1)), CalloutVolume, 0
 			CalloutEnd = GameTime + CLng(c(2))
-			If c(0) = "VO_Story" And c(1) = "-1" Then SpiresFlash = GameTime + SPIRES_FLASH_MS
+			If c(0) = "VO_Story" And c(1) = "-1" Then SpiresFlash = GameTime + SPIRES_WAIT_MS + SPIRES_FLASH_MS
 		End If
 	End If
 	If GameTime < CalloutEnd Or ShowAt > 0 Then to_ = CALLOUT_DUCK Else to_ = 1
@@ -2440,7 +2452,12 @@ Sub ModeHit(shot)
 			SetPlayerState "prog2", n + 1
 			ModePay 1
 	End Select
-	If ModePart >= 1 Then ModeDone Else ModeShow : MidMode
+	If ModePart >= 1 Then
+		ModeDone
+	Else
+		ModeShow
+		MidMode
+	End If
 End Sub
 
 Sub ModePay(times)
@@ -2533,11 +2550,13 @@ Sub LoopTick : If LoopN > 0 And (GameTime > LoopUntil Or RunOn) Then LoopN = 0
 End Sub
 
 Const SPIRES_FLASH_MS = 3000     'all three spires, with the first piece of the story (CalloutTick)
+Const SPIRES_WAIT_MS = 1000      'from the start of the callout until it gets to "these crystals"
 Dim SpiresFlash : SpiresFlash = 0       'until when, 0 = not now
 Sub SpiresTick
 	Dim v, n : v = Abs(GameTime Mod 300 < 150)
 	If GameTime >= SpiresFlash Or ShowAt > 0 Or ModeNow >= 0 Or LodeOn Then SpiresFlash = 0 : v = 1
 	If ShowAt > 0 Or LodeOn Then Exit Sub           'they have the spires now
+	If SpiresFlash > GameTime + SPIRES_FLASH_MS Then Exit Sub
 	For Each n In ModeSpires : SpireLevel n, v : Next
 	If v = 1 And ModeNow >= 0 Then ModeShow
 End Sub
@@ -3155,7 +3174,11 @@ Sub LodePaint
 	If PowerOff Then Exit Sub                                   'PowerDown has the rest: it is going dark
 	everything = (LodeStage >= 4)
 	For i = 0 To 17 : CartLights(i).State = Abs(everything And (k + i) Mod 3 = 0) : Next
-	If everything Then BonusShow Else SetLights BonusLights, 0
+	If everything Then
+		BonusShow
+	Else
+		SetLights BonusLights, 0
+	End If
 	SetLights LaneLights, 0 : SetLights DigLights, 0 : SetLights MinerLights, 0 : LampDark.State = 0
 	lit = LodeLit(11)
 	For i = 0 To 3 : ManaLights(i).State = Abs(lit And (k Mod 4) <> i) : Next
@@ -4008,7 +4031,6 @@ Sub OreHit(i)                   'i: 0 = the left wheel, 1 = the right one
 	If Not RunOn Then GemShot 7 + i
 	If Not GlfLoaded Then Exit Sub
 	If Not BallLive Or glf_gameTilted Then Exit Sub
-	OutlaneStep "cart"
 	If LodeOn Then ModeShot 9 + i : HitScore PTS_TARGET : Exit Sub
 	If Not OreLoaded Or ShowAt > 0 Or OreState > 0 Then
 		HitScore PTS_TARGET
@@ -4026,7 +4048,11 @@ Sub OreHit(i)                   'i: 0 = the left wheel, 1 = the right one
 		If Not RunOn Then SetPlayerState "ore", 0
 		OreState = 1 : OreTime = GameTime : OreTimer.Enabled = True
 		OreShow
-		If RunOn Then RunHit Else ModeShot 9 + i
+		If RunOn Then
+			RunHit
+		Else
+			ModeShot 9 + i
+		End If
 	End If
 End Sub
 
@@ -4068,7 +4094,11 @@ Sub OreLoad                     'what this player has hit of the load, if there 
 End Sub
 
 Sub OreHalf(i, lit)
-	If lit Then OreGlows(i).State = 1 : CrystalLevel OreCrystals(i), ORE_LIT Else OreGlows(i).State = 0 : CrystalLevel OreCrystals(i), ORE_DARK
+	If lit Then
+		OreGlows(i).State = 1 : CrystalLevel OreCrystals(i), ORE_LIT
+	Else
+		OreGlows(i).State = 0 : CrystalLevel OreCrystals(i), ORE_DARK
+	End If
 End Sub
 
 Sub OreShow

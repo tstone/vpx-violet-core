@@ -43,7 +43,7 @@ An arrow that means more than one thing takes turns between the colors.
 - **Extra balls:** one for the first cart you ship, and one for the second crystal you finish. Each comes once per game.
 - **Outlane saves:** a lit diamond in an outlane saves the next ball that goes down that outlane, and then goes dark. It stays lit
   from ball to ball until it is used, and a ball save that is on anyway goes first. The right one is lit by lighting all four
-  bolts of the Mana Well. The left one is lit by hitting the striker and either wheel of the ore cart, in any order.
+  bolts of the Mana Well. The left one is lit by 3 hits on the striker. They count from ball to ball.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
 
 ## Skill shots
@@ -279,8 +279,8 @@ It goes on for as long as you keep looping. After 4 seconds without a ramp it st
 
 ## Ore cart
 
-The two front wheels of the mine cart on the upper playfield are targets. Most of the time they are just that: they can have a gem to collect,
-and a hit on either one, together with a hit on the striker, lights the left outlane save. The cart does not tip.
+The two front wheels of the mine cart on the upper playfield are targets. Most of the time they are just that, and can have
+a gem to collect. The cart does not tip.
 
 It tips only at the end of a cart run and of the center crystal's mode:
 

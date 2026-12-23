@@ -203,7 +203,31 @@ def companions(to):
     shutil.copytree(DMD, to / "dmd")
     return [Path(shutil.copy2(GLF, to)), *sorted((to / "dmd").iterdir())]
 
+def check_script(path):
+    """Compiles a script with Windows' own VBScript, without running it. That one is stricter than the script engine of some VPX versions:
+    a line that only those take would stop the whole table for everybody else."""
+    cscript = shutil.which("cscript")
+    if not cscript:
+        print("the script was not checked: that needs the cscript of Windows")
+        return
+    text = path.read_text(encoding="utf-8-sig")
+    # it compiles everything first and then quits at the first line. Option Explicit has to come before that; the line numbers stay the same
+    text, found = re.subn(r"^Option Explicit[ \t]*$", "Option Explicit : WScript.Quit", text, count=1, flags=re.M | re.I)
+    copy = WORK / "check.vbs"
+    WORK.mkdir(exist_ok=True)
+    copy.write_text(text if found else "WScript.Quit : " + text, encoding="utf-16", newline="\r\n")
+    r = subprocess.run([cscript, "//nologo", str(copy)], capture_output=True, text=True, errors="replace", timeout=60)
+    said = (r.stdout + r.stderr).strip()
+    if r.returncode or said:
+        where = re.search(r"\((\d+), (\d+)\) (.*)", said)
+        if not where:
+            raise Stop(f"the script check failed: {said}")
+        n = int(where[1])
+        raise Stop(f"{path.name}, line {n}, column {where[2]}: {where[3].strip()}\n  {text.splitlines()[n - 1].strip()}")
+
 def build(a):
+    for script in (TABLE / "script.vbs", GLF):
+        check_script(script)
     if BUILT.exists() and not a.force and (not BUILT_MARK.exists() or sha256(BUILT) != read(BUILT_MARK).strip()):
         raise Stop(f"{BUILT} has edits that are not in table/. Run unpack to keep them, or build --force to drop them.")
     source = TABLE
@@ -279,6 +303,7 @@ def test(a):
         raise Stop(f"script.vbs no longer has the line the ball tests hook into ({hook.decode()})")
     (table / "script.vbs").write_bytes(script.replace(hook, b"Cor.Update: PT: End Sub") + b"\r\n"
                                        + (rig.parent / "_start.vbs").read_bytes() + b"\r\n" + rig.read_bytes())
+    check_script(table / "script.vbs")
     vpx, log = WORK / "test.vpx", WORK / "prefs" / "vpinball.log"
     convert(table, vpx)
     companions(WORK)

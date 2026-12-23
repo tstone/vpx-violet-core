@@ -1,5 +1,5 @@
 {
-  "$type": "rubber",
+  "$type": "surface",
   "timer_enabled": false,
   "timer_interval": 100,
   "ui_locked": false,
@@ -10,8 +10,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 377.8717041015625,
-        "y": 808.5364379882813
+        "x": 25.001642845452594,
+        "y": 560.1281630039628
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 378.5613708496094,
-        "y": 812.8141479492188
+        "x": 24.030581326631907,
+        "y": 520.4478423696257
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,8 @@
     },
     {
       "center": {
-        "x": 377.0777893066406,
-        "y": 816.8851928710938
+        "x": 33.43384375364064,
+        "y": 485.9627918285474
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -49,8 +49,8 @@
     },
     {
       "center": {
-        "x": 373.7975158691406,
-        "y": 819.7161254882813
+        "x": 54.32598277686256,
+        "y": 452.6085994863347
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -62,8 +62,8 @@
     },
     {
       "center": {
-        "x": 369.55328369140625,
-        "y": 820.58837890625
+        "x": 83.79075088725476,
+        "y": 431.51455483169906
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -75,8 +75,8 @@
     },
     {
       "center": {
-        "x": 365.4224548339844,
-        "y": 819.280517578125
+        "x": 124.01941932430908,
+        "y": 418.0970966215454
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -88,8 +88,8 @@
     },
     {
       "center": {
-        "x": 362.45361328125,
-        "y": 816.12451171875
+        "x": 171.497518595105,
+        "y": 414.0248140489501
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -101,8 +101,8 @@
     },
     {
       "center": {
-        "x": 301.78839111328125,
-        "y": 705.12939453125
+        "x": 217.34188369981433,
+        "y": 427.5823557480775
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -114,8 +114,8 @@
     },
     {
       "center": {
-        "x": 301.55206298828125,
-        "y": 704.6639404296875
+        "x": 257.11122062787683,
+        "y": 459.08588372621944
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -127,8 +127,8 @@
     },
     {
       "center": {
-        "x": 301.3443908691406,
-        "y": 704.1849975585938
+        "x": 262.0891736324798,
+        "y": 452.8232976881706
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -140,8 +140,8 @@
     },
     {
       "center": {
-        "x": 301.1661682128906,
-        "y": 703.6943359375
+        "x": 221.08889761951727,
+        "y": 420.5141249450015
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -153,8 +153,8 @@
     },
     {
       "center": {
-        "x": 301.0180358886719,
-        "y": 703.1937255859375
+        "x": 172.29354834727297,
+        "y": 406.06451652727014
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -166,8 +166,8 @@
     },
     {
       "center": {
-        "x": 300.9005432128906,
-        "y": 702.6851196289063
+        "x": 122.4504902432036,
+        "y": 410.252451216018
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -179,8 +179,8 @@
     },
     {
       "center": {
-        "x": 300.81414794921875,
-        "y": 702.1702880859375
+        "x": 80.25595230686237,
+        "y": 424.3378425624175
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -192,8 +192,8 @@
     },
     {
       "center": {
-        "x": 295.4793395996094,
-        "y": 663.1654052734375
+        "x": 48.447555219842656,
+        "y": 447.18235866447014
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -205,8 +205,8 @@
     },
     {
       "center": {
-        "x": 295.8958740234375,
-        "y": 659.1219482421875
+        "x": 26.127993759465667,
+        "y": 482.70325875422316
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -218,8 +218,8 @@
     },
     {
       "center": {
-        "x": 298.1228942871094,
-        "y": 655.7214965820313
+        "x": 16.079511449242958,
+        "y": 519.564390161027
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -231,47 +231,8 @@
     },
     {
       "center": {
-        "x": 301.66290283203125,
-        "y": 653.7236328125
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": false,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 305.7250061035156,
-        "y": 653.5747680664063
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": false,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 309.4017333984375,
-        "y": 655.30810546875
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": false,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 311.8717041015625,
-        "y": 658.5364379882813
+        "x": 17.00427139817674,
+        "y": 560.3332238103031
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -283,23 +244,31 @@
     }
   ],
   "collidable": true,
-  "elasticity": 0.5,
-  "elasticity_falloff": 0.12999999523162842,
-  "show_in_editor": false,
-  "static_rendering": true,
+  "disable_lighting_below": 0.0,
+  "disable_lighting_top": 0.0,
+  "droppable": false,
+  "ui_show_texture": false,
+  "elasticity": 0.3,
+  "elasticity_falloff": 0.0,
+  "flipbook": false,
+  "height_bottom": 0.0,
   "hitEvent": false,
-  "hit_height": 25.0,
-  "height_top": 25.0,
+  "height_top": 49.0,
   "image": "",
+  "is_bottom_solid": true,
   "physics_material": "",
-  "material": "Rubber Cobalt",
   "overwrite_physics": true,
-  "reflection_enabled": true,
-  "friction": 0.8999999761581421,
-  "rot_x": 0.0,
-  "rot_y": 0.0,
-  "rot_z": 0.0,
-  "scatter": 5.0,
-  "visible": true,
-  "thickness": 8
+  "reflection_enabled": false,
+  "side_material": "",
+  "side_image": "",
+  "slingshot_animation": false,
+  "slingshot_force": 80.0,
+  "sling_shot_material": "",
+  "slingshot_threshold": 0.0,
+  "side_visible": false,
+  "threshold": 2.0,
+  "top_material": "",
+  "visible": false,
+  "friction": 0.1,
+  "scatter": 0.0
 }

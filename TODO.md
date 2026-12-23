@@ -1,5 +1,4 @@
 - Crystal modes: design the new single mode for each crystal (6 to 8 shots, with a time limit) and how each one qualifies. Until then they use the tier 1 modes
-- Left inlane ore chute drop
 - Remodel helix ramp + drop as vacuum formed
 - Gem grab/dash music
 - Default music should change based on number of modes completed, growing in intensity

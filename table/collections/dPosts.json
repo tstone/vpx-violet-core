@@ -10,7 +10,8 @@
     "Pin4",
     "TubePostR_Rubber",
     "TubePostL_Rubber",
-    "LanePostL_Rubber"
+    "LanePostL_Rubber",
+    "HoistPost_Rubber"
   ],
   "fire_events": true,
   "stop_single_events": false,
