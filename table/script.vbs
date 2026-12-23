@@ -816,9 +816,7 @@ Sub LiftKicker_Hit
 	LiftBall = ActiveBall.ID
 	LiftState = 1
 	LiftTime = GameTime
-	If Not again Then HitScore PTS_SHOT
-	GemShot 1
-	If Not again Then ModeShot 1
+	If Not again Then HitScore PTS_SHOT : GemShot 1 : ModeShot 1       'a full cart must not take a ball that drops back right after it has started the crystal
 	PlaySoundAt "target", LiftKicker
 	LiftKicker.TimerInterval = 10
 	LiftKicker.TimerEnabled = 1
@@ -1951,9 +1949,14 @@ Sub CartsShot(shot)             'a large arrow: the hoist starts the run of a fu
 		Exit Sub
 	End If
 	If shot <> 1 Or Not HoistOpen Then Exit Sub
+	If CrystalAtHoist Then Exit Sub  'the crystal goes first (ModeShot starts it), and the cart waits for the next shot
 	c = HoistCart
 	If c >= 0 Then RunBegin c
 End Sub
+
+' The left crystal starts at the hoist too. If a full cart always went first, a player who keeps filling carts in the gem rush would never
+' get to a crystal: the rush fills the next cart before it is over.
+Function CrystalAtHoist : CrystalAtHoist = (ModesOn And ModeReady And NextCrystal = 0 And ModeMayStart) : End Function
 
 Sub CartShip(c)
 	SetPlayerState "cart" & c, 0 : SetPlayerState "travel" & c, 0

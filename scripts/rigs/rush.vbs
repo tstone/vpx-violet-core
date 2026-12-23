@@ -1,5 +1,6 @@
 ' The cart run with a ball: the hoist holds the ball for its light show in the dark while a crystal mode pauses, only the ore cart is lit,
-' and one hit on a wheel ships the cart and starts the gem rush, a multiball with two balls. Then a run that a drain ends.
+' and one hit on a wheel ships the cart and starts the gem rush, a multiball with two balls. Then a crystal that waits at the hoist
+' together with a full cart goes first, and a run that a drain ends.
 Dim PTstate, PTt, PTbad, PTb, PTpts, PTfirst, PTdark, PTholding, PTkeep, PTflare, PTlow, PThigh
 PTflare = False
 PTstate = "plunge" : PTt = 0 : PTbad = 0 : PTdark = 1 : PTholding = False
@@ -101,7 +102,11 @@ Sub PT
 		Case "one"
 			If RushOn And GameTime < PTt + 8000 Then Exit Sub
 			PTCheck Not RushOn And glf_BIP = 1 And CartShows = 0, "one ball left: the gem rush is over"
-			ShowMs = 0 : GemShot 1
+			ShowMs = 0 : ModesOn = True : SetPlayerState "mode_ready", 1 : ArrowsShow
+			PTCheck ShotHoist.State = 2 And ArrowOne(1) = BLUE And ArrowThree(1) = GemColors(1), "a crystal and a full cart both wait at the hoist: it flashes for both"
+			GemShot 1 : ModeShot 1 : PTCheck ModeNow = 0 And Not RunOn And CartFull(1), "the crystal goes first, and the cart waits: mode " & ModeNow & ", run " & RunOn
+			GemShot 1 : ModeShot 1 : PTCheck RunOn And RunMode = 0, "the next shot at the hoist starts the run, and the crystal waits for it"
+			RunStop : ModesOn = False : GemShot 1
 			PTCheck RunOn And RunCart = 1 And RunLast, "the purple run starts, with only the ore cart to hit"
 			PTholding = False : PTDrain PTkeep : PTTo "drained", 1000
 		Case "drained"

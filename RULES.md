@@ -81,6 +81,7 @@ left to right: you always start the left one first, then the center one, then th
 - Every crystal has one mode. A crystal that is done does not flash.
 - The score display does not explain any of this. The arrows and the spires show where you are.
 - White arrows you have hit, and a start that is ready, carry over to your next ball.
+- White arrows count during a gem rush too. A start they make ready flashes when the rush is over.
 - When the lantern is empty, or a cart run or a multiball is on, the starts don't flash and nothing starts.
 
 **During a mode**
@@ -183,6 +184,7 @@ Every gem you collect goes into the cart of its color and pays 1,000,000. A gem 
 
 **A full cart** flashes fast. The hoist (the mine head) flashes in its color: shoot it to start the
 cart's **run**. With more than one full cart, the one that filled first goes first. The hoist waits while a multiball runs.
+If the left crystal is ready as well, the hoist flashes for both, and the crystal goes first: the next shot at the hoist starts the run.
 
 ## Cart run
 
