@@ -312,7 +312,33 @@ Function OnTroughEject(args)
 End Function
 Function OnDrain(args)
 	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
-	OnDrain = args(1)
+	OnDrain = DrainChecked(args(1))
+End Function
+' GLF ends the ball when its count of balls in play (glf_BIP) reaches 0. Every drain checks that count against the balls that are
+' really out there, and a drain while no ball is in play is not passed on. DrainFixes: how often the count was put right.
+Dim DrainFixes, CountStuck : DrainFixes = 0 : CountStuck = 0
+Sub CountWatch                  'ten times a second. GLF waits for a ball, but all are in the trough and none comes: the count is too high, and the ball is over
+	If Not glf_gameStarted Or glf_gameTilted Or glf_BIP <= 0 Or swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver < tnob Then CountStuck = 0 : Exit Sub
+	If CountStuck = 0 Then CountStuck = GameTime + COUNT_STUCK_MS : Exit Sub
+	If GameTime < CountStuck Then Exit Sub
+	CountStuck = 0 : DrainFixes = DrainFixes + 1
+	Debug.Print "VC count: GLF had " & glf_BIP & " ball(s) in play, but all are in the trough: the ball is over"
+	glf_BIP = 1 : DispatchRelayPinEvent "ball_drain", 1
+End Sub
+Const COUNT_STUCK_MS = 6000     'a ball that is on its way out of the trough takes a second or two
+Function DrainChecked(balls)
+	Dim b, out
+	DrainChecked = balls
+	If Not glf_gameStarted Or glf_gameTilted Then Exit Function         'a tilt collects the balls itself
+	If glf_BIP <= 0 Then Debug.Print "VC drain with no ball in play: not passed on" : DrainChecked = 0 : Exit Function
+	out = 0
+	For Each b In GetBalls
+		If b.ID <> NewtonBall.ID And b.ID <> CaptiveBall.ID And (b.Y < 1800 Or b.X > 872) Then out = out + 1
+	Next
+	If glf_BIP > out Then Exit Function
+	DrainFixes = DrainFixes + 1
+	Debug.Print "VC drain: GLF had " & glf_BIP & " ball(s) in play, but " & out & " more are out there besides this one: now " & (out + 1)
+	glf_BIP = out + 1
 End Function
 Function OnBallStarted(args) : PowerOn : If LodeOver Then LodeRestore
 	 CoilsOff 0 : Served = False : MusicRest = False : NewBall
@@ -349,8 +375,8 @@ Function OnSaveLight(args)      'Shoot Again flashes as long as ball save is on
 	End If
 End Function
 ' The first KICK_SAVES hits on the kicking target give a short ball save. One that comes while there is a longer one anyway does not use any up.
-Dim SaveUntil, KickSaveEnd      'SaveUntil: until when Shoot Again flashes. KickSaveEnd: until when the kicker's save is on
-SaveUntil = 0 : KickSaveEnd = 0
+Dim SaveUntil, KickSaveEnd, MultiSaveUntil      'SaveUntil: until when Shoot Again flashes. KickSaveEnd: until when the kicker's save is on. MultiSaveUntil: the same for a multiball's
+SaveUntil = 0 : KickSaveEnd = 0 : MultiSaveUntil = 0
 Sub KickSave
 	If Not GlfLoaded Or BallSaveSeconds = 0 Then Exit Sub
 	If Not BallLive Or LodeOn Then Exit Sub
@@ -366,19 +392,20 @@ Function OnKickSave(args)
 End Function
 Function OnMinerSave(args)
 	ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
-	SaveUntil = GameTime + MINER_SAVE_MS
+	SaveUntil = GameTime + MINER_SAVE_MS : MultiSaveUntil = SaveUntil
 End Function
 Function OnLodeSave(args)
 	ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
-	SaveUntil = GameTime + LodeSaveMs
+	SaveUntil = GameTime + LodeSaveMs : MultiSaveUntil = SaveUntil
 End Function
 Function OnSaveHurry(args) : If ShootAgain.State = 2 Then ShootAgain.BlinkInterval = 100
 End Function
 Sub ShootAgainRest              'without ball save the light means: this player has an extra ball
 	ShootAgain.State = Abs(CLng(GetPlayerState("extra_balls")) > 0)
 End Sub
-Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : ShootAgainRest : End Function
-Sub SaveOver : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
+Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : If GameTime >= SaveUntil Then ShootAgainRest
+End Function
+Sub SaveOver : MultiSaveUntil = 0 : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
 ' Outlane saves. The right one is lit by lighting all four bolts of the Mana Well, the left one by OUTLANE_HITS hits on the
 ' striker since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
 ' ball is saved, unless another ball save takes it first (it stays lit then). Their small diamond inserts show which ones are lit.
@@ -405,6 +432,7 @@ End Sub
 Sub OutlaneRolled(side)
 	If Not GlfLoaded Or Not BallLive Or glf_gameTilted Or LodeOn Then Exit Sub
 	If CLng(GetPlayerState("save_" & side)) = 0 Then Exit Sub
+	If GameTime < OutlaneOnUntil Then Exit Sub        'the outlane save is on already and takes one ball: this insert stays lit
 	OutlaneSpare = ""
 	If SaveUntil > GameTime + OUTLANE_ROLL_MS Then Exit Sub       'another ball save is on for long enough
 	If SaveUntil > GameTime Or GameTime < KickSaveEnd Then
@@ -412,23 +440,25 @@ Sub OutlaneRolled(side)
 	Else
 		OutlaneUse side
 	End If
+	OutlaneOnUntil = GameTime + OUTLANE_SAVE_MS
 	DispatchPinEvent "vc_outlane_save", Null
 End Sub
-Dim OutlaneSpare : OutlaneSpare = ""
+Dim OutlaneSpare, OutlaneOnUntil : OutlaneSpare = "" : OutlaneOnUntil = 0      'OutlaneOnUntil: until when the outlane save is on
 Sub OutlaneUse(side) : SetPlayerState "save_" & side, 0 : OutlanesShow : End Sub
 Sub OutlaneSaved(name)          'name: the ball save that took a ball
 	If OutlaneSpare = "" Then Exit Sub
 	If name = "outlane" Then
 		OutlaneUse OutlaneSpare
 	Else
-		DispatchPinEvent "vc_outlane_off", Null
+		DispatchPinEvent "vc_outlane_off", Null : OutlaneOnUntil = 0
 		RemoveDelay "ball_save_outlane_disable"
 	End If
 	OutlaneSpare = ""
 End Sub
 Sub SaveForget(name)            'GLF does not say when a save is used up, and its old timer could end the next one
-	SaveUntil = 0
+	SaveUntil = 0 : If MultiSaveUntil > GameTime Then SaveUntil = MultiSaveUntil      'a multiball's ball save goes on
 	If name = "kicker" Then KickSaveEnd = 0
+	If name = "outlane" Then OutlaneOnUntil = 0
 	RemoveDelay "ball_save_" & name & "_disable" : RemoveDelay "ball_save_" & name & "_grace_period" : RemoveDelay "ball_save_" & name & "_hurry_up_time"
 End Sub
 
@@ -559,7 +589,7 @@ End Sub
 Function ScoreString(n) : ScoreString = FormatNumber(n, 0, -1, 0, -1) : End Function
 
 Sub ScoreTimer_Timer
-	If GlfLoaded Then RushTick : EndTick
+	If GlfLoaded Then RushTick : EndTick : CountWatch
 	Dim playing, player, ball, cart, have, message, count, scores(3), i, t
 	If GameTime > MessageEnd Then
 		MessageText = ""

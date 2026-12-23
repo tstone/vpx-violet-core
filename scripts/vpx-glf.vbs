@@ -4374,6 +4374,7 @@ Class BallSave
     Private m_auto_launch
     Private m_balls_to_save
     Private m_saving_balls
+    Private m_queued_balls
     Private m_enabled
     Private m_timer_started
     Private m_tick
@@ -4419,6 +4420,7 @@ Class BallSave
 	    m_auto_launch = False
 	    m_balls_to_save = 1
         m_enabled = False
+        m_queued_balls = 0
         m_timer_started = False
         m_debug = False
         Set m_base_device = (new GlfBaseModeDevice)(mode, "ball_save", Me)
@@ -4434,6 +4436,8 @@ Class BallSave
 
     Public Sub Deactivate()
         Disable()
+        m_queued_balls = 0 ' VC: balls still owed go with the mode
+        RemoveDelay m_name&"_queued_release"
         Dim evt
         For Each evt in m_timer_start_events.Keys
             RemovePinEventListener m_timer_start_events(evt).EventName, m_name & "_timer_start"
@@ -4465,7 +4469,7 @@ Class BallSave
         m_timer_started = False
         Log "Disabling..."
         RemovePinEventListener GLF_BALL_DRAIN, m_name & "_ball_drain"
-        RemoveDelay "_ball_save_"&m_name&"_disable"
+        RemoveDelay m_name&"_disable" ' VC: was "_ball_save_"&m_name&"_disable", which is not the name TimerStart uses
         RemoveDelay m_name&"_grace_period"
         RemoveDelay m_name&"_hurry_up_time"
             
@@ -4478,12 +4482,18 @@ Class BallSave
             End If
             Log "Ball(s) drained while active. Requesting new one(s). Auto launch: "& m_auto_launch
             DispatchPinEvent m_name&"_saving_ball", Null
+            m_queued_balls = m_queued_balls + 1 ' VC: one delay per ball save, so count what it owes
             SetDelay m_name&"_queued_release", "BallSaveEventHandler" , Array(Array("queue_release", Me),Null), 1000
             If m_saving_balls = 0 Then
                 Disable()
             End If
         End If
     End Sub
+
+    Public Function ReleaseQueuedBall()
+        If m_queued_balls > 0 Then m_queued_balls = m_queued_balls - 1
+        ReleaseQueuedBall = m_queued_balls
+    End Function
 
     Public Sub TimerStart
         'Start the timer.
@@ -4616,6 +4626,9 @@ Function BallSaveEventHandler(args)
                 Glf_ReleaseBall(Null)
                 If ballSave.AutoLaunch = True Then
                     SetDelay ballSave.Name&"_auto_launch", "BallSaveEventHandler" , Array(Array("auto_launch", ballSave),Null), 500
+                End If
+                If ballSave.ReleaseQueuedBall() > 0 Then ' VC: it owes another ball
+                    SetDelay ballSave.Name&"_queued_release", "BallSaveEventHandler" , Array(Array("queue_release", ballSave), Null), 1000
                 End If
             Else
                 SetDelay ballSave.Name&"_queued_release", "BallSaveEventHandler" , Array(Array("queue_release", ballSave), Null), 1000
@@ -7948,6 +7961,7 @@ Class GlfMultiballs
         m_enabled = False
         m_balls_added_live = 0
         m_balls_live_target = 0
+        m_queued_balls = 0 ' VC
         m_shoot_again_enabled = False
         StopMultiball()
         Dim evt
@@ -8107,6 +8121,7 @@ Class GlfMultiballs
         
         If balls_to_save <= 0 Then
             BallDrainShootAgain = balls
+            Exit Function ' VC: without this it sent a ball back and counted the drain as well
         End If
 
         If balls_to_save > balls Then
@@ -17718,6 +17733,7 @@ Function Glf_ReleaseBall(args)
             kwargs.Add "new_ball", True
         End If
     End If
+    glf_plunger.AddIncomingBalls = 1 ' VC: moved here from Glf_TroughReleaseBall, which runs a frame later
     DispatchQueuePinEvent "balldevice_trough_ball_eject_attempt", kwargs
 End Function
 
@@ -17743,7 +17759,6 @@ Function Glf_TroughReleaseBall(args)
         End If
     End If
     Glf_WriteDebugLog "Release Ball", "swTrough1: " & swTrough1.BallCntOver
-    glf_plunger.AddIncomingBalls = 1
     swTrough1.kick 90, 10
     DispatchPinEvent "trough_eject", Null
     Glf_WriteDebugLog "Release Ball", "Just Kicked"
