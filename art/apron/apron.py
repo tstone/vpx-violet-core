@@ -1,7 +1,7 @@
 # Makes the apron: a timber retaining wall on the left, a rock fall with crystals on the right, a board for each card
 # and the wooden cover over the plunger. Run it with Blender (5.3 or newer), from the root of the repo:
 #
-#   blender -b --factory-startup -P art/apron/apron.py            writes table/meshes/Apron_*.glb and table/images/Apron_*.png
+#   blender -b --factory-startup -P art/apron/apron.py            writes virtual/table/meshes/Apron_*.glb and virtual/table/images/Apron_*.png
 #   blender -b --factory-startup -P art/apron/apron.py -- draft   the same with small, quick pictures
 #
 # 1 Blender unit = 1 VPX unit. All positions below are table positions (x, y, height), turned into Blender's by W().
@@ -310,7 +310,7 @@ sc.render.engine = "CYCLES"; sc.cycles.samples = 4 if DRAFT else 24; sc.cycles.u
 def export(ob, name):
     ob.data.transform(Matrix.Scale(METRES, 4)); ob.name = name
     bpy.ops.object.select_all(action="DESELECT"); ob.hide_set(False); ob.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "table", "meshes", name + ".glb"), export_format="GLB", use_selection=True, export_yup=True, export_materials="NONE", export_animations=False, export_normals=True, export_texcoords=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "virtual", "table", "meshes", name + ".glb"), export_format="GLB", use_selection=True, export_yup=True, export_materials="NONE", export_animations=False, export_normals=True, export_texcoords=True)
 for g, size in (("Rock", 2048), ("Wood", 2048), ("Iron", 1024), ("Crystal", 512), ("Dark", 128)):
     if DRAFT: size //= 2
     ob = joined[g]; bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
@@ -326,7 +326,7 @@ for g, size in (("Rock", 2048), ("Wood", 2048), ("Iron", 1024), ("Crystal", 512)
         pm = nt.nodes.new("ShaderNodeMath"); pm.operation = "MULTIPLY"; L(gm.outputs[0], pm.inputs[0]); L(pl.outputs[0], pm.inputs[1])
         vm = nt.nodes.new("ShaderNodeVectorMath"); vm.operation = "SCALE"; L(src, vm.inputs[0]); L(pm.outputs[0], vm.inputs["Scale"]); L(vm.outputs[0], em.inputs[0])
     L(em.outputs[0], mo.inputs[0]); bpy.ops.object.bake(type="EMIT", margin=16, margin_type="EXTEND")
-    img.filepath_raw = os.path.join(ROOT, "table", "images", f"Apron_{g}.png"); img.file_format = "PNG"; img.save()
+    img.filepath_raw = os.path.join(ROOT, "virtual", "table", "images", f"Apron_{g}.png"); img.file_format = "PNG"; img.save()
 for g, ob in joined.items():
     for a in list(ob.data.color_attributes): ob.data.color_attributes.remove(a)
     ob.data.materials.clear()

@@ -1,8 +1,0 @@
-{
-  "$type": "sound",
-  "import_path": "popper_ball.wav",
-  "output_target": "playfield",
-  "volume_offset": 0,
-  "left_right_offset": 0,
-  "rear_front_offset": 0
-}

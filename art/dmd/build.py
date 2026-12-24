@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow", "font-fredoka-one"]
 # ///
-"""Makes the pictures and fonts of the full DMD panel in dmd/: uv run art/dmd/build.py [--mockup folder]
+"""Makes the pictures and fonts of the full DMD panel in virtual/dmd/: uv run art/dmd/build.py [--mockup folder]
 
 The panel is 1280x720. The script of the table writes the score and the messages on top of these pictures.
 The letters are Fredoka One (SIL Open Font License), with a bevel and a dark rim like the title.
@@ -13,7 +13,7 @@ from font_fredoka_one import FredokaOne
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW, OUT = ROOT / "art" / "raw", ROOT / "dmd"
+RAW, OUT = ROOT / "art" / "raw", ROOT / "virtual" / "dmd"
 W, H = 1280, 720
 TEXT = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:;!?'\"()+-/&%"
 

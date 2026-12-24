@@ -1,6 +1,6 @@
 """Paints the light of the three crystal spires from blue at the foot to a pinkish purple at the tips.
 
-Every spire has three lightmaps (Spire<n>_B_Lit, _M_Lit, _T_Lit in table/images), one for each of its lights. They were grey: the
+Every spire has three lightmaps (Spire<n>_B_Lit, _M_Lit, _T_Lit in virtual/table/images), one for each of its lights. They were grey: the
 script colored each band evenly, and the top band lights most of the crystal, so a spire looked one color. This finds the height of
 every texel on the spire's mesh and colors the lightmaps by that height. The script then lights the bands white (SpireColor).
 Running it again gives the same pictures: the brightness is read from the blue channel, which every color here has at full.
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 import glb
 
-TABLE = Path(__file__).resolve().parents[2] / "table"
+TABLE = Path(__file__).resolve().parents[2] / "virtual" / "table"
 STOPS = [(0.0, (20, 80, 255)), (0.5, (95, 70, 255)), (1.0, (205, 60, 255))]      # foot, middle, tips: blue to pinkish purple
 FOOT, TIPS = 30, 90                                 # percentiles of the heights the middle band and the top band light: blue there, and pink
 

@@ -2,7 +2,7 @@
 # what is there already, the tube of the captive ball on the left and the board wall on the right, so nothing new is in the ball's way.
 # Its shapes, wood and iron are the apron's (art/apron/apron.py). Run it with Blender (5.3 or newer), from the root of the repo:
 #
-#   blender -b --factory-startup -P art/props/scripts/shed.py       writes table/meshes/HoistShed_*.glb and table/images/HoistShed_*.png
+#   blender -b --factory-startup -P art/props/scripts/shed.py       writes virtual/table/meshes/HoistShed_*.glb and virtual/table/images/HoistShed_*.png
 #
 # 1 Blender unit = 1 VPX unit. L() takes positions along the lane: right of its middle, back from the front posts, height.
 import bpy, math, os, random

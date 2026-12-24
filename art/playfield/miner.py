@@ -1,6 +1,6 @@
 """The three small round inserts, clear with an RGB light below, behind the captive ball's arrow, which count towards the miner's multiball. The print (comp.py) takes their places from here.
 
-    uv run --with numpy --with pillow art/playfield/miner.py      makes their parts, meshes and pictures in table/ again
+    uv run --with numpy --with pillow art/playfield/miner.py      makes their parts, meshes and pictures in virtual/table/ again
 """
 import json, math
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 import gems
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE.parents[1] / "table"
+TABLE = HERE.parents[1] / "virtual" / "table"
 BEHIND, STEP = 57, 27                               # from the middle of the arrow to the nearest one, and from there to the next
 RADIUS, HALF, SIZE = 9, 30, 512                     # the picture covers 60 x 60 units
 

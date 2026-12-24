@@ -31,7 +31,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 
 ## Callouts
 
-Made for this table with the ElevenLabs voice generator, so they are not on Pixabay. The file names say what is said.
+Made for this table with the voice generator of [elevenlabs.io](https://elevenlabs.io), on its free plan (no commercial use), so they are not on Pixabay. The file names say what is said.
 
 | File | Used for |
 |---|---|

@@ -4,7 +4,7 @@
 #
 #   blender -b --factory-startup -P art/props/scripts/loop_ramp.py
 #
-# It writes table/meshes/LoopRamp.glb, LoopRamp_Ears.glb and LoopRamp_Screws.glb, and puts the invisible ramps that carry the ball, Ramp009
+# It writes virtual/table/meshes/LoopRamp.glb, LoopRamp_Flange.glb, LoopRamp_Ears.glb and LoopRamp_Screws.glb, and puts the invisible ramps that carry the ball, Ramp009
 # (uphill) and Ramp010 (level), on the same line. BallDropU_Stop, the ring that stops the ball over the hole, fits the round end as it is.
 import bpy, json, math, os
 import numpy as np
@@ -56,7 +56,7 @@ def out(name, V, F, UV=None):
     for p in me.polygons: p.use_smooth = name != "LoopRamp_Ears"
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
-    bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "table", "meshes", name + ".glb"), export_format="GLB", use_selection=True, export_yup=True,
+    bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "virtual", "table", "meshes", name + ".glb"), export_format="GLB", use_selection=True, export_yup=True,
                               export_materials="NONE", export_animations=False, export_normals=True, export_texcoords=True)
     print("MADE", name, len(V), len(F))
 
@@ -118,12 +118,37 @@ for s in (-1, 1):                                       # two flat ones hold the
     i = 4; p = c[i] + n[i] * s * (along(WIDTH, L[i]) - 13); disc(p[0], p[1], z[i] - .2, z[i] + .9, 4.2)
 out("LoopRamp_Ears", V, F, UV); out("LoopRamp_Screws", SV, SF)
 
+# ---- the clear flange that closes the hole between the ramp, the cave wall and the orbit guide, where balls fell in and stayed. Balls hit
+# this mesh itself (part LoopRamp_Flange). It starts at the ramp's wall and rises away from it, so a ball on it rolls into the ramp.
+# It stays under the two beams of the track (54 and up)
+def guide(y): return float(np.interp(y, (128, 191, 395), (576, 619, 644))) + 2
+V, F, UV = [], [], []
+rays, STEPS = [i for i in range(len(c)) if 24 <= L[i] <= 172], 5
+for skin in (0, -THICK):
+    for i in rays:
+        w = along(WIDTH, L[i]) + 2.4; far = w
+        while far < w + 90:
+            q = c[i] + n[i] * (far + 1)
+            if q[1] < 138 or q[0] < max(612, guide(q[1])): break
+            far += 1
+        h0 = min(z[i] + along(WALL[1], L[i]) * (.35 + .65 * min(1, L[i] / 46)) - 1.5, 48)
+        for k in range(STEPS + 1):
+            d = w + (far - w) * k / STEPS; q = c[i] + n[i] * d
+            V.append((q[0], q[1], min(h0 + .1 * (d - w), 52.5) + skin)); UV.append((.5, .5))
+m, k1 = len(rays), STEPS + 1
+for skin in (0, 1):
+    for i in range(m - 1):
+        for k in range(STEPS):
+            a = skin * m * k1 + i * k1 + k; f = (a, a + 1, a + k1 + 1, a + k1); F.append(f if skin else tuple(reversed(f)))
+out("LoopRamp_Flange", V, F, UV)
+
 # ---- the ramps that carry the ball. The walls of the climb stay low: the wireform behind the crystals (Ramp013) ends at height 65, right
-# above the start of this ramp, and its ball has to roll over the wall into it. With walls of 62 it stops there
-for name, points, new, wall in (("Ramp009", PATH[:CLIMB], dict(width_bottom=75.0, width_top=60.0), 40.0), ("Ramp010", PATH[CLIMB - 1:-1], dict(type=0, width_bottom=60.0, width_top=60.0), 62.0)):
-    path = os.path.join(ROOT, "table", "parts", name + ".json")
+# above the start of this ramp, and its ball has to roll over the wall into it. With walls of 62 it stops there. The outer wall (right) is low
+# enough that a ball on the flange rolls over it too
+for name, points, new, left, right in (("Ramp009", PATH[:CLIMB], dict(width_bottom=75.0, width_top=60.0), 40.0, 36.0), ("Ramp010", PATH[CLIMB - 1:-1], dict(type=0, width_bottom=60.0, width_top=60.0), 62.0, 62.0)):
+    path = os.path.join(ROOT, "virtual", "table", "parts", name + ".json")
     j = json.load(open(path, encoding="utf-8")); first = j["dragpoints"][0]
-    if name == "Ramp010": points = points[::-1]         # this one starts at the drop
+    if name == "Ramp010": points = [(808.6, 575.7)] + points[::-1][1:]        # this one starts at the drop
     j["dragpoints"] = [dict(first, center={"x": float(x), "y": float(y)}) for x, y in points]
-    j.update(visible=False, left_wall_height=wall, right_wall_height=wall, **new)
+    j.update(visible=False, left_wall_height=left, right_wall_height=right, **new)
     json.dump(j, open(path, "w", encoding="utf-8", newline="\n"), indent=2)

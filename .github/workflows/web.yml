@@ -36,7 +36,7 @@ jobs:
         run: gh release download $TAG --pattern 'Violet-Core-*.zip' --dir .work/release
 
       - name: Make the page
-        run: uv run scripts/vc.py web --table .work/release/Violet-Core-*.zip
+        run: uv run virtual/scripts/vc.py web --table .work/release/Violet-Core-*.zip
 
       - uses: actions/upload-pages-artifact@v5
         with:

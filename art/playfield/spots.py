@@ -4,7 +4,7 @@ replace (ShotCaptive, ShotWheelL, ShotWheelR). The scoop, the start of the cente
 only the main shots have arrows. The outlanes have the same small diamond, lit while their ball save is; the inlanes have no inserts. The kicker target has no insert: its light ShotKicker stays, hidden, for the script, and the print
 leaves it out (NONE). The print (comp.py) takes their places and shapes from here.
 
-    uv run --with numpy --with pillow art/playfield/spots.py      makes their parts, meshes and pictures in table/ again
+    uv run --with numpy --with pillow art/playfield/spots.py      makes their parts, meshes and pictures in virtual/table/ again
 """
 import json, math
 from pathlib import Path

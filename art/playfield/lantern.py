@@ -1,7 +1,7 @@
 """The lantern in the middle of the playfield: its print, and its inserts (glass, flame, TOO DARK beside it). The spinners charge it, so
 both spinner blades show a lantern, lit (Spinner_Lantern), and a round flame insert lies under each spinner and flashes as it turns.
 
-    uv run --with numpy --with pillow --with scipy art/playfield/lantern.py      makes art/props/lantern.png and its parts, meshes and pictures in table/ again
+    uv run --with numpy --with pillow --with scipy art/playfield/lantern.py      makes art/props/lantern.png and its parts, meshes and pictures in virtual/table/ again
 
 The lettering uses the font Impact, like the other inserts. The print (comp.py) takes the places from here.
 """
@@ -11,7 +11,7 @@ import numpy as np
 import gems
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE.parents[1] / "table"
+TABLE = HERE.parents[1] / "virtual" / "table"
 RAW, CUT = HERE.parent / "raw" / "set5" / "lantern.png", HERE.parent / "props" / "lantern.png"
 LEAN = 0                                            # degrees clockwise: it stands straight above the carts
 MIDDLE, TOP, HEIGHT = 437, 922, 310                 # where the lantern stands, in table units: the middle of its glass, its top, its height

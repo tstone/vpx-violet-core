@@ -1,13 +1,13 @@
 """The six gem inserts, one behind every large arrow. The print (comp.py) takes their outline from here.
 
-    uv run --with numpy --with pillow art/playfield/gems.py      makes their parts, meshes and pictures in table/ again
+    uv run --with numpy --with pillow art/playfield/gems.py      makes their parts, meshes and pictures in virtual/table/ again
 """
 import json, math, struct
 from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE.parents[1] / "table"
+TABLE = HERE.parents[1] / "virtual" / "table"
 BEHIND = 77                                                 # from the middle of the arrow to the middle of the gem
 OUTLINE = [(-11, 15), (11, 15), (19, 5), (0, -19), (-19, 5)]    # x to the right, y towards the arrow
 FACETS = [([(-11, 15), (11, 15), (8, 5), (-8, 5)], 1.0), ([(-19, 5), (-11, 15), (-8, 5)], .72), ([(19, 5), (11, 15), (8, 5)], .6),

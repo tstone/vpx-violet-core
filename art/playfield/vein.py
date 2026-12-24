@@ -4,7 +4,7 @@ crack, filled with clear resin, with the print over it. While it is dark there i
 It is lit by Vein1 (at the headframe) to Vein12 (at the well), one RGB light each. Their pictures fade into each other, so the light can
 run along the crack without steps. The shape follows the dark line of the crack in the print itself.
 
-    uv run --with numpy --with pillow --with scipy art/playfield/vein.py      makes their parts, meshes and pictures in table/ again
+    uv run --with numpy --with pillow --with scipy art/playfield/vein.py      makes their parts, meshes and pictures in virtual/table/ again
 """
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 import gems
 
-TABLE = Path(__file__).resolve().parents[2] / "table"
+TABLE = Path(__file__).resolve().parents[2] / "virtual" / "table"
 COUNT, FINE = 12, 3                                 # lights; picture dots per table unit
 # (points along the crack, how wide the slot is at each end). The first one is the crack, the others are cracks that branch off it and end
 CRACKS = [

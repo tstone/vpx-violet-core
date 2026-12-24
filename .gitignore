@@ -2,15 +2,15 @@
 /.work/
 /archive/
 
-# art render output (the print the table uses is table/images/Playfield_Art.jpg)
+# art render output (the print the table uses is virtual/table/images/Playfield_Art.jpg)
 /art/playfield/out/
 /art/playfield/*.html
 __pycache__/
 
 # VPX writes its picture cache next to whatever it opens
-/cache/
+/virtual/cache/
 
-# downloaded recordings: their license does not allow passing them on as they are. The clips made from them are in table/sounds
+# downloaded recordings: their license does not allow passing them on as they are. The clips made from them are in virtual/table/sounds
 /sounds/raw/
 
 # files Ableton Live makes for itself
@@ -28,4 +28,4 @@ __pycache__/
 *_glf.ini
 
 # your own VPX settings for the opened table folder
-/table.ini
+/virtual/table.ini

@@ -2,7 +2,7 @@
 # seen dropping through it into the left inlane. The spout and its gate at the front are only for looks: the ball goes out below them.
 # Its shapes, wood and iron are the apron's (art/apron/apron.py). Run it with Blender (5.3 or newer), from the root of the repo:
 #
-#   blender -b --factory-startup -P art/props/scripts/chute.py       writes table/meshes/OreChute_*.glb and table/images/OreChute_*.png
+#   blender -b --factory-startup -P art/props/scripts/chute.py       writes virtual/table/meshes/OreChute_*.glb and virtual/table/images/OreChute_*.png
 #
 # 1 Blender unit = 1 VPX unit. All positions are table positions (x, y, height), turned into Blender's by W().
 import bpy, math, os, random

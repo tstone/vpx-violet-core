@@ -1,6 +1,6 @@
 # Violet Core rules
 
-How the game plays, and what each light means. This file follows the table: when a rule changes in `table/script.vbs`, change it here too.
+How the game plays, and what each light means. This file follows the table: when a rule changes in `virtual/table/script.vbs`, change it here too.
 All points and times are first guesses and will be tuned.
 
 Parts marked **planned** are not in the table yet.

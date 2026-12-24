@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-TABLE = Path(__file__).resolve().parents[2] / "table"
+TABLE = Path(__file__).resolve().parents[2] / "virtual" / "table"
 NAMES = ["Bonus2X", "Bonus3X", "Bonus4X"]
 METRES = 0.00053975                                         # one table unit in a mesh file
 

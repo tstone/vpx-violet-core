@@ -2,7 +2,7 @@
 
 A gem mining adventure for [Visual Pinball X](https://github.com/vpinball/vpinball)
 
-![Violet Core with its backglass](docs/violet-core.png)
+![The Violet Core table with its score panel](docs/violet-core.png)
 
 **Status: in-development.** You can play a full game with 1 to 4 players, 3 balls, ball save and tilt, collect gems into three
 mine carts and ship them, play a stand-in mode for each of the three crystals, and end it with the Mother Lode, a finale at the
@@ -41,7 +41,18 @@ Press F12 during play to choose 3 or 5 balls and how easily the table tilts.
 
 The game logic is the [VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf) by mpcarr, under the MIT License.
 
+The physics are tuned by apophis, on the VPW physics code by nFozzy, rothbauerw,
+iaakki, Wrd1972, apophis and the VPW team.
+
 The score panel uses the typeface Fredoka One by Milena Brandao, under the SIL Open Font License.
+
+The callouts are made with [elevenlabs.io](https://elevenlabs.io), and the effects come from recordings on [Pixabay](https://pixabay.com),
+listed in [sounds/SOURCES.md](sounds/SOURCES.md).
+
+## License
+
+Play it, share it, change it and build it for yourself, but don't sell it, on its own or as part of something else (CC BY-NC-SA 4.0).
+The tools in `virtual/scripts/` and `virtual/web/` are MIT. Some sounds and pictures belong to others. [LICENSE.md](LICENSE.md) has the details.
 
 ## Work on it
 

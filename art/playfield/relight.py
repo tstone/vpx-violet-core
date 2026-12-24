@@ -1,6 +1,6 @@
 """Puts a changed playfield print into the baked light on the floor, so lamps do not show the old print.
 
-The light on the floor is baked into pictures (table/images/*_Floor.png) that hold print times light. Where the print changed, this
+The light on the floor is baked into pictures (virtual/table/images/*_Floor.png) that hold print times light. Where the print changed, this
 takes the light from around the old print and lays it over the new one. Models that moved still need a real bake.
 """
 import json, struct

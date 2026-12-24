@@ -1,7 +1,7 @@
 """The three mine carts in the lower third and the six gem inserts in each (clear, so the script can light them in any color), in a pyramid of 3, 2 and 1: teal on the left,
 purple on the right, cobalt in front. The print (comp.py) places the cart picture (art/raw/set6), the helmet beside it and the gem seats from here.
 
-    uv run --with numpy --with pillow art/playfield/carts.py      makes their parts and meshes in table/ again
+    uv run --with numpy --with pillow art/playfield/carts.py      makes their parts and meshes in virtual/table/ again
 """
 import numpy as np
 import gems

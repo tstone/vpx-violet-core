@@ -1,7 +1,7 @@
 """The faces of the D-I-G drop targets: a mining tool from the Midjourney pieces on a dark plate, with the white and black keyline of the
 inserts, so it reads from far away. The playfield in front of them already says DIG. D: the pickaxe, I: the shovel, G: a coil of rope.
 
-    uv run --with numpy --with pillow --with scipy art/playfield/targets.py      makes DropTarget_D, _I, _G and their spot light in table/images again
+    uv run --with numpy --with pillow --with scipy art/playfield/targets.py      makes DropTarget_D, _I, _G and their spot light in virtual/table/images again
 
 Spot4 (the mine lamp on the targets) has its light baked on the faces in Spot4_DropD, _I, _G, seen at an angle. They are made again from
 the new faces: each row of a spot picture is a row of the face, found from where the old faces had their stripes (the rows in ROWS), and
@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE.parents[1] / "table"
+TABLE = HERE.parents[1] / "virtual" / "table"
 CUT = HERE.parent / "raw" / "set1" / "cut"
 TOOLS = {"D": ("props0_2", 0), "I": ("new9_3", 0), "G": ("props3_9", 0)}       # piece, turn in degrees
 FACE = (0, 234, 425, 1024)              # where the face is in the target's picture: x0, y0, x1, y1. The rest are its sides

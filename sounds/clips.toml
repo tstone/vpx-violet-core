@@ -1,5 +1,5 @@
 # Effects, callouts and cave ambience, cut from the recordings in sounds/raw/ by "vc.py sounds".
-# Machine sounds (flippers, slings, ball hits) are not in here: they stay as they are in table/sounds/, without reverb.
+# Machine sounds (flippers, slings, ball hits) are not in here: they stay as they are in virtual/table/sounds/, without reverb.
 #
 #   name     clip name in the table; clips are numbered: Amb_Drip1, Amb_Drip2 ...
 #   raw      file in sounds/raw/

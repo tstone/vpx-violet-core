@@ -1,0 +1,27 @@
+{
+  "$type": "spinner",
+  "center": {
+    "x": 140.2630615234375,
+    "y": 910.6204833984375
+  },
+  "timer_enabled": false,
+  "timer_interval": 100,
+  "ui_locked": false,
+  "ui_visible": true,
+  "legacy_layer": 7,
+  "named_layer": "Col_General",
+  "part_group": "Col_General",
+  "damping": 0.9879000186920166,
+  "height": 60.000003814697266,
+  "image": "Spinner_Lantern",
+  "length": 80.0,
+  "material": "Plastic with opaque image",
+  "reflection_enabled": true,
+  "rotation": -20.0,
+  "elasticity": 0.30000001192092896,
+  "angle_max": 0.0,
+  "angle_min": 0.0,
+  "show_bracket": false,
+  "surface": "",
+  "visible": true
+}
