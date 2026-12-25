@@ -1,17 +1,17 @@
 {
   "$type": "surface",
   "timer_enabled": false,
-  "timer_interval": 20,
-  "ui_locked": true,
+  "timer_interval": 100,
+  "ui_locked": false,
   "ui_visible": true,
-  "legacy_layer": 4,
-  "named_layer": "Col_Rubbers",
-  "part_group": "Col_Rubbers",
+  "legacy_layer": 7,
+  "named_layer": "Col_General",
+  "part_group": "Col_General",
   "dragpoints": [
     {
       "center": {
-        "x": 776.0042114257813,
-        "y": 1195.694580078125
+        "x": 245.6027093653832,
+        "y": 763.2827667330779
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 775.0042114257813,
-        "y": 1231.694580078125
+        "x": 320.65662326459017,
+        "y": 740.5391564605909
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,8 @@
     },
     {
       "center": {
-        "x": 779.002685546875,
-        "y": 1231.8056640625
+        "x": 303.83909441213643,
+        "y": 717.4229306256799
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -49,8 +49,8 @@
     },
     {
       "center": {
-        "x": 780.002685546875,
-        "y": 1195.8056640625
+        "x": 237.77250969274564,
+        "y": 737.4431078133741
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -66,27 +66,27 @@
   "disable_lighting_top": 0.0,
   "droppable": false,
   "ui_show_texture": false,
-  "elasticity": 0.699999988079071,
+  "elasticity": 0.019999999552965164,
   "elasticity_falloff": 0.0,
   "flipbook": false,
   "height_bottom": 0.0,
-  "hitEvent": true,
-  "height_top": 42.0,
+  "hitEvent": false,
+  "height_top": 64.0,
   "image": "",
-  "is_bottom_solid": false,
-  "physics_material": "zCol_RubberBands",
-  "overwrite_physics": false,
-  "reflection_enabled": true,
-  "side_material": "zCol_RubberBands",
+  "is_bottom_solid": true,
+  "physics_material": "",
+  "overwrite_physics": true,
+  "reflection_enabled": false,
+  "side_material": "",
   "side_image": "",
   "slingshot_animation": false,
-  "slingshot_force": 20.0,
+  "slingshot_force": 80.0,
   "sling_shot_material": "",
-  "slingshot_threshold": 2.0,
+  "slingshot_threshold": 0.0,
   "side_visible": false,
   "threshold": 2.0,
-  "top_material": "zCol_RubberBands",
+  "top_material": "",
   "visible": false,
-  "friction": 0.20000000298023224,
-  "scatter": 5.0
+  "friction": 0.019999999552965164,
+  "scatter": 0.0
 }

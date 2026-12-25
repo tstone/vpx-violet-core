@@ -1,0 +1,354 @@
+# Which real part belongs to each part of the virtual table. playfield/make.py reads this and stops when a part of the table that
+# the ball can touch is missing here.
+#
+# Real parts are folders in the pinball-hardware repo. Sizes in mm, turns in degrees, counterclockwise as seen from above.
+
+[board]
+# Where the table lies on the board. The table's middle goes on the board's middle, and the inside of its top wall on the board's edge.
+# The board edge and shooter lane are LotKO's, see playfield/lotko.py
+top_wall = 23.0    # y of the inside of the top wall in the table, in table units
+thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the sheet before cutting
+
+# --- mechs, switches and targets ---
+# at     parts of the table that this real part replaces, one copy at each
+# spot   or, for a part that the table doesn't have: [x, y] on the board, in mm from its middle
+# turn   added to the part's own angle in the table
+# move   [x, y] from the spot in the table to the zero point of the part, before turning
+# shift  how far the real part is from where the table has it, in mm on the board. The table should follow
+# screws "top": twist screws 237-5957-00 through the board from above, with a nut below the bracket, instead of wood screws from below
+# free   the mech may point other ways too: the script tries one every so many degrees, and takes the one with the most room for
+#        the other mechs and the inserts
+
+# The bearing of a flipper rises 5 mm above a 12 mm board, and the bat would sit too high on it. So a printed spacer above the bracket
+# (under: that far lower) brings it down flush. Its screws are then 5/8 in long. For another board: height = 17 - the thickness of the board
+[[mech]]
+name = "Left flipper"
+part = "mechs/A-15205-L-2"
+at = ["LeftFlipper"]
+free = 5
+under = { part = "spacers/flipper-spacer", height = 5.0 }
+
+[[mech]]
+name = "Right flipper"
+part = "mechs/A-15205-R-2"
+at = ["RightFlipper"]
+free = 5
+under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+
+[[mech]]
+name = "Upper flipper"
+part = "mechs/A-15205-R-2"
+at = ["RightFlipper001"]
+free = 5
+under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+
+[[mech]]
+name = "Slingshot"
+part = "mechs/PBL-5849-01"
+at = ["LeftSlingShot", "RightSlingShot"]
+# the arm at rest is 1.7 mm in front of the zero point, and ends 1 mm behind a 4.9 mm rubber
+move = [-7.6, 0.0]
+screws = "top"     # the CNC drills them, so the slings sit right at once. Two of the three heads are in front of the rubber, 0.3 mm below the surface
+
+[[mech]]
+name = "Center scoop"
+part = "mechs/scoop-open-back"
+at = ["SpireKicker"]
+turn = 6.5         # kicks to the right flipper, as SpireKickAngle in the script
+
+[[mech]]
+name = "Hoist"
+part = "mechs/PBL-100-0033-00"
+at = ["LiftKicker"]
+note = "Kicks straight up. How the ball gets from there to the ramp is not worked out"
+
+[[mech]]
+name = "Mana Well magnet"
+part = "magnets/PBL-100-0007-00"
+at = ["AnvilMagnet"]
+free = 5
+
+[[mech]]
+name = "D-I-G drop targets"
+part = "mechs/PBL-100-0078-00"
+at = ["Target006"]
+replaces = ["Target005", "Target006", "Target007"]
+# the faces look to -Y in the drawing, and are 6.1 mm in front of the zero point at the height where the ball hits
+move = [0.0, 6.1]
+shift = [8.0, 4.0] # the real bank is wider than the table's, and here its bracket is clear of the posts around it
+
+[[mech]]
+name = "Standup target"
+part = "switches/rear-target-1in" # in physical/parts. The magnet's coil is where a bracket in front would be
+at = ["AnvilTarget1", "AnvilTarget2", "Target001", "Target002"]
+turn = 180
+move = [0.0, -6.5] # further back than in the table, for 3 mm of wood between the slots and to the pocket of the coil
+
+[[mech]]
+name = "Captive ball target"
+part = "switches/A-18530"
+at = ["Target012"]
+turn = 180
+move = [0.0, -7.7]
+
+[[mech]]
+name = "Newton ball"
+part = "posts/515-1935-00"
+at = ["NewtonSpot"]
+
+# stand-ins for two mechs that we still have to design: just targets, with a printed block around them
+[[mech]]
+name = "Kicking target"
+part = "switches/PBL-100-0215-00-71"
+at = ["KickTarget"]
+move = [-10.0, 0.0]  # its face is this far in front of the zero point
+
+[[mech]]
+name = "Ore cart wheel"
+part = "switches/A-18530"
+at = ["OreWheelL_Target", "OreWheelR_Target"]
+turn = 160
+move = [0.0, -4.2] # the face where the front of the wheel is
+
+# Jersey Jack's opto spinner. Its one upright, with the optos, is outside the lane. The other side hangs above the ball
+[[mech]]
+name = "Spinner left"
+part = "switches/18-7002-0X"
+at = ["Spinner001"]
+turn = 180
+shift = [5.0, -8.0] # away from the left return ramp, that hangs above its optos
+
+[[mech]]
+name = "Spinner center"
+part = "switches/18-7002-0X"
+at = ["Spinner002"]
+turn = 180
+shift = [-3.5, 6.0] # its upright against the left guide, and clear of the block of the kicking target
+
+[[mech]]
+name = "Rollover"
+part = "switches/SP-SW-002"
+free = 180         # its bracket can be at either end of the slot
+at = ["LeftInlane", "RightInlane", "SwLeftOutlane", "SwRightOutlane", "SwUpperLoop"]
+
+# These three are further along their lane than in the table, where it is narrow enough: elsewhere a ball can pass beside the wire
+[[mech]]
+name = "Rollover SwLeftOrbit"
+part = "switches/SP-SW-002"
+at = ["SwLeftOrbit"]
+free = 180
+turn = 4
+shift = [-14.9, 45.9] # past LampSpinL too
+
+[[mech]]
+name = "Rollover SwCenterOrbit"
+part = "switches/SP-SW-002"
+at = ["SwCenterOrbit"]
+free = 180
+turn = 56
+shift = [-61.3, 65.6]
+
+[[mech]]
+name = "Rollover SwRightLane"
+part = "switches/SP-SW-002"
+at = ["SwRightLane"]
+free = 180
+turn = -2
+shift = [-9.5, -22.1]
+
+# The metal of the guide, 0.074 in stainless, at the height of the middle of the ball. In stage 1 it is printed. Drawn in lane-guide.sc,
+# within 1.8 mm of the table's guides. The right one is the same part flipped over. Its zero point is the flipper shaft.
+# What holds it is in [[hardware]] below. It ends 15.5 mm below the post above the inlane, as on LotKO. The plastic guide 550-5037-XX is
+# about 30 mm longer: it takes the place of that post, and leaves only 28 mm for a ball into the outlane
+[[mech]]
+name = "Lane guide left"
+part = "lane-guides/lane-guide"
+at = ["LeftFlipper"]
+replaces = ["Wall110", "Wall112", "Wall114"]
+
+[[mech]]
+name = "Lane guide right"
+part = "lane-guides/lane-guide"
+at = ["RightFlipper"]
+mirror = true
+replaces = ["Wall14", "Wall11", "Wall9"]
+
+[[mech]]
+name = "Trough"
+part = "mechs/WPC-trough" # A-19963-1. This model matches the real one
+# the middle of the ball exit, as far from the shooter lane and the front edge of the lane as on a Stern board with this
+# trough: 48.2 mm left of the middle of the lane, and 45.3 mm above the edge
+spot = [180.8, -418.3]
+turn = 30
+note = "Holds 6 balls. The ball exit goes in at an angle. Its opening is from physical/parts, not from pinball-hardware"
+
+# Their holes are in LotKO's board already. Here for the room they take below it. spot = [x, y] on the board
+# add = layers of the cutout that LotKO's board doesn't have
+[[from_lotko]]
+name = "Auto launch"
+part = "mechs/500-9818-02"
+hole = "CLEARANCE_HOLE"    # this hole of the part goes on the spot
+spot = [229.0, -417.0]
+turn = 180
+add = ["POST_HOLE"] # for the locating post on the bracket
+
+# --- posts: by the size of the round part that the ball touches, in table units ---
+
+[[post]]
+size = 33          # 17.8 mm
+part = "posts/03-8319-13"
+
+[[post]]
+size = 28          # 15.1 mm: a 9.5 mm post with a rubber band around it
+part = "posts/550-5059-XX"
+
+[[post]]
+size = 25          # 13.5 mm. With its sleeve the real one is 11 mm
+part = "posts/530-5332-01"
+
+[[post]]
+size = 22          # 11.9 mm: a 5.6 mm post with a rubber band around it
+part = "posts/02-4195"
+
+[[post]]
+size = 20          # 10.8 mm
+part = "posts/550-5052-02"
+
+[[post]]
+size = 16          # 8.6 mm
+part = "posts/530-5005-00"
+
+# or by name, whatever the size. more_holes = other places for the same post, in mm from the first, to move it by hand
+[[post]]
+at = ["zCol_Rubber_Post022", "zCol_Rubber_Post023"] # above the inlanes
+part = "posts/530-5005-00"
+
+[[post]]
+at = ["zCol_Rubber_Post024", "zCol_Rubber_Post025"] # these guard the outlanes: down is easier, up is harder. As on LotKO
+part = "posts/530-5005-00"
+more_holes = [[0.0, -6.35], [0.0, 6.35]]
+
+# --- hardware: what holds the parts above. It is only in the 3D assembly, and makes no cuts of its own ---
+# with   one for each of these parts, on its axis: { part = height of the zero point of the hardware above the board }
+# holes  or one in each hole of these parts, or one at each of a list of heights
+# layer  or one in each circle on this layer of the drawing
+# T-nuts are here, as they take room below the board. Other nuts follow from the hole in the board: 4.93 mm is a 10-32 nut with a washer,
+# and each twist screw has a 6-32 nut. Wood screws are the circles on SCREWS_BELOW and SCREWS_TOP
+
+[[hardware]]
+name = "Post stud"
+part = "posts/530-5012-02"
+with = { "posts/03-8319-13" = 0.44, "posts/550-5059-XX" = 0.0 } # its hex lies on top of the post
+
+[[hardware]]
+name = "T-nut"
+part = "tnuts/t-nut-6-32"
+with = { "posts/03-8319-13" = 0.0, "posts/550-5059-XX" = 0.0 }
+holes = ["lane-guides/lane-guide"]
+height = 0.0
+
+[[hardware]]
+name = "Post sleeve"
+part = "sleeves/23-6556"
+with = { "posts/530-5332-01" = 3.5 }  # on the hex of the post
+
+[[hardware]]
+name = "Twist screw"
+part = "bolts/237-5957-00"
+layer = "CBORE_1.65" # auto launch, as on LotKO
+height = -1.65     # its head lies in the recess
+
+[[hardware]]
+name = "Twist screw"
+part = "bolts/237-5957-00"
+layer = "CBORE_1.3" # slings: its head is 0.3 mm below the surface, if it is 1 mm thick
+height = -1.3
+
+# The stack of a lane guide, from below: spacer, metal, spacer, hex of the stud, plastic
+[[hardware]]
+name = "Lane guide stud"
+part = "posts/530-5012-02"
+holes = ["lane-guides/lane-guide"]
+height = 0.0
+
+[[hardware]]
+name = "Lane guide spacer"
+part = "spacers/lane-guide-spacer"
+holes = ["lane-guides/lane-guide"]
+height = [0.0, 14.43] # below and above the metal
+
+[[hardware]]
+name = "Lane guide plastic"
+part = "plastics/lane-plastic"
+with = { "lane-guides/lane-guide" = 31.04 } # its middle: on the hex of the stud, and half its own 3 mm
+
+[[hardware]]
+name = "Mini-post screw"
+part = "bolts/6-32x0.75in-from-below"
+with = { "posts/550-5052-02" = 0.0 }
+
+# --- things to make ---
+
+# The groove that the ball lies in before the launch, as on Stern's boards: a cone that lies in the surface, with rounded edges. The
+# ball rolls on the edges, and comes up to the surface where the groove ends. In mm on the board
+[shooter_lane]
+middle = 229.0     # x. The slot and the fork of the auto launch are here too
+width = 19.05      # at the front edge of the board, without the rounding. It is half as deep as wide: 9.5
+length = 272.7
+rounding = 3.175   # 1/8" on both edges
+
+# Inserts that are in another place than in the table, in mm on the board, as a mech is below them. The table should follow
+[inserts.shift]
+DigD = [49.0, -6.8] # the three of the drop targets: just past the bracket of the bank
+DigI = [49.8, -0.8]
+DigG = [51.1, 5.7]
+GemLeftOrbit = [20.0, 16.0] # beside its arrow
+ShotRightLane = [-2.0, 8.0] # both clear of the upper flipper's plate
+GemRightLane = [-10.0, -10.0]
+
+# ball guides that stand on the playfield: printed in stage 1, steel later
+[guides]
+parts = [
+  "Ramp001", "Ramp002", "Ramp012", "Ramp020", "Ramp023", "Ramp024", "ShooterGuard", "SpireGuardC1", "SpireGuardC2", "SpireGuardR",
+  "SpireScoopWall", "UpperGuide", "HoistGuide", "HoistGuideR",
+]
+
+[ramps]
+parts = [
+  "Ramp003", "Ramp004", "Ramp005", "Ramp006", "Ramp007", "Ramp008", "Ramp009", "Ramp010", "Ramp013", "Ramp015", "Ramp017", "AnvilRampFlap",
+]
+
+# blocks that the ball can hit: walls, sculpts and Violet Core's own mechs. Printed blocks in stage 1
+[blocks]
+parts = [
+  "AnvilBlock", "CaveBlock", "HoistBase", "HoistIsland_Low", "HoistIsland_Tall", "CapTubeBackL", "CapTubeBackR", "CapTubeEnd",
+  "CapTubeFrontL", "CapTubeFrontR", "KickTargetBlock", "OreCartBlock", "OreCartStaple_Wall", "BandCore_Low", "BandCore_Tall", "TargetCore", "LeftLedge_High", "LeftOrbit_Corner", "LeftOrbit_Stop",
+  "UpperRubberCover", "Wall001",
+]
+
+# real parts that have no folder with a cutout yet: marked on the drawing, not cut
+# nothing at the moment. For example:
+# [[missing]]
+# name = "Kicking target: no mech yet"
+# at = "KickTarget"
+
+# --- only in the simulation, or not on the playfield itself ---
+
+[not_on_playfield]
+# roll-under switches: a wire hangs over the ramp and the ball pushes it away. SwServed becomes one over the track of the plunger lane,
+# inside the timber gantry, as the real board has no place for a switch where the table has it
+"switches above a ramp" = ["SwServed", "SwLeftRamp"]
+# its wire comes up in the plunger slot, under the resting ball. In the deeper groove it may need a bend
+"part of the auto launch" = ["SwShooterLane"]
+"only in the simulation" = ["StartBallControl", "StopBallControl", "TriggerLF", "TriggerRF"]
+"above the playfield" = [
+  "LeftLedge_Low", "CapTubeRoof", "HoistBoards_Stop", "OrbitLid", "UpperFlipperCover", "BallDropL_Stop", "BallDropR_Stop", "BallDropU_Stop",
+  "Wall002", "Wall12", "Wall228", "Wall5", "Wall7", "Wall30", "Wall31", "LoopRamp_Flange",
+]
+"apron, trough and cabinet" = [
+  "ApronBlock", "TroughDoor", "TroughWallHigh", "TroughWallLow", "Wall5bottom", "Wall15", "Wall17", "Wall22", "Wall3", "Wall350", "Wall4",
+  "swTrough1", "swTrough2", "swTrough3", "Drain", "Primitive52",
+]
+# the hole under the shed and its hood: on trial in the virtual table, the mech is not designed yet
+"new mine entrance, no mech yet" = ["MineKicker", "MineBlock", "MineHood"]
+"covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]

@@ -50,7 +50,7 @@
     {
       "center": {
         "x": 897.69580078125,
-        "y": 192.62649536132813
+        "y": 192.62649536132812
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -62,7 +62,7 @@
     },
     {
       "center": {
-        "x": 845.5715942382813,
+        "x": 845.5715942382812,
         "y": 156.54620361328125
       },
       "ui_locked": false,
@@ -110,8 +110,8 @@
   "type": 0,
   "width_bottom": 3.0,
   "width_top": 3.0,
-  "left_wall_height": 50.0,
-  "right_wall_height": 50.0,
+  "left_wall_height": 34.0,
+  "right_wall_height": 34.0,
   "left_wall_height_visible": 30.0,
   "right_wall_height_visible": 30.0
 }

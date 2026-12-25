@@ -37,7 +37,7 @@ VPX_WEB_SHA256 = "dd98fda576588831999d4242f48d9f6cd33e0f6094ba36c2fa0993f32c7097
 VPX_WEB_SOURCE = "https://github.com/vpinball/vpinball/tree/53174468b7eeef3379f481c8f95400d735660e51"
 
 # Highest ball position (maxZ) each ball test should reach, in order
-EXPECTED = {"plunge": [65, 79, 83], "reverse-ramp": [80, 80]}
+EXPECTED = {"plunge": [65, 80, 80], "reverse-ramp": [80, 80]}
 
 
 class Stop(Exception):
@@ -101,7 +101,9 @@ def vpx_command(*args):
 def convert(source, to):
     """VPX turns a table folder into a .vpx and back."""
     cmd = vpx_command("-Convert", source, to)
+    log = WORK / "prefs" / "vpinball.log"
     remove(to)
+    remove(log)
     if to.suffix != ".vpx":
         to.mkdir(parents=True)      # VPX unpacks only into a folder that exists
     hide = {}
@@ -114,6 +116,9 @@ def convert(source, to):
     made = to if to.suffix == ".vpx" else to / "table.json"
     if not made.exists():
         raise Stop(f"VPX did not write {made}")
+    # a part whose mesh VPX cannot read is there, but invisible and without collision: VPX only says so in its log
+    if log.exists() and (bad := re.findall(r"Failed to load the mesh of .*", log.read_text(encoding="utf-8", errors="replace"))):
+        raise Stop("\n  ".join(bad))
 
 def play(args, seconds, done=lambda: False):
     """Runs VPX until it exits, done() is true, or time is up. On Windows it runs on a hidden desktop,

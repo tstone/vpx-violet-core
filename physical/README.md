@@ -1,15 +1,70 @@
 # The real machine
 
-The design of a Violet Core you can build. There is nothing to build yet: [PLAN.md](../PLAN.md) says what comes when.
-
-What will be here:
+The design of a Violet Core you can build. It is a first draft: good for a paper print, not for cutting. [PLAN.md](../PLAN.md) says
+what comes when.
 
 | | |
 |---|---|
-| `playfield/` | The playfield: the script that makes it from the virtual table, and the DXF files to cut |
-| `guides/` | Ball guides |
-| `ramps/` | Ramps |
-| `mechs/` | Violet Core's own mechs: the kicking target, the ore cart, the Mana Well's magnet |
-| `parts.toml` | Which real part belongs to each part of the virtual table |
+| [parts.toml](parts.toml) | Which real part belongs to each part of the virtual table, what has to be made, and what only exists in the simulation |
+| [playfield/playfield.pdf](playfield/playfield.pdf) | The playfield at full size, for a paper print |
+| [playfield/playfield.dxf](playfield/playfield.dxf) | The same drawing for CAD and CNC, in mm |
+| [playfield/playfield.sc](playfield/playfield.sc) | The board in 3D with all its cuts, for SolidCraft |
+| `playfield/assembly.sc` | The board with the real parts on it. Not in the repo, make it yourself: see below |
+| `parts/make_parts.py` | Parts and openings from measurements, which `pinball-hardware` doesn't have yet, with test prints. Also exports the parts below |
+| `parts/*/*/*.sc` | Our own flat parts, drawn in SolidCraft: lane guide, its plastic, flipper spacer. Change these by hand, then run `make_parts.py` and `model.py`. `-flat.dxf` is for SendCutSend |
+| [BOM.md](BOM.md) | Every part to get, how many, how many are in the bin for this machine, and the status of the rest. `bom.py` counts them from the drawing |
+| [QUESTIONS.md](QUESTIONS.md) | What still has to be measured or decided |
+| [TEST_PRINTS.md](TEST_PRINTS.md) | Small prints that show whether a part fits its cutout |
+| `playfield/make.py` | Makes the PDF and DXF from the virtual table and the parts list |
+| `playfield/model.py` | The same, and the two 3D files |
+| `playfield/lotko.py`, `playfield/lotko-board.dxf` | The board outline, apron holes and auto launch holes, taken from [LotKO](https://github.com/tstone/lotko-homebrew) |
 
-You may build it for yourself, not sell it: see [LICENSE.md](../LICENSE.md).
+Still to come: `guides/`, `ramps/` and `mechs/` (a moving kicking target and a tipping ore cart, after stage 1).
+
+## Making the drawing
+
+After every change of the table or the parts list:
+
+    uv run physical/playfield/make.py
+
+It needs the `pinball-hardware` repo, with the cutouts and models of the real parts, next to this one. It stops when the table has a
+part that the ball can touch and `parts.toml` doesn't mention, and it lists everything that doesn't fit yet,
+and every rollover switch that a ball could miss.
+
+How the playfield is designed, and what went wrong before, is in the skill for Claude Code:
+[.claude/skills/pinball-playfield](../.claude/skills/pinball-playfield/SKILL.md).
+
+## The 3D files
+
+    uv run physical/playfield/model.py
+
+This makes the drawing and both SolidCraft files, and lists the parts that run into each other. It needs SolidCraft. Don't change these
+two by hand: the next run writes them again. Change the table, `parts.toml` or the script.
+
+`assembly.sc` links the models in `pinball-hardware`. A linked model is also copied into the file, and most of those models are not ours
+to share. So git leaves `assembly.sc` out: **don't publish it**. `playfield.sc` holds only our own board.
+
+Studs, T-nuts, sleeves, twist screws and other machine screws are in it too, and the script prints how many of each. They come from the
+`[[hardware]]` rules in `parts.toml`, so a new post gets its stud without extra work. Other nuts, washers and wood screws are not in it: they follow from the holes
+in the board.
+
+The flipper bats, the guides, the ramps and the captive ball are not in it yet.
+
+## The drawing
+
+Seen from above, up is away from the player, 0,0 is the middle of the 514.1 x 1143 mm (45 in) board. Each layer says what to do:
+
+| Layer | |
+|---|---|
+| `BOARD`, `THROUGH` | Cut all the way through |
+| `CBORE_1.65`, `CBORE_1.3` | Cut that many mm deep from the top, for screw heads. The shallow ones are where the ball rolls |
+| `CARVE_SHOOTER_LANE` | The edge and the middle of the shooter lane. Carve it from `playfield.sc`: a half round groove, 9.5 mm deep at the front edge and level with the board at its end |
+| `POCKET_BELOW_7.5` | Cut 7.5 mm deep from below |
+| `SCREWS_BELOW`, `SCREWS_TOP` | Places for wood screws. Don't cut them |
+| `MARK_...`, `TEXT` | Only to look at: guides, blocks, ramps, inserts with their light boards, and the room that mechs take below the board |
+
+The shooter lane needs a ball bit: 1/4 in, and 1/8 in for the last 90 mm. At the front edge only 2.5 mm of wood is left below it.
+
+The PDF is one page of 554 x 1218 mm. Print it at 100%, and measure the 200 mm line at the top first.
+
+You may build the machine for yourself, not sell it: see [LICENSE.md](../LICENSE.md).

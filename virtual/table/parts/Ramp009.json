@@ -167,7 +167,7 @@
   ],
   "alignment": 0,
   "collidable": true,
-  "elasticity": 0.30000001192092896,
+  "elasticity": 0.3,
   "height_bottom": 0.0,
   "hitEvent": false,
   "height_top": 55.0,
@@ -175,13 +175,13 @@
   "image_walls": true,
   "physics_material": "zCol_Ramp",
   "material": "Metal",
-  "overwrite_physics": false,
+  "overwrite_physics": true,
   "depth_bias": 0.0,
   "radius": 8.0,
   "wire_distance_x": 38.0,
   "wire_distance_y": 88.0,
   "reflection_enabled": true,
-  "friction": 0.30000001192092896,
+  "friction": 0.05,
   "scatter": 0.0,
   "visible": false,
   "threshold": 2.0,
@@ -191,5 +191,6 @@
   "left_wall_height": 40.0,
   "right_wall_height": 36.0,
   "left_wall_height_visible": 30.0,
-  "right_wall_height_visible": 30.0
+  "right_wall_height_visible": 30.0,
+  "elasticity_falloff": 0.0
 }

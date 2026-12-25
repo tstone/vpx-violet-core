@@ -5,14 +5,16 @@ This file says what comes next, in order, and who does what. Problems with the v
 
 ## Needed from you
 
+What to measure and decide for the playfield is in [physical/QUESTIONS.md](physical/QUESTIONS.md). The rest:
+
 | For step | What | Status |
 |---|---|---|
 | 1 | The tester feedback, rough notes are fine | **needed now** |
 | 2 | Where `art/playfield/wood.jpg` comes from | soon |
-| 4 | The folder with your STEP files | before step 4 |
-| 4 | For each file: did you draw it, did it come from the maker, or did you download it? | during step 4 |
-| 4 | Part numbers, where you know them | during step 4 |
-| 5 | Plywood thickness (LotKO uses 12 mm) | before the first cut |
+| 4 | The folder with your STEP files | done, `pinball-hardware` |
+| 4 | For each file: did you draw it, did it come from the maker, or did you download it? | before that repo goes public |
+| 4 | The sizes and part numbers still open in its `to_confirm/README.md` | before the first cut |
+| 5 | Real thickness of the plywood sheet. The drawing says 12 mm, cheap sheets are often 11.9 (15/32 in) | before the first cut |
 | 5 | Which posts, screws, T-nuts and rubbers you have or prefer | while checking the parts list |
 | 5 | SolidCraft: add the project folder with `--allow-path` in its MCP settings | before step 5 |
 | 5 | Does stage 1 go in the LotKO cabinet, on its boards and power supply? | before wiring |
@@ -60,9 +62,11 @@ Still open:
 
 STL files will go with releases, not in git: they can be made again, and the repo is already big.
 
-### 4. The parts repo
+### 4. The parts repo (started)
 
-A second repo with real pinball parts, for this machine, LotKO and anybody else. Name to be chosen, for example `pinball-parts`.
+A second repo with real pinball parts, for this machine, LotKO and anybody else. It exists as `pinball-hardware`, next to this repo and
+not public yet. Each part has a folder with `info.txt`, the STEP file, a cutout DXF in mm and a preview. What follows was the idea
+before it existed: where they differ, `pinball-hardware` is right.
 
 One folder per part:
 
@@ -92,9 +96,9 @@ A script checks every folder, and makes the previews and an index. We start with
 
 | | Step | Who |
 |---|---|---|
-| a | Make the table fit a 45 in board. It is 45.94 in now, so about 24 mm has to go at the top. The switch of the left ramp and the edge of the ramp's turn (`Ramp013`) are in that strip, so they move down a little | Claude, you try the shots |
-| b | Parts list `parts.toml`: every post, guide, target and mech in the table with its real part, and which walls only exist in the simulation | Claude drafts, you correct |
-| c | Script that reads the table and the list, and makes the playfield DXF and a full-size PDF. The lower third comes from LotKO's CAD | Claude |
+| a | Fit on a 45 in board. Done: everything the ball touches fits, with the flippers 8 mm nearer the player than LotKO's. The top of the left ramp ends 2 mm from the edge, so check that against the back panel | Claude |
+| b | Parts list `physical/parts.toml`: every post, guide, target and mech in the table with its real part, and which walls only exist in the simulation. **Draft is there, needs your corrections**. What to buy, and the status of each part, is in `physical/BOM.md` | Claude drafts, you correct |
+| c | Script that reads the table and the list, and makes the playfield DXF and a full-size PDF. **First draft is there**, also in 3D with the real parts, see [physical/README.md](physical/README.md). Board edge and auto launch holes come from LotKO's CAD | Claude |
 | d | Cutouts for mechs that have none, and a check that nothing collides, above or below | both |
 | e | One guide and one ramp, to try out how they are made and fixed to the playfield | Claude draws, you print |
 | f | The other 12 guides, and the ramps, split to fit the printers | Claude draws, you print |
@@ -103,17 +107,75 @@ A script checks every folder, and makes the previews and an index. We start with
 | i | Small control program for the coils and switches: flippers, slings, trough, VUK, scoop, magnet | Claude writes, you wire and test |
 | j | Shoot every shot, note what is off, and change the table to match | both |
 
+A shopping list with all parts, counts and part numbers can be made from `parts.toml` when you want to order. Studs, sleeves and machine screws are
+already in the 3D assembly. Nuts and wood screws follow from the holes.
+
 Steps e and f don't have to wait for the whole playfield.
 
 What to watch:
 
+- **Lower third.** Only LotKO's board edge, apron holes and auto launch holes are used. Its slings and lanes are in other places than
+  ours, so those come from the table. The shooter lane is a carved groove as on Stern's boards, not LotKO's flat inset, which is for a
+  metal strip. Two of the auto launch's four screws are below the groove. They are short wood screws from below, so nothing cuts into the edge that
+  the ball rolls on. The lane is 3 mm further right than in the table, so the ramp of the plunged ball has to follow.
+- **Trough.** Decided: the Williams type (`A-19963-1`, 6 balls), as FAST has an opto board for it. It is as far from the shooter lane as
+  on a Stern board with this trough, and its drain opening is where the table's drain is. The opening for the ball exit is
+  a plain rectangle, 58.5 x 41.5 mm, after a first test print on a real trough. `WPC-trough` is the model that matches the real one. Still
+  try the second test print before cutting.
+- **Inserts** come in stage 2, but their places are kept free now, with room for a light board below each. The strategy is in
+  [the playfield skill](.claude/skills/pinball-playfield/inserts.md). `make.py` turns the mechs away from them. The gems, 2X to 4X and
+  Shoot Again are clear, and so are all others now that `GemRightLane` and `ShotRightLane` moved 14 and 8 mm. They will be printed in PCTG.
+- **Switches that a ball can't miss.** A wire reaches about 10.7 mm to both sides, and in the center orbit a ball could pass 17 mm beside it.
+  The switches of both orbits and the right lane are now where their lane is narrower. The right lane is still close to the limit
+  (10.4 mm). `make.py` checks it.
+- **Spinners.** Jersey Jack's opto spinners (`18-7002-0X`, two on hand). The left one is 9 mm lower than in the table and the center one 7 mm
+  further up, see [PROBLEMS.md](PROBLEMS.md). The left return ramp hangs over the optos of the left one: the ramp has to pass 3 mm further to
+  the left there. Decide that with the design of the ramp.
+- **Lanes.** The posts are LotKO's, with three holes for the ones that guard the outlanes. The lane guides are our own, as the
+  standard plastic one is too long to leave room for the post above the inlane: metal between two printed spacers, with a plastic on top
+  (`physical/parts/lane-guides`, `spacers` and `plastics`). The same guide serves both sides, flipped over. Stage 1 prints all of it, later the metal comes from SendCutSend. The lamps between
+  the studs come in stage 2. The end of the left return ramp hangs over the top 16 mm of the left guide, where a stud and its nut reach 37 mm:
+  the real ramp has to end about 4.5 mm further right there, or higher.
+- **Flippers** hang on 5 mm printed spacers, so that their bearings are flush with the thin plywood (`physical/parts/spacers/flipper-spacer`, one
+  per flipper). They need wood screws of #6 x 5/8 in. Not needed any more, or thinner, when the final board is thicker.
+- **Slings** are held by twist screws from above, two of the three heads in front of the rubber. Their
+  recess is 1.3 mm deep: the thickness of the head (1 mm, measure it) and 0.3 mm.
+- **The left orbit gets very narrow** behind the spire: 28.5 mm for a ball of 27 mm. Fine in the table, too tight for printed guides.
+- **Clear ramp.** No switch: it ends in the right inlane, which has one. The ball drops about 28 mm there, close to the wire of that switch.
+  Check with the first printed ramp that it doesn't bounce over the wire or bend it. If the rules ever need this ramp, use optos beside it, low
+  enough to clear the plunger lane.
+- **Plunger lane.** The ball is on a ramp there, so no switch in the board. A roll-under switch (`515-6556-03`) goes over the
+  track, inside the timber gantry, and does what `SwServed` does in the table. Its model was made from a real one. Its two screws are 26.4 mm
+  beside the middle of the lane, right where the left posts of the gantry are, so it sits on a shelf between them, 52 mm above the board.
+  Then the wire ends 2 mm below the middle of the ball. The switch is 25 mm tall above the shelf, so the gantry is 17 mm taller
+  now, in the virtual table too, with its spotlight. The ramp has to start at the end of the carved groove, 162 mm later than now, and gets
+  steeper: about 4.2° instead of 2.7°.
+- **The Mana Well's magnet and the four targets around it.** Solved with 1 in targets that have their bracket behind them. They are 6.5 mm
+  further back than in the table, for enough wood between their slots and to the coil. The table has to follow, see
+  [PROBLEMS.md](PROBLEMS.md). The part is in `physical/parts`, from measurements.
+- **The waiting ball** in the plunger lane needs no switch of its own. The auto launch has one: its wire comes up through the plunger slot,
+  right under the ball. The groove is deeper than LotKO's lane, so the wire may need a bend.
+- **Two kinds of auto launch.** Some have two mounting tabs on the side, with other holes. The board is for the kind without, as on LotKO.
+- **D-I-G.** A real bank (`PBL-100-0078-00`) is wider than the table's, so on the drawing it is 8 mm more to the middle and 4 mm further
+  up, clear of the posts around it. Its inserts are about 50 mm more to the middle, just past its bracket, and `GemLeftOrbit` is beside
+  its arrow. The table still has to follow, see [PROBLEMS.md](PROBLEMS.md).
+- **Posts.** All clear of each other now. 07 went 4 mm to the left and 15 went 2 mm down. Below the Mana Well, one star post with a rubber
+  ring replaces two posts with a band around them. The virtual table has the same.
+- **Skills.** What we learn goes into a skill for Claude Code, so it isn't lost. The playfield has one. Printed ramps get their own, once
+  the first ramp (step e) has been printed and shot at.
+- **Reference drawings** in `pinball-hardware` have no known license. Use them to measure and compare. What gets cut and published here
+  comes from LotKO's CAD or is drawn new.
 - **Room under the ramps.** Ramps in VPX have no thickness. With a 3 mm floor, `Ramp003`, `Ramp008`, `Ramp015`, `Ramp017` and
   `Ramp010` leave 19 to 27 mm below their lowest point, and a ball is 27 mm. Where a ball goes under them they must go up.
-- **Room under the playfield.** VPX does not know about it. The upper flipper is 78 mm from the right edge, beside the shooter
-  lane, and the hoist's VUK is close to the captive ball.
-- **Mechs nobody sells:** the kicking target, the tipping ore cart, the Mana Well's magnet. In stage 1 the cart is a fixed block.
-- **Flippers:** LotKO's are 75.9 mm and go up 25°. The table's are 70 mm and go up 20°, and may be measured differently. This
-  changes every shot, so it comes first in step b.
+- **Room under the playfield.** VPX does not know about it, `make.py` checks it. The three flippers, both scoops, the slings and the
+  trough fit beside each other. Later mechs for the kicking target and the ore cart are
+  not in that check.
+- **Not on the drawing yet:** screw holes for the side rails (first compare the model with a real rail), and how the guides and ramps are fixed.
+- **Mechs nobody sells:** the kicking target and the tipping ore cart. We have to design both. Until then plain stand-up targets with a
+  printed block stand in for them: one for the kicking target, and one for each wheel of the cart. The kicking target has to feel a hit and
+  throw the ball back at once, 6° toward the right flipper, somewhat like a slingshot.
+- **Flippers:** the length is right: 81.1 mm in the table and 80.4 mm for the real bat `515-5133-06-06`, both end to end with the rubber.
+  LotKO's go up to 25° and the table's to 20°. That changes every shot, so it comes first in step b.
 
 ### 6. Later
 

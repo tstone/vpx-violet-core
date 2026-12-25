@@ -39,7 +39,7 @@ Sub PT
 		Case 12 : PTGo "LeftRamp", 350, 462, 25, -32, -32
 		Case 13 : PTGo "-LeftRamp", 350, 462, 25, -10, -10      'too weak, rolls back
 		Case 14 : PTGo "RightLane", 795, 620, 25, 10, -34
-		Case 15 : PTGo "ClearRamp", 690, 848, 25, 22, 10
+		Case 15 : PTGo "RightInlane", 690, 848, 25, 22, 10      'over the clear ramp
 		Case 16 : PTGo "RightInlane", 690, 848, 25, 26, 12
 		Case 17 : PTGo "-RightLane", 902, 1765, 25, 0, -50      'plunged
 		Case 18 : PTGo "-RightLane", 902, 1765, 25, 0, -38

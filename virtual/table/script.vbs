@@ -837,21 +837,56 @@ End Sub
 '*****************************************
 '   Mine hoist (VUK that feeds the left wireform)
 '*****************************************
-' LiftKicker is the hole at the foot of the headframe (Hoist_ parts). After LIFT_HOLD_MS its coil kicks the
-' ball straight up the shaft; the curved steel scoop at the top (HoistScoop is its hidden collision shape)
-' turns it onto the wireform, Ramp017. A ball that does not make it drops back in the hole and is kicked again.
-' In the real game: a standard vertical up-kicker under the playfield, and a small motor for the wheel.
-Const LIFT_HOLD_MS = 700
+' The ball goes into the mine under the shed: MineKicker is the hole there, and the steel hood behind it (MineHood) turns the ball down.
+' It rolls below the playfield to the shaft in LIFT_ROLL_MS. LiftKicker is the foot of the shaft, below the headframe (Hoist_ parts). After
+' LIFT_HOLD_MS its coil kicks the ball straight up; the curved steel scoop at the top (HoistScoop is its hidden collision shape)
+' turns it onto the wireform, Ramp017. A ball that does not make it drops back in the shaft and is kicked again.
+' In the real game: a standard vertical up-kicker under the playfield, open at its back for the ball, and a small motor for the wheel.
+' art/props/scripts/mine_entry.py makes the parts of the entrance.
+Const LIFT_ROLL_MS = 450     ' from the hole to the shaft
+Const LIFT_HOLD_MS = 350     ' at the foot of the shaft
+Const LIFT_DEPTH = -45       ' how low the ball is while it is below the playfield
 Const LIFT_FORCE = 34        ' kick strength, straight up
-Dim LiftState, LiftTime, LiftSpin, LiftTurn, LiftBall   ' LiftState: 0 empty, 1 holding. LiftBall: which ball it held last
-LiftBall = -1 : LiftState = 0 : LiftSpin = 0 : LiftTurn = 0
+Dim LiftState, LiftTime, LiftSpin, LiftTurn, LiftBall   ' LiftState: 0 empty, 1 holding, 2 a ball is on its way to the shaft. LiftBall: which ball it held last
+Dim LiftHeld, MineBall, MineTime                         ' the ball in the shaft, the one on its way, and since when
+LiftBall = -1 : LiftState = 0 : LiftSpin = 0 : LiftTurn = 0 : LiftTime = -10000
+Set LiftHeld = Nothing : Set MineBall = Nothing
+
+Sub MineKicker_Hit
+	Set MineBall = ActiveBall
+	MineTime = GameTime
+	LiftBall = MineBall.ID
+	If LiftState = 0 Then LiftState = 2
+	PlaySoundAt "target", MineKicker
+	MineKicker.TimerInterval = 10
+	MineKicker.TimerEnabled = 1
+	HitScore PTS_SHOT : GemShot 1 : ModeShot 1       'only here: a ball that drops back in the shaft is not a new shot
+End Sub
+
+Sub MineKicker_Timer
+	Dim t : t = GameTime - MineTime
+	If t < 110 Then
+		MineBall.Z = 25 + (LIFT_DEPTH - 25) * (t / 110) ^ 2
+		Exit Sub
+	End If
+	t = (t - 110) / (LIFT_ROLL_MS - 110) : If t > 1 Then t = 1
+	MineBall.Z = LIFT_DEPTH
+	MineBall.X = MineKicker.X + (LiftKicker.X - MineKicker.X) * t
+	MineBall.Y = MineKicker.Y + (LiftKicker.Y - MineKicker.Y) * t
+	If t < 1 Or LiftState = 1 Or GameTime - LiftTime < 900 Then Exit Sub       'another ball is in the shaft, or just left it
+	MineKicker.TimerEnabled = 0
+	MineKicker.Kick 0, 0
+	MineBall.VelX = 0 : MineBall.VelY = 0 : MineBall.VelZ = 0
+	MineBall.X = LiftKicker.X : MineBall.Y = LiftKicker.Y : MineBall.Z = 25    'LiftKicker takes it from here
+	Set MineBall = Nothing
+End Sub
 
 Sub LiftKicker_Hit
-	Dim again : again = (GameTime - LiftTime < 2500 And ActiveBall.ID = LiftBall)       'the same ball, dropped back from the top
-	LiftBall = ActiveBall.ID
+	Set LiftHeld = ActiveBall
+	LiftBall = LiftHeld.ID
 	LiftState = 1
 	LiftTime = GameTime
-	If Not again Then HitScore PTS_SHOT : GemShot 1 : ModeShot 1       'a full cart must not take a ball that drops back right after it has started the crystal
+	LiftHeld.Z = LIFT_DEPTH                  ' out of sight, until the coil kicks it
 	PlaySoundAt "target", LiftKicker
 	LiftKicker.TimerInterval = 10
 	LiftKicker.TimerEnabled = 1
@@ -859,20 +894,22 @@ End Sub
 
 Sub LiftKicker_Timer
 	If LiftState = 1 And GameTime - LiftTime >= LIFT_HOLD_MS And ShowAt = 0 Then       'it waits for the light show of a mode
-		LiftState = 0
+		LiftState = 0 : If Not MineBall Is Nothing Then LiftState = 2
 		LiftSpin = 9
 		PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(LiftKicker), 0.05, 0, 0, 1, AudioFade(LiftKicker)
 		PlayClip 8, "SFX_Chain", 1, ChainVolume, AudioPan(LiftKicker)
+		LiftHeld.Z = 25
 		LiftKicker.Kick 0, LIFT_FORCE, 1.5707
+		Set LiftHeld = Nothing
 		LiftKicker.Enabled = 0                ' otherwise the hole grabs the ball again as it leaves
 		LiftTime = GameTime
-	ElseIf LiftState = 0 And GameTime - LiftTime > 250 Then
+	ElseIf LiftState <> 1 And GameTime - LiftTime > 250 Then
 		LiftKicker.Enabled = 1
 	End If
 	LiftSpin = LiftSpin * 0.99               ' the wheel coasts to a stop
 	If LiftSpin < 0.15 Then
 		LiftSpin = 0
-		If LiftState = 0 Then LiftKicker.TimerEnabled = 0
+		If LiftState <> 1 And GameTime - LiftTime > 300 Then LiftKicker.TimerEnabled = 0
 	End If
 	LiftTurn = LiftTurn + LiftSpin : If LiftTurn >= 360 Then LiftTurn = LiftTurn - 360
 	HoistWheel_Iron.RotX = LiftTurn
@@ -3566,7 +3603,7 @@ End Sub
 '   CenterOrbit  up around the back and out on the left
 '   LeftRamp     counts at the top, once the ball has made it over
 '   RightLane    up past the ore cart and around the violet spire; a plunged ball does not count
-'   ClearRamp    the clear ramp on the right, down to the right inlane
+'   The clear ramp on the right has no switch: it ends in the right inlane, which has one
 Dim LastShot
 LastShot = ""
 
@@ -3588,10 +3625,6 @@ End Sub
 
 Sub SwRightLane_Hit
 	If ActiveBall.VelY < 0 Then Shot_RightLane
-End Sub
-
-Sub SwClearRamp_Hit
-	If ActiveBall.VelY > 0 Then Shot_ClearRamp
 End Sub
 
 ' The lanes beside the flippers, and the ball waiting at the plunger.
@@ -3631,7 +3664,6 @@ Sub Shot_LeftOrbit : LastShot = "LeftOrbit" : AddScore PTS_SHOT : GemShot 0 : Mo
 Sub Shot_UpperLoop : LastShot = "UpperLoop" : SkillShot 3 : AddScore PTS_SHOT : GemShot 3 : ModeShot 3 : End Sub
 Sub Shot_LeftRamp : LastShot = "LeftRamp" : SkillShot 2 : HitScore PTS_SHOT : GemShot 2 : LoopShot : ModeShot 2 : End Sub      'the gem first: its sound goes before the switchback's
 Sub Shot_RightLane : LastShot = "RightLane" : HitScore PTS_SHOT : GemShot 5 : ModeShot 5 : End Sub
-Sub Shot_ClearRamp : LastShot = "ClearRamp" : HitScore PTS_SHOT : End Sub
 Sub Lane_Rolled(lane) : LastShot = lane : HitScore PTS_LANE : End Sub
 
 ' Skill shots: every new ball drops out of the helix onto the upper flipper, and its three shots flash fast in cyan: the left ramp, the

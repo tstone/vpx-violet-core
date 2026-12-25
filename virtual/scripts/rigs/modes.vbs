@@ -110,7 +110,7 @@ Sub PT
 			PTPut 450, 700, 0, 0 : ShowMs = 2400 : PTdark = 9 : PTbright = 0 : PTShoot 1 : PTTo "show", 1000
 		Case "show"
 			PTCheck MinerColor = VIOLET, "the miner's dots are in it, in violet"
-			PTCheck ShowAt > 0 And PTheard And LiftState = 1, "the light show runs with its sound, and the hoist holds the ball: " & PTheard & " " & LiftState
+			PTCheck ShowAt > 0 And PTheard And LiftState > 0, "the light show runs with its sound, and the hoist holds the ball: " & PTheard & " " & LiftState
 			PTpark = GameTime + 2600 : PTTo "teal", 3000
 		Case "teal"
 			PTCheck MinerColor = MinerColors(0) And MinerDot1.State = 0, "and afterwards they are yellow and dark again"

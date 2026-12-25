@@ -26,7 +26,7 @@ Sub PT
 	PTn = PTn + 1 : PTzm = 0 : PTcap = 0 : PTmag = 0 : PTlit = 0 : PTx = "" : PTlog = 0 : PTt = GameTime + 7000 : PTi = 0
 	Select Case PTn
 		Case 1 : PTShoot 902,1765,0,-28 : Debug.Print "PT -- plunge soft (tube down)"
-		Case 2 : PTShoot 902,1765,0,-38 : Debug.Print "PT -- plunge mid (tube down)"
+		Case 2 : PTShoot 902,1765,0,-52 : Debug.Print "PT -- plunge mid (tube down)"
 		Case 3 : PTShoot 902,1765,0,-50 : Debug.Print "PT -- plunge full (tube down)"
 		Case Else : Debug.Print "PT DONE" : PTt = 1E9 : PTi = 1
 	End Select

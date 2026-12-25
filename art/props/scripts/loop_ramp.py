@@ -6,6 +6,7 @@
 #
 # It writes virtual/table/meshes/LoopRamp.glb, LoopRamp_Flange.glb, LoopRamp_Ears.glb and LoopRamp_Screws.glb, and puts the invisible ramps that carry the ball, Ramp009
 # (uphill) and Ramp010 (level), on the same line. BallDropU_Stop, the ring that stops the ball over the hole, fits the round end as it is.
+# Its inside is only .7 wider than the ball (radius 25), which gives every ball the same short stop before it drops: change both together.
 import bpy, json, math, os
 import numpy as np
 from mathutils import Vector
@@ -19,10 +20,10 @@ PATH = [(772.0, 188.0), (746.8, 192.8), (723.9, 203.9), (706.0, 222.1), (693.2, 
         (684.4, 344.1), (697.3, 366.0), (716.2, 383.4), (737.9, 397.0), (760.3, 408.6), (782.1, 421.3), (800.8, 438.1), (814.0, 459.5),
         (821.7, 483.5), (824.6, 508.6), (822.3, 533.7), (815.3, 557.9), (806.3, 581.5), (797.0, 605.0)]
 CLIMB, TOP = 12, 55
-END = 31                                                # radius of the round end
+END = 29                                                # radius of the round end: hardly wider than the ball, so it drops straight down
 # along the ramp (distance from the flap): half its width, and for each side how high the wall is and how far its lip sticks out.
 # Side -1 is the spire's. The walls are lower and the lips narrower where a beam or the iron of the spire is close
-WIDTH = ((0, 32), (60, 30), (130, 30), (145, 27.5), (168, 27.5), (185, 30), (999, 30))
+WIDTH = ((0, 32), (60, 30), (130, 30), (145, 27.5), (168, 27.5), (185, 30), (500, 30), (528, 28), (999, 28))
 WALL = {-1: ((0, 42), (225, 42), (240, 35), (258, 33), (272, 29), (282, 33), (298, 42), (999, 42)),
         1: ((0, 42), (70, 42), (88, 35), (103, 27), (108, 27), (120, 40), (130, 42), (999, 42))}
 LIP = {-1: ((0, 11), (125, 11), (137, 6.5), (168, 7), (180, 10), (190, 9), (212, 8), (225, 9), (240, 11), (278, 9), (287, 6), (300, 10), (999, 11)),

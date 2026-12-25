@@ -59,7 +59,7 @@ Sub PT
 	If CalloutEnd <> PTwas Then PTwas = CalloutEnd : PTsaid = PTsaid & SfxName & " "
 	If ShowAt > 0 And ShowWhich = 3 Then PTshow = True
 	n = PTCount
-	If LiftState = 1 Then PTin = LiftBall
+	If LiftState > 0 Then PTin = LiftBall
 	If SpireKicker.BallCntOver > 0 Then PTin = 1
 	If n > PTmost Then PTmost = n
 	PTheld = 0

@@ -55,12 +55,12 @@ Sub PT
 			PTCheck ShotHoist.State = 2 And ShotHoist.BlinkInterval = 90 And ArrowThree(1) = GemColors(0), "a full teal cart: the hoist flashes fast, teal after the crystal's colors"
 			ShowMs = 2400 : PTdark = 1 : PTholding = False : PTPut 325, 850, -12, -30 : PTTo "held", 700
 		Case "held"
-			PTCheck RunOn And RunCart = 0 And ModeNow = -1 And LiftState = 1 And ShowAt > 0, "the hoist starts the teal run and holds the ball for the show; the crystal mode pauses"
+			PTCheck RunOn And RunCart = 0 And ModeNow = -1 And LiftState > 0 And ShowAt > 0, "the hoist starts the teal run and holds the ball for the show; the crystal mode pauses"
 			PTCheck InStr(CalloutQueue, "VO_Brake|") > 0 Or SfxName = "VO_Brake1", "release the brake: " & SfxName
 			PTCheck VeinLights(2).State > 0.1 And VeinLights(11).State = 0 And VeinShown = GemColors(0), "a teal pulse runs down the vein: " & Round(VeinLights(2).State, 2)
 			PTfirst = GameTime : PTTo "release", 0
 		Case "release"
-			If LiftState = 1 Then Exit Sub
+			If LiftState > 0 Then Exit Sub
 			PTCheck GameTime - PTfirst > RUN_SHOW_MS - 1000 - 300, "the ball goes when the show is over, " & (GameTime - PTfirst + 700) & " ms after it came"
 			PTCheck PTdark < 0.3, "the lights went down for it: " & PTdark
 			PTCheck VeinAt = 0 And VeinLights(11).State = 0 And PTflare, "it reached the well, which flared up"

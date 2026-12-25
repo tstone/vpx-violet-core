@@ -45,7 +45,7 @@ Run each one as `uv run virtual/scripts/vc.py <command>`. Add `-h` to see its op
 | `setup` | Gets VPX (once) |
 | `build` | Builds the table into `dist/`. First it compiles the script with Windows' own VBScript, which is stricter than the script engine of some VPX versions, and stops at a syntax error. `test` does the same (on other systems this check is skipped) |
 | `unpack` | Brings VPX editor changes back into `virtual/table/` |
-| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test magnet` (Mana Well throws stay off the drain), `test outlanes`, `test multiball-saves` (ball saves during a multiball, and the check of GLF's ball count at every drain), `test skill` (`--seconds 170`, the skill shots), `test cart` (`--seconds 130`, the ore cart), `test apron` (hopping balls don't end up on the apron), `test power` (the lights going out after a drain), `test finale` (`--seconds 300`, the Mother Lode and the end of the game after it), `test callouts` and `test music` run the others (give ball-traps `--seconds 450`, music `--seconds 280`, callouts `--seconds 200`) |
+| `test` | Plays a copy with a scripted ball and checks how high it got. `test game` (`--seconds 240`) plays a whole two-player game. `test modes` (`--seconds 165`) plays the crystal modes. `test reverse-ramp`, `test switches` (`--seconds 110`), `test effects`, `test ball-traps`, `test hoist` (shots at the mine: how many it catches, and whether the coil gets them up), `test inlanes` (`--seconds 150`, balls roll through both inlanes, and it counts how many get in), `test magnet` (Mana Well throws stay off the drain), `test outlanes`, `test multiball-saves` (ball saves during a multiball, and the check of GLF's ball count at every drain), `test skill` (`--seconds 170`, the skill shots), `test cart` (`--seconds 130`, the ore cart), `test apron` (hopping balls don't end up on the apron), `test power` (the lights going out after a drain), `test finale` (`--seconds 300`, the Mother Lode and the end of the game after it), `test callouts` and `test music` run the others (give ball-traps `--seconds 480`, music `--seconds 280`, callouts `--seconds 200`) |
 | `sounds` | Cuts the effects and cave ambience out of the recordings in `sounds/raw/` |
 | `capture` | Saves a picture of the table to `dist/shots/` |
 | `render-art` | Renders the playfield print from `art/playfield/`; `--apply` puts it in the table and in the baked light on the floor. Needs Edge or Chrome |
@@ -76,7 +76,7 @@ which is only starting (see `PLAN.md`). What both use is at the top: the art, th
 | `art/playfield/` | The script that composes the playfield print, and its data. `gems.py` makes the gem inserts, `carts.py` the gem pyramids in the carts, `bonus.py` the clear 2X to 4X inserts, `lantern.py` the lantern, its inserts, the flames under the spinners and the lantern on the spinner blades, `targets.py` the tools on the D-I-G drop targets and the mine lamp's light on them, `vein.py` the crack to the Mana Well, which lights up through the print, `miner.py` the three dots behind the captive ball's insert, `spots.py` the gem inserts at the captive ball and the ore cart and the circle at the kicker target |
 | `art/apron/` | `apron.py` builds the 3D apron (timber wall, rocks, crystals, card boards, plunger cover) with Blender 5.3: `blender -b --factory-startup -P art/apron/apron.py`, and `-- draft` at the end for a quick look. `cards.py` makes stand-in pictures for its two cards; to use your own, save them over `virtual/table/images/ApronCard_Rules.png` (left) and `ApronCard_Title.png` (right), 1620x882 or the same shape |
 | `art/spires/` | `gradient.py` paints the light of the three crystal spires from blue at the foot to pinkish purple at the tips, by height on their meshes: `uv run --with numpy --with pillow art/spires/gradient.py` |
-| `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference. `scripts/chute.py` makes the ore chute at the end of the left wireform, `scripts/shed.py` the mine shed over the lane into the hoist, `scripts/loop_ramp.py` the clear ramp around the right crystal |
+| `art/props/` | Finished art pieces, and the one-off Blender scripts that made them, kept for reference. `scripts/chute.py` makes the ore chute at the end of the left wireform, `scripts/shed.py` the mine shed over the lane into the hoist, `scripts/loop_ramp.py` the clear ramp around the right crystal. `scripts/mine_entry.py` makes the hole and the steel hood under the shed, and needs only uv |
 | `sounds/` | `clips.toml`, the list of effects to cut from recordings, `cave.flac`, the reverb they share, and where the recordings come from |
 | `virtual/scripts/` | `vc.py`, the ball tests, the library that runs the game (see below), and the VPX settings the tests use |
 
@@ -100,6 +100,12 @@ you see are only for looks: balls hit the invisible `zCol_Rubber_` parts in the 
 
 `Ramp006`, the entry of the left ramp, has numbers of its own: the ramp material, but with a bounce of 0.3 instead of 0.5. With 0.5 the usual shots
 from the upper flipper bounced back down at the bend.
+
+The way from the plunger to the upper flipper has its own numbers too, so that every ball gets there, waits the same short time and drops straight down:
+
+- `ShooterGuard`, the guide in the top corner: friction 0.1. With the metal material the ball lost most of its speed there, and some full plunges rolled back.
+- `Ramp009` and `Ramp010`, the clear ramp: bounce 0.3, friction 0.05 on the climb and 0.3 on the level part, which brakes the ball before the drop.
+- `BallDropU_Stop`, the ring at the end: hardly wider than the ball, friction 0.3.
 
 ## Sounds
 
