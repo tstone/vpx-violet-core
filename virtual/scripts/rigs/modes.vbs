@@ -147,22 +147,19 @@ Sub PT
 			PTCheck ModeNow = -1 And Tier(0) = 1 And Bonus2X.State = 1 And Progress(0) = 0, "the left crystal is done with the fourth shot"
 			PTCheck PlayfieldX = 2 And Bonus2X.State = 1, "the playfield is 2X now"
 			PTCheck GetPlayerState("score") >= PTpts + PTS_MODE + ModeBonus(0), "and paid"
-			PTPut 450, 700, 0, 0 : PTQualify : PTCheck PTLights = "6b2", "the center crystal is next, at the scoop: " & PTLights
+			PTPut 450, 700, 0, 0 : PTQualify : PTCheck PTLights = "6b2", "the center crystal is next, at its target: " & PTLights
 			ModeShot 1 : PTCheck ModeNow = -1, "the left one does not start again at the hoist"
 			ModeShot 5 : PTCheck ModeNow = -1, "and the right one not before the center one" : PTTo "scoop", 3000
-		Case "scoop" : PTCheck PTSpire("L") = 3, "the spire is full again" : PTPut 450, 700, 0, 0 : PTShoot 6 : PTTo "cobalt", 3400
+		Case "scoop" : PTCheck PTSpire("L") = 3, "the spire is full again" : PTPut 450, 700, 0, 0 : ModeShot 6 : ForkWant = False : PTTo "cobalt", 3400      'without holding the ball: that is what the test fork is for
 		Case "cobalt"
-			PTCheck ModeNow = 2 And PTLights = "7b2", "the scoop starts the center crystal: " & PTLights
-			ModeShot 10 : ModeShot 6 : PTCheck Progress(2) = 0, "wrong targets do nothing"
-			PTi = 0 : PTlist = Array(7, 11, 1, 10) : PTTo "deep", 3000
+			PTCheck ModeNow = 2 And PTLights = "6b2", "its target starts the center crystal: " & PTLights
+			ModeShot 10 : ModeShot 1 : PTCheck Progress(2) = 0, "wrong targets do nothing"
+			PTi = 0 : PTlist = Array(6, 6, 6) : PTTo "deep", 3000
 		Case "deep"
 			If PTi > 0 Then
-				If PTi < 4 Then PTCheck Progress(2) = PTi, "cobalt step " & PTi & " done, next " & PTLights Else PTCheck Tier(2) = 1 And ModeNow = -1 And PlayfieldX = 3 And Bonus3X.State = 1, "the center crystal is done, 3X"
+				If PTi < 3 Then PTCheck Progress(2) = PTi And PTLights = "6b2", "hit " & PTi & " on the target counts, next " & PTLights Else PTCheck Tier(2) = 1 And ModeNow = -1 And PlayfieldX = 3 And Bonus3X.State = 1, "the center crystal is done, 3X"
 			End If
-			If PTi = 3 Then PTCheck PTLights = "9w2 10w2" And OreLoaded And OreState = 0, "both wheels of the ore cart flash white while the mode wants them: " & PTLights : OreHit 0 : PTCheck PTLights = "9w1 10w2" And OreState = 0 And ModeNow = 2 And Progress(2) = 3, "one wheel is not enough, and it stays lit: " & PTLights
-			If PTi = 4 Then PTCheck OreState > 0 And Not OreLoaded, "and the other one dumps it: " & OreState
-			If PTi = 4 Then PTTo "violet", 2500 : Exit Sub
-			If PTi = 1 Then PTCheck PTLights = "11b2", "the lamp at the Mana Well flashes blue"
+			If PTi = 3 Then PTTo "violet", 2500 : Exit Sub
 			PTPut 450, 700, 0, 0 : PTShoot PTlist(PTi) : PTi = PTi + 1 : PTTo "deep", 1600
 		Case "violet"
 			PTPut 450, 700, 0, 0 : PTQualify : PTCheck PTLights = "5b2", "only the right crystal is left: " & PTLights

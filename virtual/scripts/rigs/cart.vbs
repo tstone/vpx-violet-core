@@ -1,5 +1,5 @@
 ' The ore cart: real shots at both wheels. In normal play they are plain targets: a flash, nothing stays lit, it never tips. With a load
-' (here the last step of the center crystal) both wheels flash white, a hit makes one stay lit, also over a drain, and both make it tip and
+' (the last shot of a cart run) both wheels flash white, a hit makes one stay lit until the ball is over, and both make it tip and
 ' come back level. No ball stays behind at the cart.
 Dim PTstate, PTt, PTbad, PTpts, PTi, PTtop, PTstuck, PTsince, PTball, PTflash, PTlow, PThigh
 PTflash = 0 : PTlow = 9 : PThigh = 0
@@ -18,7 +18,7 @@ Sub PTShoot(at, from, v)        'at a place on the cart's front (-29 and 29 are 
 	PTPut 675.8 + x * c + y * s, 542.4 + x * s - y * c, v * (-from * c + 141 * s) / d, v * (-from * s - 141 * c) / d
 End Sub
 Function PTDark : PTDark = (OreMask = 0 And OreGlowL.State + OreGlowR.State = 0 And OreTub_CrystalL.BlendDisableLighting < 0.2 And OreTub_CrystalR.BlendDisableLighting < 0.2) : End Function
-Sub PTLoad : ModesOn = True : SetPlayerState "prog2", 3 : ModeNow = 2 : ModeRunning = True : ArrowsShow : End Sub
+Sub PTLoad : RunCart = 0 : RunOn = True : RunShot = -1 : RunNext = GameTime + 90000 : ArrowsShow : End Sub
 Sub PT
 	Dim b
 	If PTstate = "done" Or Not PTReady Then Exit Sub
@@ -64,14 +64,15 @@ Sub PT
 			PTCheck CLng(GetPlayerState("ball")) = PTball + 1 And PTDark, "the next ball starts with a dark cart: ball " & GetPlayerState("ball")
 			PTLoad : PTTo "back", 400
 		Case "back"
-			PTCheck OreMask = 1 And ShotWheelL.State = 1 And ShotWheelR.State = 2, "the mode goes on with the left wheel still lit: " & OreMask
+			PTCheck OreMask = 0 And ShotWheelL.State = 2 And ShotWheelR.State = 2, "a new run starts with neither wheel lit: " & OreMask : PTShoot -29, 0, 22 : PTTo "back2", 700
+		Case "back2"
 			PTtop = 0 : PTShoot 29, 0, 22 : PTTo "dump", 700          'soon: the ball can be in the drain a second after the hit
 		Case "dump"
-			PTCheck OreState >= 2 And PTtop > 0 And ModeNow = -1 And Tier(2) = 1, "a ball at the right wheel makes it tip and finishes the mode: state " & OreState & ", tip " & Round(PTtop)
+			PTCheck OreState >= 2 And PTtop > 0 And Not RunOn And CLng(GetPlayerState("ship0")) = 1, "a ball at the right wheel makes it tip and finishes the run: state " & OreState & ", tip " & Round(PTtop)
 			PTPut 450, 700, 0, 0 : PTTo "level", 3500
 		Case "level"
 			PTCheck PTtop = ORE_ANGLE And OreState = 0 And OreTip = 0 And OreTub_Wood.RotX = 0 And Not OreTimer.Enabled, "it tips " & PTtop & " degrees and is level again"
-			PTCheck PTDark And CLng(GetPlayerState("ore")) = 0, "and dark"
+			PTCheck PTDark, "and dark"
 			Debug.Print "PT problems " & PTbad : Debug.Print "PT DONE" : PTstate = "done"
 	End Select
 End Sub

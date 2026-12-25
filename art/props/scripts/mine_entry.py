@@ -8,15 +8,13 @@
 # invisible block between the hood and the shaft, where a ball would stay.
 # Everything is measured from the middle of the shaft (part LiftKicker), in table units: a is how far into the lane's direction (minus is toward the
 # player), b how far to the player's left.
-import json, math, struct
-from pathlib import Path
+import json, math
 import numpy as np, trimesh
 from scipy.interpolate import CubicSpline
 from shapely.geometry import LineString, box
 from shapely.affinity import translate
+from tablepart import TABLE, part, write_mesh
 
-TABLE = Path(__file__).resolve().parents[3] / "virtual" / "table"
-METRES = .00053975
 SHAFT = np.array([257.0, 694.0])
 IN = np.array([-.29, -.957]) / math.hypot(.29, .957); LEFT = np.array([IN[1], -IN[0]])
 HOLE = -93.0                                           # middle of the hole
@@ -31,37 +29,8 @@ HOOD = [(-66, -14), (-65, 0), (-64.5, 14), (-65.5, 28), (-69.5, 41), (-77, 52), 
 def world(a, b): return SHAFT + IN * a + LEFT * b
 CENTER = world(HOLE, MIDDLE)
 def save(name, V, F, uv, look=None):                    # look: for each corner the direction it faces, instead of that of its own face
-    P = np.array([(*(world(a, b) - CENTER), z) for a, b, z in V]) * METRES
-    m = trimesh.Trimesh(np.c_[P[:, 0], P[:, 2], P[:, 1]], F, process=False)
-    whole = m.copy(); whole.merge_vertices(merge_tex=True, merge_norm=True)
-    if whole.is_watertight:                             # which way the faces look can only be told from the joined body
-        whole.fix_normals(); m.faces = [f if list(w) in ([a, b, c], [b, c, a], [c, a, b]) else f[::-1] for f, w, (a, b, c) in zip(m.faces, whole.faces, joined(m, whole))]
-    else:
-        m.faces = [f if n[1] > 0 else f[::-1] for f, n in zip(m.faces, m.face_normals)]        # a flat plate looks up
-    N = m.vertex_normals if look is None else np.array([(*(IN * a + LEFT * b), z) for a, b, z in look])[:, [0, 2, 1]]
-    # written by hand: the files of trimesh carry a small picture, and VPX refuses a mesh file with a picture in it
-    data, views, access = b"", [], []
-    for a, kind in ((m.vertices.astype("<f4"), "VEC3"), (N.astype("<f4"), "VEC3"), (np.array(uv, "<f4"), "VEC2"), (m.faces.astype("<u4").ravel(), "SCALAR")):
-        views.append({"buffer": 0, "byteOffset": len(data), "byteLength": a.nbytes})
-        access.append({"bufferView": len(access), "componentType": 5125 if kind == "SCALAR" else 5126, "count": len(a), "type": kind})
-        data += a.tobytes()
-    access[0].update(min=m.vertices.astype("<f4").min(0).tolist(), max=m.vertices.astype("<f4").max(0).tolist())
-    head = json.dumps({"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}], "buffers": [{"byteLength": len(data)}],
-                       "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3}]}], "bufferViews": views, "accessors": access}).encode()
-    head += b" " * (-len(head) % 4)
-    (TABLE / "meshes" / f"{name}.glb").write_bytes(struct.pack("<4s2I", b"glTF", 2, 28 + len(head) + len(data)) + struct.pack("<I4s", len(head), b"JSON") + head
-                                                    + struct.pack("<I4s", len(data), b"BIN\0") + data)
-    print("MADE", name, len(m.vertices), len(m.faces), "closed" if whole.is_watertight else "flat")
-
-def joined(m, whole):                                   # the faces of m, with the corners of the joined body
-    at = {tuple(v): i for i, v in enumerate(whole.vertices.round(7))}
-    return [[at[tuple(v)] for v in m.vertices[f].round(7)] for f in m.faces]
-
-def part(name, like, **new):
-    j = json.loads((TABLE / "parts" / f"{like}.json").read_text(encoding="utf-8")); j.update(new)
-    (TABLE / "parts" / f"{name}.json").write_text(json.dumps(j, indent=2), encoding="utf-8", newline="\n")
-    order = TABLE / "table.json"; text = order.read_text(encoding="utf-8")
-    if f'"{name}"' not in text: order.write_bytes(text.replace('    "LiftKicker",', f'    "LiftKicker",\n    "{name}",').encode())
+    turn = lambda P: np.array([(*(IN * a + LEFT * b), z) for a, b, z in P])
+    write_mesh(name, turn(V) - np.array([*(CENTER - SHAFT), 0]), F, uv, None if look is None else turn(look))
 
 # ---- the hood: the line from the side made thick, as wide as the lane. Every face has its own corners, so the edges stay sharp
 line = np.array(HOOD, float); at = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]

@@ -60,7 +60,7 @@ Sub PT
 	If ShowAt > 0 And ShowWhich = 3 Then PTshow = True
 	n = PTCount
 	If LiftState > 0 Then PTin = LiftBall
-	If SpireKicker.BallCntOver > 0 Then PTin = 1
+	If GameTime - ForkHitAt < 300 Then PTin = 1
 	If n > PTmost Then PTmost = n
 	PTheld = 0
 	If PThold And n > 0 Then If PTa.Y > 1100 And PTa.ID <> PTgo Then PTMove PTa, 400, 1250, 0, 0 : PTheld = 1
@@ -119,14 +119,14 @@ Sub PT
 		Case "hoist3"                   'both leave the hoist, and then wait where they cannot drain
 			If n < 3 Then PTCheck False, "a ball got lost at the hoist" : PTTo "end", 0 : Exit Sub
 			If PTheld < 3 And GameTime < PTt + 15000 Then Exit Sub
-			PTCheck PTheld = 3 And PTin > 0, "two balls at the hoist come back, after " & (GameTime - PTt) & " ms: " & Round(PTa.X) & "," & Round(PTa.Y) & " " & Round(PTb2.X) & "," & Round(PTb2.Y) : PTTo "scoop", 500
-		Case "scoop"
-			PTin = -1 : PTMove PTa, 390, 380, -1, -25 : PTTo "scoop2", 400
-		Case "scoop2" : PTMove PTb2, 390, 380, -1, -25 : PTTo "scoop3", 100
-		Case "scoop3"
-			If n < 3 Then PTCheck False, "a ball got lost at the scoop" : PTTo "end", 0 : Exit Sub
+			PTCheck PTheld = 3 And PTin > 0, "two balls at the hoist come back, after " & (GameTime - PTt) & " ms: " & Round(PTa.X) & "," & Round(PTa.Y) & " " & Round(PTb2.X) & "," & Round(PTb2.Y) : PTTo "target", 500
+		Case "target"
+			PTin = -1 : PTMove PTa, 390, 380, -1, -25 : PTTo "target2", 400
+		Case "target2" : PTMove PTb2, 390, 380, -1, -25 : PTTo "target3", 100
+		Case "target3"
+			If n < 3 Then PTCheck False, "a ball got lost at the target of the center crystal" : PTTo "end", 0 : Exit Sub
 			If PTheld < 3 And GameTime < PTt + 15000 Then Exit Sub
-			PTCheck PTheld = 3 And PTin > 0, "two balls at the scoop come back, after " & (GameTime - PTt) & " ms" : PTTo "one", 0
+			PTCheck PTheld = 3 And PTin > 0, "two balls at the target of the center crystal come back, after " & (GameTime - PTt) & " ms" : PTTo "one", 0
 		Case "one"
 			ModeNow = 0 : ModeRunning = True : SetPlayerState "prog0", 1
 			PTpts = PTNum("ball") : PTDrain PTa : PTTo "two", 2500

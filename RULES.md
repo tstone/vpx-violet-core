@@ -25,7 +25,7 @@ Fill every cart and activate two crystals, and the Mana Well is ready for the fi
 | Cyan, flashing fast | The skill shots of a new ball |
 | Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 4X, the playfield multiplier |
 | The four bolts of the Mana Well, pulsing, and light trickling down the crack into the well | The Mother Lode is ready |
-| All three gem colors, flashing fast | The scoop: the Mother Lode starts here. In it: every shot that holds gems |
+| All three gem colors, flashing fast | The target under the center crystal: the Mother Lode starts here. In it: every shot that holds gems |
 | Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: a full cart waits there. In a cart run: its shot |
 | Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
 | Orange gold | The lantern: how full it is, the arrows that flash when it needs light, and the flames under the spinners, which flash as they charge it |
@@ -75,7 +75,7 @@ left to right: you always start the left one first, then the center one, then th
 | Shot | Starts |
 |---|---|
 | Hoist (the mine head shaft) | the left crystal: flow |
-| Center scoop | the center crystal: aim |
+| The target under it, at the end of its lane | the center crystal: aim |
 | Right lane (into the helix) | the right crystal: combos |
 
 - Every crystal has one mode. A crystal that is done does not flash.
@@ -86,7 +86,7 @@ left to right: you always start the left one first, then the center one, then th
 
 **During a mode**
 
-A mode starts with a light show of about 2 seconds. The hoist and the scoop hold the ball until it is over; in the
+A mode starts with a light show of about 2 seconds. The hoist holds the ball until it is over, the center crystal keeps it (see below); in the
 helix the ball goes on, so your first combo gets 2 extra seconds.
 
 The next X insert flashes (the one this crystal will light), and its spire goes dark and fills up again as you make progress. There is no time limit.
@@ -96,8 +96,16 @@ again, shoot the same crystal, and you go on where you were. You can also do ano
 | Crystal | Skill | Mode | Each shot | Finished |
 |---|---|---|---|---|
 | **Left** | flow | Left orbit, hoist, right orbit and right lane are lit. Make each one once, in any order | 3,000,000 | 35,000,000 |
-| **Center** | aim | One target at a time, in this order: captive ball, Mana Well, hoist, ore cart. A wrong target does nothing. The hoist brings a load up: hit both wheels of the ore cart to dump it | 3,000,000 | 50,000,000 |
+| **Center** | aim | Two pins come up and hold the ball in front of the target, and you get another one. Shoot it at the held ball to knock that into the target, 3 times | 3,000,000 | 50,000,000 |
 | **Right** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
+
+The held ball of the center crystal:
+
+- The ball you play it with is saved for 10 seconds, plus a hidden 2 seconds.
+- The third hit activates the crystal and lets the held ball go: both balls are in play.
+- If you lose the ball in play, the held one is let go and you play on with it. The mode goes on, but now you hit the target with the ball itself.
+- When a ball ends the mode, the hits you made stay. The next time you start it, a ball is held again.
+- While two balls are out, no cart run or other multiball starts, no other crystal, and the captive ball doesn't count.
 
 These modes stand in until the real ones are designed.
 
@@ -110,8 +118,6 @@ mode runs, the X it will light flashes.
 The flowing shots of the combo mode are the left orbit, left ramp, upper loop, right orbit and right lane.
 Its arrows flash while the 7 seconds run, and faster at the end. The shot that starts the mode counts as the first one, the same
 shot twice in a row counts as a combo, and the third shot in a row is the second combo.
-
-The Mana Well has no arrow. The lamp above it flashes when it is next.
 
 ## Miner's multiball
 
@@ -233,8 +239,8 @@ in the rock into the well. Nothing makes you start it: you can go on for the thi
 
 **Starting it takes two steps:**
 
-1. Light all four bolts of the Mana Well. That wakes it, and the center scoop flashes in all three gem colors for 15 seconds.
-2. Shoot the scoop. If you don't, the well goes back to sleep and the game goes on. Light the four bolts to wake it again.
+1. Light all four bolts of the Mana Well. That wakes it, and the target under the center crystal flashes in all three gem colors for 15 seconds.
+2. Shoot that target. If you don't, the well goes back to sleep and the game goes on. Light the four bolts to wake it again.
 
 While the well is awake, no crystal mode, cart run or miner's multiball starts. It can't be woken during one of those either.
 
@@ -245,7 +251,7 @@ and everything else is dark:
 | Phase | Shots |
 |---|---|
 | 1, left | left orbit, hoist, captive ball |
-| 2, middle | left ramp, upper loop, center scoop, right orbit, striker |
+| 2, middle | left ramp, upper loop, target under the center crystal, right orbit, striker |
 | 3, right | both wheels of the ore cart, right lane, Mana Well |
 | 4 | all of them |
 
@@ -284,13 +290,13 @@ It goes on for as long as you keep looping. After 4 seconds without a ramp it st
 The two front wheels of the mine cart on the upper playfield are targets. Most of the time they are just that, and can have
 a gem to collect. The cart does not tip.
 
-It tips only at the end of a cart run and of the center crystal's mode:
+It tips only at the end of a cart run:
 
 1. The hoist brings a load up. The crystals in the ore cart flash, and both wheel inserts flash white.
 2. Hit a wheel, and that half of the crystals and that insert stay lit. There is no time limit.
-3. With both wheels lit the cart tips over, and the run or the mode is finished.
+3. With both wheels lit the cart tips over, and the run is finished.
 
-A wheel you hit for the center crystal is still lit when you get back to it on the next ball. A cart run that ends with the ball starts its ore cart over.
+A cart run that ends with the ball starts its ore cart over.
 
 ## End of the ball
 

@@ -24,7 +24,7 @@ Sub PTMids               'one callout in the second half of every mode, without 
 	For g = 1 To 60
 		SetPlayerState "mids_said", 0 : all_ = 0
 		For m = 0 To 8
-			ModeNow = m Mod 3 : steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_STEPS)(ModeNow)
+			ModeNow = m Mod 3 : steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_HITS)(ModeNow)
 			If m < 3 Then SetPlayerState "mid" & ModeNow, 0
 			SetPlayerState "tier" & ModeNow, Int(m / 3) : CalloutQueue = "" : at = 0
 			For k = 1 To steps - 1

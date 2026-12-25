@@ -36,7 +36,7 @@
   "scatter": 0.0,
   "reflection_strength": 1.0,
   "refraction_thickness": 10.0,
-  "prim_rot1_x": 90.0,
+  "prim_rot1_x": 0.0,
   "prim_rot1_y": 0.0,
   "prim_rot1_z": 0.0,
   "prim_trans_x": 0.0,
@@ -53,15 +53,15 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 826.0,
-    "y": 1247.0,
+    "x": 831.0,
+    "y": 1208.0,
     "z": 0.0,
     "w": 0.0
   },
   "size": {
-    "x": 28.0,
-    "y": 23.0,
-    "z": 28.0,
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0,
     "w": 0.0
   },
   "use_depth_mask": true,

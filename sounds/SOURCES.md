@@ -5,6 +5,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 
 | File | By | Used for |
 |---|---|---|
+| `benkirb-shine-9-268911.mp3` | benkirb | SFX_Crystal |
 | `chisper-sparkle-burst-645301.mp3` | chisper | SFX_ModeShot |
 | `floraphonic-metal-slam-5-189786.mp3` | floraphonic | SFX_Slam |
 | `floraphonic-power-up-sparkle-1-177983.mp3` | floraphonic | SFX_Switchback |

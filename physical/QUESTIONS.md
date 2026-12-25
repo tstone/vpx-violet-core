@@ -9,7 +9,10 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
 ### When you have played it
 
 - Is the upper flipper feed in the virtual table good now?
-- Does the new star post below the Mana Well feel right?
+- Are the outlanes right with the new posts above them? Left the corner post is 9 mm lower, right 16 mm higher. In a test with 70 balls aimed at each mouth the right one
+  took 28 instead of 21, and the left one 26, as before. The small post in each outlane still has a hole 6 mm higher and lower.
+- Is the ball lock at the center crystal (target and fork) good to play? When nothing is lit there the ball comes straight back from the target, where the old scoop
+  used to feed the right flipper.
 
 ## Measure
 
@@ -32,6 +35,12 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
 
 ## To talk about
 
+- **Center crystal, ball lock:** replaces the scoop. Tried in the virtual table (`art/props/scripts/fork.py`): two pins with a point on top, 8 mm thick, 28 mm from middle to middle, that
+  come up 29 mm out of the board, 23 mm without the point, and a target 31 x 25 mm whose face is 59 mm behind the line of the pins. The held ball rolls about 35 mm between the pins and the target.
+  In the simulation 80 of 80 shots are caught when the pins are up 30 ms after the hit on the target.
+  - To find out: which mech is the one in your photo, what does it measure, and how much room does it need below the board? There the upper loop's
+    and the kicking target's parts are close.
+  - A switch that sees the ball between the pins and the target: an opto across the lane, or a roll-under.
 - **Hoist, catching the ball:** two holes. Tried in the virtual table (`art/props/scripts/mine_entry.py`) and fine there, so the mech is next.
   The player shouldn't see the hole: the shed's roof reaches 58 mm in front of the middle of the hole, and the boards that hang from it end 36 mm above
   the board. So the real shed is carried by its posts and hangs over freely by about 33 mm.

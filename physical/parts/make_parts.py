@@ -50,7 +50,7 @@ def frame(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-def test_print(part, layers, limits, thick):
+def test_print(part, layers, limits, thick, name=""):
     """A plate with the holes of a part, to try the real one in."""
     (x0, y0, x1, y1), plate = limits, block((limits[0], limits[2]), (limits[1], limits[3]), (0, thick))
     for _, kind, *what in layers:
@@ -60,7 +60,7 @@ def test_print(part, layers, limits, thick):
                 plate -= Pos(x, y, thick / 2) * Cylinder(size / 2, thick + 2)
         elif all(x0 < x < x1 and y0 < y < y1 for x, y in what[0]):
             plate -= Pos(0, 0, -1) * extrude(make_face(Polyline(*what[0], close=True)), thick + 2)
-    export_stl(plate, str(HERE / part / f"{Path(part).name}-test.stl"))
+    export_stl(plate, str(HERE / part / f"{Path(part).name}{name}-test.stl"))
 
 
 def rear_target():
@@ -96,7 +96,13 @@ def trough():
     The opening for the ball exit is a plain rectangle, 41.5 mm wide. The first test print, on a real trough, was 2 mm too narrow and had two
     notches that nothing goes through. Six wood screws hold the trough, as on the reference playfield (Stern's board with this trough).
     Beside them are three pairs of nuts, pressed into the trough with their openings up. The board has no holes for them. The test print
-    does, to see where they are. In the last pair they are oblong, as one model has it at 23.65 from the middle and the other at 25.4."""
+    does, to see where they are.
+
+    The chute leans over by 30 degrees. At the bottom of a 12 mm board it ends 7.5 mm before the edge of the opening, at the top 1.7, and its lip
+    just above the board 0.3. So on the thin test print the opening looks too long there. Three photos of a real one on that print put its lip
+    within 1 mm of the model (2026-12-25). The exit test print is as thick as the board, to see it fit.
+
+    In the last pair they are oblong, as one model has it at 23.65 from the middle and the other at 25.4."""
     part, wide = "mechs/WPC-trough", 41.5
     layers = [("EXIT_OPENING", "shape", frame(-34.5, -wide / 2, 24.0, wide / 2)),
               ("DRAIN_OPENING", "shape", frame(-205.7, -15.88, -104.1, 15.88)),
@@ -106,6 +112,7 @@ def trough():
     nuts = [("NUTS", "hole", x, side * y, size) for x, y in ((-122.2, 23.65), (-45.9, 23.65), (-7.9, 23.65), (-7.9, 25.4)) for side in (-1, 1)]
     nuts += [("NUTS", "shape", frame(-7.9 - size / 2, min(side * 23.65, side * 25.4), -7.9 + size / 2, max(side * 23.65, side * 25.4))) for side in (-1, 1)]
     test_print(part, layers + nuts, (-209, -31, 30, 31), 2)
+    test_print(part, layers + nuts, (-52, -31, 30, 31), 12, "-exit")
 
 
 def drawn(part, nuts=0.0, flat=False):
@@ -143,19 +150,10 @@ def t_nut():
     export_step(nut, str(folder / "t-nut-6-32.step"))
 
 
-def machine_screw(name, thread, length, head, high, top, up=False):
-    """A pan head screw, the thread as a plain rod. Zero point: under its head. With up: from below the board, its head at top."""
-    step = 1 if up else -1
-    screw = Pos(0, 0, top + step * length / 2) * Cylinder(thread / 2, length) + Pos(0, 0, top - step * high / 2) * Cylinder(head / 2, high)
-    (HERE / "bolts" / name).mkdir(parents=True, exist_ok=True)
-    export_step(screw, str(HERE / "bolts" / name / f"{name}.step"))
-
-
 rear_target()
 newton_ball()
 lane_spacer()
 t_nut()
-machine_screw("6-32x0.75in-from-below", 3.0, 19.05, 6.9, 2.1, -12.0, up=True)  # 7 mm into a plastic mini-post; drawn without the thread it cuts there
 trough()
 # the lane guides: one stack for both sides, flipped over on the right. Zero point: the flipper shaft
 drawn("lane-guides/lane-guide", nuts=4.902, flat=True)  # 0.074 in stainless, 6-32 T-nuts below

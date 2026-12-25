@@ -1,4 +1,4 @@
-' The Mother Lode from start to end, in a game with two players: what makes it ready, the well waking up and going back to sleep, the scoop, the
+' The Mother Lode from start to end, in a game with two players: what makes it ready, the well waking up and going back to sleep, the center crystal's target, the
 ' four phases, the overload, the dead flippers and the bonus. Then the other player plays on alone, and the game ends after their last ball.
 BallSaveSeconds = 60 : BallEndShow = True         'so long that the ball save of the first ball is still on when the finale starts
 Dim PTs, PTt, PTbad, PTb, PTi, PTscore, PTballs, PTtexts, PTdarkAt(5), PTbright, PTsaid, PTwas, PTlost
@@ -108,20 +108,20 @@ Sub PT
 			PTCheck WellUntil = GameTime + WAKE_MS, "the clock starts when the throw is over"
 			PTTo "awake", 300
 		Case "awake"
-			PTCheck ShotScoop.State = 2 And ArrowHow(6) = 3, "the scoop flashes"
+			PTCheck ShotScoop.State = 2 And ArrowHow(6) = 3, "the target of the center crystal flashes"
 			WellUntil = GameTime : PTTo "asleep", WAKE_GRACE_MS + 200
 		Case "asleep"
 			PTCheck Not WellAwake And ArrowHow(6) <> 3 And ModeMayStart And WellReady, "not shot in time: the well sleeps, and can be woken again"
 			PTLight : ManaEnd : AnvilMagnetTimer.Enabled = False : PTTo "again", 300
 		Case "again"
-			PTsaid = "" : PTPut SpireKicker.X, SpireKicker.Y - 5, 0 : PTTo "suck", 400
+			PTsaid = "" : PTPut 391, 330, -20 : PTTo "suck", 400
 		Case "suck"
-			PTCheck LodeOn And LodeStage = -1 And CLng(GetPlayerState("lode_done")) = 1, "the scoop starts it" : PTTo "black", LODE_SUCK_MS + 300 - 400
+			PTCheck LodeOn And LodeStage = -1 And CLng(GetPlayerState("lode_done")) = 1, "a ball at the target starts it" : PTTo "black", LODE_SUCK_MS + 300 - 400
 		Case "black"
 			PTCheck GIWarm.State = 0 And PTSum(LodeItems) = 0 And PTSum(SpotLights) = 0 And LampGlass.State = 0 And ManaWell.State = 0, "every light has gone into the well"
-			PTCheck SpireKicker.BallCntOver > 0, "the scoop holds the ball" : PTTo "burst", LODE_DARK_MS - LODE_SUCK_MS - 300 + 200
+			PTCheck ForkState = 2, "the fork holds the ball" : PTTo "burst", LODE_DARK_MS - LODE_SUCK_MS - 300 + 200
 		Case "burst"
-			PTCheck LodeStage = 0 And GIWarm.State = 1 And GIWarm_Bulbs.Opacity > 150 And LampFlame_Lit.Opacity > 200, "then it bursts, brighter than ever"
+			PTCheck LodeStage = 0 And GIWarm.State = 1 And GIWarm_Bulbs.Opacity > 150 And LampFlame_Lit.Opacity > 200, "then it bursts, brighter than ever" : PTCheck ForkState = 0, "and lets the ball go"
 			PTTo "one", LODE_GO_MS - LODE_DARK_MS - 200 + 3000
 		Case "one"
 			PTCheck LodeSize = 3, "45 gems in the game: 3 at every shot" : PTPhase 1, "0 1 7 ", 0, 4

@@ -420,6 +420,13 @@ reverb = 0.3
 tail = 1.5
 fade = 0.3
 
+# has an echo of its own
+[[clips]]
+name = "SFX_Crystal"
+raw = "benkirb-shine-9-268911.mp3"
+cuts = [[0.0, 2.2]]
+fade = 0.7
+
 [[clips]]
 name = "SFX_Jackpot"
 raw = "liecio-collect-points-190037.mp3"

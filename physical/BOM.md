@@ -28,7 +28,6 @@ Need is exactly what the drawing has, without spares.
 | `PBL-5849-01` | [Slingshot assembly](https://www.pinballlife.com/slingshot-assembly.html) | 2 | 0 | on hand | | | In the office |
 | `WPC-trough` | [Ball trough `A-19963-1`, 6 balls](https://www.pinballlife.com/williamsbally-ball-trough-assembly-unpopulated.html) | 1 | 0 | needed | | | Sold without coil and opto boards |
 | `500-9818-02` | [Auto launch](https://www.pinballlife.com/stern-auto-launch-assembly.html) | 1 | 0 | needed | | | |
-| `scoop-open-back` | Center scoop, open back with kick-out arch | 1 | 0 | needed | | | No part number. `PBL-100-0033-00` is the same type and comes with an arch |
 | `PBL-100-0033-00` | [Hoist: scoop with open back](https://www.pinballlife.com/scoop-weldment-assembly-with-open-back.html) | 1 | 0 | needed | | | |
 | `PBL-100-0078-00` | [D-I-G: 3-bank drop targets](https://www.pinballlife.com/3-bank-drop-target-assembly-with-frosted-drop-targets.html) | 1 | 0 | needed | | | |
 | `PBL-100-0007-00` | Mana Well magnet | 1 | 0 | on hand | | | In the office |
@@ -46,21 +45,19 @@ Need is exactly what the drawing has, without spares.
 
 | Part | What | Need | In bin | Status | Price | Shop | Notes |
 |---|---|---|---|---|---|---|---|
-| `03-8319-13` | Star post, 1-1/16 in | 15 | 0 | needed | | | |
-| `550-5059-XX` | [Narrow plastic post, 1-1/16 in](https://www.pinballlife.com/data-eastsegastern-narrow-plastic-post-1-116-tall.html) | 5 | 0 | needed | | | XX is the color |
-| `530-5005-00` | Metal mini-post | 5 | 0 | needed | | | |
+| `03-8319-13` | Star post, 1-1/16 in | 10 | 0 | needed | | | |
+| `550-5059-XX` | [Narrow plastic post, 1-1/16 in](https://www.pinballlife.com/data-eastsegastern-narrow-plastic-post-1-116-tall.html) | 9 | 0 | needed | | | XX is the color |
+| `530-5005-00` | Metal mini-post | 6 | 0 | needed | | | |
 | `530-5332-01` | [Metal post for a bumper sleeve](https://www.pinballlife.com/2-14-tall-metal-post-with-threaded-base-and-female-threaded-top.html) | 3 | 0 | needed | | | |
-| `550-5052-02` | [Plastic mini-post, 1 in](https://www.pinballlife.com/translucent-plastic-mini-posts-1-tall.html) | 1 | 0 | needed | | | |
 | `515-1935-00` | [Newton ball](https://www.pinballlife.com/stern-newton-ball.html) | 1 | 0 | needed | | | |
 | `23-6556` | [Post sleeve, 1-1/16 in](https://www.pinballlife.com/williamsbally-1-116-black-rubber-post-sleeve.html) | 3 | 0 | needed | | | |
-| `530-5012-02` | [Post stud, 6-32 both ends](https://www.planetarypinball.com/pinball-530-5012-02) | 28 | 0 | needed | | | For the plastic posts and the lane guides |
-| `t-nut-6-32` | T-nut, 6-32 | 28 | 0 | needed | | | Check its size against the drawing before ordering |
+| `530-5012-02` | [Post stud, 6-32 both ends](https://www.planetarypinball.com/pinball-530-5012-02) | 27 | 0 | needed | | | For the plastic posts and the lane guides |
+| `t-nut-6-32` | T-nut, 6-32 | 27 | 0 | needed | | | Check its size against the drawing before ordering |
 | `237-5957-00` | [Twist screw, 6-32 x 1-1/4 in](https://www.pinballlife.com/237-5957-00) | 8 | 0 | needed | | | Auto launch and slings |
-| `6-32x0.75in-from-below` | Screw, 6-32 x 3/4 in | 1 | 0 | needed | | | From below into the plastic mini-post |
 | `6-32 nut` | Nut, 6-32 | 16 | 0 | needed | | | On the twist screws, and on top of the lane guide plastic |
-| `10-32 nut and washer` | Nut and washer, 10-32 | 9 | 0 | needed | | | Below the metal posts and the Newton ball |
+| `10-32 nut and washer` | Nut and washer, 10-32 | 10 | 0 | needed | | | Below the metal posts and the Newton ball |
 | `#6 x 5/8 in wood screw` | Wood screw for the flippers | 24 | 0 | needed | | | Longer than usual, for the 5 mm spacer |
-| `wood screw, other mechs` | Wood screws for the other mechs | 62 | 0 | needed | | | Sizes still to be chosen, see which come with the mechs |
+| `wood screw, other mechs` | Wood screws for the other mechs | 59 | 0 | needed | | | Sizes still to be chosen, see which come with the mechs |
 
 ## Kicking target
 

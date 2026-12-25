@@ -94,6 +94,17 @@ for y in range(320,1400,30):
     l,r=edges(y); rub+=[(l+12+R.uniform(0,12),y),(r-12-R.uniform(0,12),y+12)]
 rub=[q for q in rub if near(*q)>44]; edge=G('ds2',pile(rub,15,38,small))
 stray=G('ds2',pile([(118,1440),(148,1462),(752,1448),(722,1474),(282,1700),(262,1722),(300,1738),(590,1700),(612,1722),(566,1742),(330,1672),(548,1668),(360,1850),(520,1848)],12,30,small)+pile([(700,950),(740,872),(300,1112),(262,1088),(335,1060),(372,1084),(618,1012),(300,765),(596,1108),(590,848),(745,905)],11,27,small))
+def spill():   # a rock fall below the right helix: from the curved guide, over the square corner of the cave floor and that of the wooden deck. Small rocks where it ends
+    Q=random.Random(31); P=[]
+    end=np.array([(536,346),(576,357),(612,354),(630,396),(622,450),(638,512),(684,556),(742,588),(800,606)],float)      # where it ends on the deck
+    seg=np.r_[0,np.cumsum(np.hypot(*np.diff(end,axis=0).T))]; e=np.stack([np.interp(np.linspace(0,seg[-1],60),seg,end[:,i]) for i in(0,1)],1)
+    for y in range(298,610,17):
+        for x in range(540,846,17):
+            q=np.array((x+Q.uniform(-8,8),y+Q.uniform(-8,8))); k=np.hypot(*(e-q).T); i=int(k.argmin()); t=e[min(i+1,59)]-e[max(i-1,0)]; o=q-e[i]
+            if t[0]*o[1]-t[1]*o[0]<0: P.append((*q,min(66,17+k[i]*.62)*Q.uniform(.85,1.2)))
+    P+=[(x+Q.uniform(-9,9),y+Q.uniform(-9,9),Q.uniform(46,72)) for y in range(0,600,26) for x in range(846,960,26)]     # and out to the guide
+    P+=[(*(e[Q.randrange(60)]+(Q.uniform(-20,4),Q.uniform(-2,16))),Q.uniform(9,16)) for _ in range(16)]     # a few that rolled further
+    P.sort(key=lambda p:-p[2]); return G('ds2',''.join(img(Q.choice(small if w<24 else big),x,y,w,Q.uniform(-40,40),Q.random()<.5) for x,y,w in P))
 def wob(a):
     q=np.array(a).T; t=np.gradient(q,axis=0); n=np.stack((-t[:,1],t[:,0]),1)/(np.hypot(*t.T)[:,None]+1e-6); k=np.array([R.uniform(3,11)*(1 if i%2 else -1)*(R.random()<.75) for i in range(len(q))]); return q+n*k[:,None]+t*np.array([R.uniform(-.3,.3) for _ in q])[:,None]
 crack=''
@@ -172,6 +183,7 @@ def seat():
     return f'<g opacity=".8" filter="url(#sh)">{o}{bl}</g>'+bl+o+wh
 # --- unprinted wood under every plastic, guide and fixed machine, with a black keyline
 BARE=json.load(open(A+'/data/bare.json'))
+BARE|={'P'+k:[p['pts'],13] for k,p in json.load(open(A+'/data/plastics.json')).items()}     # the plastics over the rubbers, see plastics.py
 def bare():
     f=lambda p:' '.join('%.1f,%.1f'%tuple(q) for q in p)
     k=''.join(f'<polygon points="{f(p)}" fill="#07050a" stroke="#07050a" stroke-width="{w}" stroke-linejoin="round"/>' for p,w in BARE.values())
@@ -181,4 +193,4 @@ def bare():
 cg=coreglow(88,.85)
 title='<ellipse cx="478" cy="1000" rx="175" ry="92" fill="#8a4dff" opacity=".42" filter="url(#big)" style="mix-blend-mode:screen"/>'+img('title37',478,1000,326,0,False,None,'style="filter:brightness(1.1) saturate(1.2)"')
 D='''<defs>'''+''.join(f'<filter id="{i}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="{d}" dy="{d*1.5}" stdDeviation="{b}" flood-color="#08040e" flood-opacity="{o}"/></filter>' for i,d,b,o in(('ds',5,7,.75),('ds2',2.5,3,.7),('ds3',1.5,1.5,.7)))+'''<filter id="dsk" x="-5%" y="-5%" width="110%" height="125%"><feDropShadow dx="5" dy="20" stdDeviation="13" flood-color="#04020a" flood-opacity=".92"/></filter><filter id="gl"><feGaussianBlur stdDeviation="9"/></filter><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="big" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><filter id="fl"><feColorMatrix values="1.75 .14 .12 0 .045  .06 1.38 .08 0 .025  .10 .08 1.62 0 .065  0 0 0 1 0"/></filter><filter id="fl2"><feColorMatrix values="1.5 .12 .16 0 .05  .05 1.12 .08 0 .025  .10 .10 1.55 0 .075  0 0 0 1 0"/></filter></defs>'''
-open(A+'/'+os.environ.get('OUT','M4')+'.html','w').write(f'<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="display:block;isolation:isolate">{D}<image href="wood.jpg" width="{W}" height="{H}" preserveAspectRatio="none"/>{floor}{crack}{deckart}{bolts}{edge}{bd}<g style="filter:brightness(1.3)">{rails}</g>{stop()}{stray}<g style="filter:brightness(1.22)">{plank}{pr}</g><g style="filter:brightness(1.2) saturate(1.08)">{sm}{cr}{stats()}</g>{well(os.environ.get('HOT')=='1')}<g><rect x="861" y="560" width="68" height="1185" fill="#1b1416" opacity=".8"/></g>{marks()}{sign}{lanes}{bare()}{seat()}</svg>'); print('ok')
+open(A+'/'+os.environ.get('OUT','M4')+'.html','w').write(f'<body style="margin:0;background:#000"><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="display:block;isolation:isolate">{D}<image href="wood.jpg" width="{W}" height="{H}" preserveAspectRatio="none"/>{floor}{crack}{deckart}{bolts}{edge}{bd}<g style="filter:brightness(1.3)">{rails}</g>{stop()}{stray}{spill()}<g style="filter:brightness(1.22)">{plank}{pr}</g><g style="filter:brightness(1.2) saturate(1.08)">{sm}{cr}{stats()}</g>{well(os.environ.get('HOT')=='1')}<g><rect x="861" y="560" width="68" height="1185" fill="#1b1416" opacity=".8"/></g>{marks()}{sign}{lanes}{bare()}{seat()}</svg>'); print('ok')

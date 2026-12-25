@@ -51,12 +51,6 @@ move = [-7.6, 0.0]
 screws = "top"     # the CNC drills them, so the slings sit right at once. Two of the three heads are in front of the rubber, 0.3 mm below the surface
 
 [[mech]]
-name = "Center scoop"
-part = "mechs/scoop-open-back"
-at = ["SpireKicker"]
-turn = 6.5         # kicks to the right flipper, as SpireKickAngle in the script
-
-[[mech]]
 name = "Hoist"
 part = "mechs/PBL-100-0033-00"
 at = ["LiftKicker"]
@@ -211,8 +205,8 @@ size = 22          # 11.9 mm: a 5.6 mm post with a rubber band around it
 part = "posts/02-4195"
 
 [[post]]
-size = 20          # 10.8 mm
-part = "posts/550-5052-02"
+size = 20          # 10.8 mm. Not the plastic mini-post 550-5052-02
+part = "posts/530-5005-00"
 
 [[post]]
 size = 16          # 8.6 mm
@@ -282,11 +276,6 @@ name = "Lane guide plastic"
 part = "plastics/lane-plastic"
 with = { "lane-guides/lane-guide" = 31.04 } # its middle: on the hex of the stud, and half its own 3 mm
 
-[[hardware]]
-name = "Mini-post screw"
-part = "bolts/6-32x0.75in-from-below"
-with = { "posts/550-5052-02" = 0.0 }
-
 # --- things to make ---
 
 # The groove that the ball lies in before the launch, as on Stern's boards: a cone that lies in the surface, with rounded edges. The
@@ -327,10 +316,10 @@ parts = [
 ]
 
 # real parts that have no folder with a cutout yet: marked on the drawing, not cut
-# nothing at the moment. For example:
-# [[missing]]
-# name = "Kicking target: no mech yet"
-# at = "KickTarget"
+# at is a part of the table with a middle
+[[missing]]
+name = "Center crystal, fork: two pins on one coil, no mech yet"
+at = "ForkRings"
 
 # --- only in the simulation, or not on the playfield itself ---
 
@@ -351,4 +340,6 @@ parts = [
 ]
 # the hole under the shed and its hood: on trial in the virtual table, the mech is not designed yet
 "new mine entrance, no mech yet" = ["MineKicker", "MineBlock", "MineHood"]
+# the ball lock at the center crystal: on trial in the virtual table. A stand-up target goes behind CrystalTarget
+"ball lock of the center crystal, no mech yet" = ["CrystalTarget", "Fork1", "Fork2"]
 "covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]

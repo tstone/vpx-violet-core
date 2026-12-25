@@ -167,7 +167,7 @@ What to watch:
   comes from LotKO's CAD or is drawn new.
 - **Room under the ramps.** Ramps in VPX have no thickness. With a 3 mm floor, `Ramp003`, `Ramp008`, `Ramp015`, `Ramp017` and
   `Ramp010` leave 19 to 27 mm below their lowest point, and a ball is 27 mm. Where a ball goes under them they must go up.
-- **Room under the playfield.** VPX does not know about it, `make.py` checks it. The three flippers, both scoops, the slings and the
+- **Room under the playfield.** VPX does not know about it, `make.py` checks it. The three flippers, the scoop, the slings and the
   trough fit beside each other. Later mechs for the kicking target and the ore cart are
   not in that check.
 - **Not on the drawing yet:** screw holes for the side rails (first compare the model with a real rail), and how the guides and ramps are fixed.

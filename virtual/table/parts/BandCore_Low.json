@@ -23,7 +23,7 @@
     },
     {
       "center": {
-        "x": 47.0,
+        "x": 44.0,
         "y": 1203.0
       },
       "ui_locked": false,
@@ -75,8 +75,8 @@
     },
     {
       "center": {
-        "x": 85.0,
-        "y": 1332.0
+        "x": 90.0,
+        "y": 1334.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -88,8 +88,8 @@
     },
     {
       "center": {
-        "x": 115.0,
-        "y": 1290.0
+        "x": 118.0,
+        "y": 1306.0
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -102,7 +102,7 @@
     {
       "center": {
         "x": 100.0,
-        "y": 1244.0
+        "y": 1250.0
       },
       "ui_locked": false,
       "ui_visible": true,
