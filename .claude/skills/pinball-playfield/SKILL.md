@@ -170,7 +170,10 @@ A mech that we design or build from loose parts is a folder in `physical/parts/m
 
 ## Printed parts that a ball hits
 
-A ball weighs 80 g and arrives with 3 to 5 m/s, thousands of times. Plastic breaks at a thin foot, in a sharp inside corner, or between two layers. Fit and ball path say nothing about that, so check strength as well.
+**First ask how long it has to last, and build for that.** In stage 1 that is about 50 test games over a month, then steel or a better print takes its place. The sizes below
+are what to start from for a part that is hit head-on. A part that is hit rarely or at an angle can be thinner.
+
+A ball weighs 80 g and arrives with 3 to 5 m/s, again and again. Plastic breaks at a thin foot, in a sharp inside corner, or between two layers. Fit and ball path say nothing about that, so check strength as well.
 
 - **Nothing sticks out from a thin foot.** Hold a hood at both sides, or back it up with a solid block down to the board. Screws go on both sides of the place that is hit, not all behind it.
 - **Know how the layers run.** They come apart easily, at about half of the plastic's strength or less. Choose how it is printed first, and draw for that.

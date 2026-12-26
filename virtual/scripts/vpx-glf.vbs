@@ -1,7 +1,8 @@
 ' VPX Game Logic Framework (GLF), https://github.com/mpcarr/vpx-glf
-' Copy of scripts/vpx-glf.vbs at commit 8ed8dc46fb5d825e832b8cec48a5bd24b7ea547b, with two changes for Violet Core:
+' Copy of scripts/vpx-glf.vbs at commit 8ed8dc46fb5d825e832b8cec48a5bd24b7ea547b, with these changes for Violet Core:
 '   - Glf_Init no longer writes cached-functions.vbs into the current folder
 '   - Glf_Options leaves out the developer options (debug log, monitor, frame dispatch)
+'   - ball saves during a multiball give back every ball they owe, and the count of balls in play stays right: see the lines marked VC
 '
 ' MIT License
 '

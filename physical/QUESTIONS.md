@@ -51,6 +51,7 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
   - Its left wall is also the wall of the captive ball's lane, and both walls take the place of the last 5 cm of the guides beside the mine. Draw those guides up to it, not through it.
   - Print settings and the size of your heat-set inserts: the holes are 4.0 mm wide and 6 mm deep. Check them with yours before printing.
   - The player shouldn't see the hole: the roof of the shed covers it, and hangs over freely by about 33 mm.
+  - **To do before printing:** make the three prints lighter. They only have to last about 50 test games over a month, and are overbuilt for that. Fewer spine bolts too.
   - The hood above the shaft has not been simulated. Try whether the ball lands on the wireform, 38 mm above the board, and with how much coil power.
   - Which coil comes with the scoop, how big is it, and how does the scoop see that a ball is in it? The model has neither. Is there room for it below the board?
   - The insert in front of the mine moved 1.7 mm away from the hole, on the real board only.
