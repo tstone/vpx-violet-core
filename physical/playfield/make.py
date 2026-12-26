@@ -21,7 +21,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import ezdxf
-from build123d import import_step
+from build123d import Compound, Edge, Plane, Solid, Wire, export_step, import_step
 from ezdxf import path as ezpath
 from ezdxf import units
 from ezdxf.math import Matrix44
@@ -30,6 +30,8 @@ from reportlab.pdfgen import canvas
 from shapely import from_wkt, unary_union
 from shapely.affinity import affine_transform, rotate, scale, translate
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
+
+import mechs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -51,7 +53,7 @@ NUT_DEPTH = 4.0      # how far a T-nut and the end of its screw reach below the 
 LAYERS = {
     "CUTOUT": "THROUGH", "SHAFT_HOLE": "THROUGH", "KICKER_SLOT": "THROUGH", "SWITCH_POCKETS": "THROUGH", "SCOOP_OPENING": "THROUGH",
     "TARGET_OPENING": "THROUGH", "TARGET_SLOT": "THROUGH", "WIRE_SLOT": "THROUGH", "CORE_HOLE": "THROUGH",
-    "POST_HOLE": "THROUGH", "EXIT_OPENING": "THROUGH", "DRAIN_OPENING": "THROUGH",
+    "POST_HOLE": "THROUGH", "BALL_HOLE": "THROUGH", "EXIT_OPENING": "THROUGH", "DRAIN_OPENING": "THROUGH",
     "COIL_POCKET_BELOW": "POCKET_BELOW_7.5", "BRACKET_SCREWS_BELOW": "SCREWS_BELOW", "SCREWS_TOP": "SCREWS_TOP",
 }
 # layer: (color in the DXF, color on paper, line width on paper in mm, what it is)
@@ -104,8 +106,8 @@ class Table:
                 if p["slingshot"]:  # the middle of the side that kicks, and the way it kicks
                     a, b = (self.board(q["center"]["x"], q["center"]["y"]) for q in (p, points[(i + 1) % len(points)]))
                     mid = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-                    out = b[1] - a[1], a[0] - b[0]
-                    side = 1 if out[0] * mid[0] < 0 else -1
+                    out, c = (b[1] - a[1], a[0] - b[0]), Polygon(self.corners(name)).centroid
+                    side = 1 if out[0] * (mid[0] - c.x) + out[1] * (mid[1] - c.y) > 0 else -1  # away from the wall itself
                     return *mid, math.degrees(math.atan2(side * out[1], side * out[0]))
             c = Polygon(self.corners(name)).centroid
             return c.x, c.y, 0.0
@@ -159,10 +161,12 @@ def catmull(p0, p1, p2, p3, steps=12):
 
 class Hardware:
     def __init__(self, root):
-        self.root, self.cache = root, {}
+        self.root, self.cache, self.made = root, {}, {}
 
     def file(self, part, ending):
-        """A file of a part. What is in physical/parts goes first: measured parts that pinball-hardware doesn't have yet."""
+        """A file of a part. What is in physical/parts goes first: our own parts and mechs, and measured parts that pinball-hardware doesn't have yet."""
+        if part not in self.made:
+            self.made[part] = mechs.fresh(part, self.root.resolve())
         name = f"{Path(part).name}{ending}"
         ours = HERE.parent / "parts" / part / name
         return ours if ours.exists() else self.root / part / name
@@ -213,6 +217,7 @@ class Item:
         self.below, self.near, self.nuts = below, near, nuts  # all of it, only what is right under the board, and its T-nuts
         self.cuts = unary_union([shape(e) for layer, e in self.curves if layer in ("THROUGH", "POCKET_BELOW_7.5")])
         self.slab = lambda depth: near  # what is that close to the board, see place()
+        self.passes = ()  # mechs that go over or under it
         self.part, self.at, self.mirror = "", Matrix44(), False  # the real part, and how its model is placed
         self.under = None  # the spacer between it and the board
         self.screws = [shape(e) for layer, e in self.curves if layer.startswith("SCREWS")]
@@ -295,6 +300,7 @@ def build(table, hardware, spec, inserts, fixed):
                 free.append((args, turn + s.get("turn", 0), s["free"]))
             else:
                 items.append(place(hardware, thickness, turn=turn + s.get("turn", 0), **args))
+                items[-1].passes = s.get("passes", ())
     gone = {n for s in spec["mech"] for n in s.get("replaces", ())}
     posts = {p["size"]: p["part"] for p in spec["post"] if "size" in p}
     named = {n: p for p in spec["post"] for n in p.get("at", ())}
@@ -331,13 +337,17 @@ def build(table, hardware, spec, inserts, fixed):
     return items, chosen
 
 
-def hardware_on(items, space, spec):
-    """Studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over)]"""
+def hardware_on(items, space, spec, up=False):
+    """Flipper bats, at rest or up, and studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over)]"""
     out, used = [], set()
     for i in items:
         if i.under:
             o, x = i.at.transform((0, 0, 0)), i.at.transform((1, 0, 0))
             out.append(("Spacer", i.under["part"], o.x, o.y, -spec["board"]["thickness"] - i.under["height"] / 2, math.atan2(x.y - o.y, x.x - o.x), i.under.get("flip", False)))
+    table = Table(spec["board"]["top_wall"])
+    for s in spec["mech"]:
+        for n in s["at"] if "bat" in s else ():  # the table's angles start at the back and go around to the right
+            out.append(("Bat", s["bat"]["part"], *table.spot(n)[:2], s["bat"]["height"], math.radians(90 - table.parts[n]["end_angle" if up else "start_angle"]), False))
     for s in spec["hardware"]:
         for i in items:
             if i.part in s.get("with", {}):
@@ -352,6 +362,49 @@ def hardware_on(items, space, spec):
     for n in sorted({n for s in spec["hardware"] for k in ("with", "holes") for n in s.get(k, ())} - used):
         print(f"[[hardware]] names {n}, which is not on the board")
     return out
+
+
+def rubbers(table, spec, where):
+    """Writes a STEP file with every rubber. Gives their names, and the length around the bottom of the grooves for each of the big ones."""
+    r, parts, solids, long = spec["rubbers"], {}, [], {}
+    for p in spec["post"]:
+        parts.update({n: p["part"] for n in p.get("at", ())})
+    sizes = {p["size"]: p["part"] for p in spec["post"] if "size" in p}
+    posts = {int(n[-3:]): (parts.get(n) or sizes[round(j["size"]["x"])], *table.spot(n)[:2]) for n, j in table.parts.items() if n.startswith("zCol_Rubber_Post")}
+    for group in r["around"]:
+        discs = [(posts[n][1], posts[n][2], r["groove"][posts[n][0]]) for n in group]
+        mx, my = (sum(d[k] for d in discs) / len(discs) for k in (0, 1))
+        discs.sort(key=lambda d: math.atan2(d[1] - my, d[0] - mx))
+        for extra in (0.0, r["thick"] / 2):  # along the grooves, and through the middle of the rubber
+            touch = []  # for each side: the way it faces, and where it touches both posts
+            for (ax, ay, ar), (bx, by, br) in zip(discs, discs[1:] + discs[:1]):
+                d = math.hypot(bx - ax, by - ay)
+                ux, uy, s = (bx - ax) / d, (by - ay) / d, (ar - br) / d
+                c = math.sqrt(1 - s * s)
+                n = ux * s + uy * c, uy * s - ux * c
+                touch.append((n, *((x + n[0] * (q + extra), y + n[1] * (q + extra)) for x, y, q in ((ax, ay, ar), (bx, by, br)))))
+            edges = []
+            for k, (n, a, b) in enumerate(touch):
+                m, start, _ = touch[(k + 1) % len(touch)]
+                x, y, q = discs[(k + 1) % len(discs)]
+                turn = (math.atan2(m[1], m[0]) - math.atan2(n[1], n[0])) % math.tau / 2 + math.atan2(n[1], n[0])
+                edges += [Edge.make_line((*a, r["height"]), (*b, r["height"])), Edge.make_three_point_arc(
+                    (*b, r["height"]), (x + math.cos(turn) * (q + extra), y + math.sin(turn) * (q + extra), r["height"]), (*start, r["height"]))]
+            wire = Wire(edges)
+            name = "Rubber " + " ".join(f"{n:02}" for n in group)
+            if not extra:
+                long[name] = wire.length
+        solid = Solid.sweep(Wire.make_circle(r["thick"] / 2, Plane(wire @ 0, z_dir=wire % 0)), path=wire)
+        solid.label = name
+        solids.append(solid)
+    ring = r["ring"]
+    for n, (part, x, y) in sorted(posts.items()):
+        if part == ring["part"]:
+            solids.append(Solid.make_torus((ring["inside"] + ring["thick"]) / 2, ring["thick"] / 2, Plane((x, y, ring["height"]))))
+            solids[-1].label = f"Ring {n:02}"
+    where.parent.mkdir(parents=True, exist_ok=True)
+    export_step(Compound(children=solids), str(where))
+    return [s.label for s in solids], long
 
 
 def rows(m):
@@ -441,6 +494,8 @@ def problems(items, board, fixed, ours_not, inserts):
         for b in items[k + 1:]:
             if not a.cuts.is_empty and not b.cuts.is_empty and a.cuts.distance(b.cuts) < WALL:
                 out.append(("cuts", a, b, a.cuts.distance(b.cuts)))
+            if a.name in b.passes or b.name in a.passes:
+                continue
             for kind, p, q, room in (("mechs", a.below, b.below, ROOM), ("T-nut and mech", a.nuts, b.near, ROOM),
                                      ("T-nut and mech", a.near, b.nuts, ROOM), ("two T-nuts", a.nuts, b.nuts, 0.0)):
                 if not p.is_empty and not q.is_empty and (p.distance(q) < room or p.intersection(q).area > 1):
@@ -496,9 +551,11 @@ def min_width(area):
     return min(math.dist(c[0], c[1]), math.dist(c[1], c[2]))
 
 
-def options(doc):
+def options(doc, more=()):
     ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hardware", type=Path, default=ROOT.parent / "pinball-hardware", help="the pinball-hardware repo")
+    for name, text in more:
+        ap.add_argument(name, action="store_true", help=text)
     a = ap.parse_args()
     if not a.hardware.is_dir():
         sys.exit(f"{a.hardware} not found: get the pinball-hardware repo, or say where it is with --hardware")

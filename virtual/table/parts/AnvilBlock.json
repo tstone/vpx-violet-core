@@ -72,19 +72,6 @@
       "slingshot": false,
       "auto_texture": true,
       "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 698.0,
-        "y": 962.0
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": false,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
     }
   ],
   "collidable": true,

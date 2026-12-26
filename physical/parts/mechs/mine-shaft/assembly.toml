@@ -1,0 +1,22 @@
+# The mine head shaft: the ball drops through a hole under the shed, rolls below the board to the shaft, and a coil shoots it up. A hood over the shaft
+# turns it to the left, onto the wireform.
+#
+# Zero point: the middle of the shaft, at the top of a 12 mm board. The ball comes from -Y, and right is +X. Every part of ours is drawn where it sits.
+# Not in it yet: the coil with its plunger, and what tells that a ball is in the shaft. The model of the scoop doesn't have them. Nor the shed and the wheel
+
+[[part]]
+name = "Scoop"
+part = "mechs/PBL-100-0033-00" # its open side is where the ball comes from
+
+[[part]]
+name = "Entry hood" # printed upside down. A curved canopy that the ball hits, and both side walls of the lane, in one block. Four long 6-32 bolts clamp it, the board and the chute together
+file = "entry-hood.sc"
+
+[[part]]
+name = "Entry chute" # printed, open side up. Six M3 x 60 screws and two M3 x 35 from below, in heat-set inserts, hold its layers together. The nuts of the long bolts slide into its lugs
+file = "entry-chute.sc"
+
+[[part]]
+name = "Turn hood" # printed. In the direction of the wireform. Four M3 x 60 screws from above, in inserts at its foot, hold its layers together
+file = "turn-hood.sc"
+turn = -35.4

@@ -1,0 +1,14 @@
+# The blade switch behind the rubber of the drop targets. Its bracket points away from them.
+#
+# Zero point: the middle of the rubber band, between its two sides, at the top of a 12 mm board. The ball comes from +X.
+# The long blade stands inside the band, just behind the side that the ball hits. The short one ends below the band.
+# It leans back, as the frame of the drop targets is right below the band from 40 mm under the board
+
+[[part]]
+name = "Bracket" # we make it
+file = "rubber-switch-bracket.sc"
+
+[[part]]
+name = "Blade switch"
+part = "switches/180-5054-00"
+matrix = [0, 0.165047605861, -0.986285601537, -5.00203784495, -1, 0, 0, 0, 0, 0.986285601537, 0.165047605861, -37.5499745128] # its long blade to the ball, leaning back 9.5 degrees

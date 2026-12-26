@@ -25,6 +25,7 @@ Need is exactly what the drawing has, without spares.
 |---|---|---|---|---|---|---|---|
 | `A-15205-L-2` | [Flipper assembly, left](https://www.pinballlife.com/full-left-flipper-assembly-for-williamsbally-machines-from-021992-to-101998.html) | 1 | 0 | needed | | | |
 | `A-15205-R-2` | [Flipper assembly, right](https://www.pinballlife.com/full-right-flipper-assembly-for-williamsbally-machines-from-021992-to-101998-copy.html) | 2 | 0 | needed | | | One is the upper flipper |
+| `515-5133-06-06` | [Flipper bat, 3 in, with rubber](https://www.pinballlife.com/flipper-bat-and-shaft-assemblies-no-logo.html) | 3 | 0 | needed | | | Yellow; `-08-06` is white |
 | `PBL-5849-01` | [Slingshot assembly](https://www.pinballlife.com/slingshot-assembly.html) | 2 | 0 | on hand | | | In the office |
 | `WPC-trough` | [Ball trough `A-19963-1`, 6 balls](https://www.pinballlife.com/williamsbally-ball-trough-assembly-unpopulated.html) | 1 | 0 | needed | | | Sold without coil and opto boards |
 | `500-9818-02` | [Auto launch](https://www.pinballlife.com/stern-auto-launch-assembly.html) | 1 | 0 | needed | | | |
@@ -33,13 +34,19 @@ Need is exactly what the drawing has, without spares.
 | `PBL-100-0007-00` | Mana Well magnet | 1 | 0 | on hand | | | In the office |
 | `rear-target-1in` | Mana Well targets, 1 in, bracket behind the target | 4 | 0 | needed | | | Cutout fits. Part number still to be found |
 | `A-18530` | [Stand-up target, thin oblong](https://www.pinballlife.com/williamsbally-oblong-stand-up-targets.html) | 3 | 0 | needed | | | One behind the captive ball, two in place of the ore cart wheels |
-| `PBL-100-0215-00-71` | [Stand-up target, 1 in square](https://www.pinballlife.com/anti-sway-1-frosted-3-ddeep-square-stand-up-target-assembly-with-diode.html) | 1 | 0 | needed | | | Only holds the place of the kicking target: skip it if that one is ready in time |
+| `PBL-100-0215-00-71` | [Stand-up target, 1 in square](https://www.pinballlife.com/anti-sway-1-frosted-3-ddeep-square-stand-up-target-assembly-with-diode.html) | 1 | 0 | needed | | | Stands in for the kicking target in stage 1 |
 | `18-7002-0X` | [Opto spinner, Jersey Jack](https://www.pinballlife.com/jersey-jack-pinball-opto-spinner-assembly.html) | 2 | 0 | on hand | | | Where are they? |
 | `SP-SW-002` | [Rollover switch with bracket](https://www.pinballlife.com/rollover-switch-with-mounting-bracket.html) | 8 | 0 | needed | | | |
 | `lane-guide` | Lane guide | 2 | 0 | needed | | we make it | Printed first, later 0.074 in stainless |
 | `lane-plastic` | Plastic over the lane guide | 2 | 0 | needed | | we make it | 0.118 in acrylic |
 | `lane-guide-spacer` | Spacer below and above the lane guide | 16 | 0 | needed | | we make it | Printed |
 | `flipper-spacer` | Spacer below the board, one per flipper | 3 | 0 | needed | | we make it | Printed |
+| `180-5054-00` | Blade switch behind the rubber of D-I-G | 1 | 0 | in cart | | Marco | Was in the cart for the kicking target, which comes later |
+| `rubber-switch-bracket` | Bracket of that switch | 1 | 0 | needed | | we make it | Bent sheet, 1.5 mm. Or printed first |
+| `entry-chute` | Mine shaft: subway below the hole | 1 | 0 | needed | | we print it | Open side up, no supports. Try it with a ball first |
+| `entry-hood` | Mine shaft: block with canopy and side walls | 1 | 0 | needed | | we print it | Upside down, no supports |
+| `rebound-block` | Rebound block beside the clear ramp | 1 | 0 | needed | | we print it | Two 6-32 screws from above |
+| `turn-hood` | Mine shaft: hood that turns the ball onto the wireform | 1 | 0 | needed | | we print it | |
 
 ## Hardware
 
@@ -54,12 +61,20 @@ Need is exactly what the drawing has, without spares.
 | `530-5012-02` | [Post stud, 6-32 both ends](https://www.planetarypinball.com/pinball-530-5012-02) | 27 | 0 | needed | | | For the plastic posts and the lane guides |
 | `t-nut-6-32` | T-nut, 6-32 | 27 | 0 | needed | | | Check its size against the drawing before ordering |
 | `237-5957-00` | [Twist screw, 6-32 x 1-1/4 in](https://www.pinballlife.com/237-5957-00) | 8 | 0 | needed | | | Auto launch and slings |
-| `6-32 nut` | Nut, 6-32 | 16 | 0 | needed | | | On the twist screws, and on top of the lane guide plastic |
+| `6-32 nut` | Nut, 6-32 | 22 | 0 | needed | | | On the twist screws, and on top of the lane guide plastic |
 | `10-32 nut and washer` | Nut and washer, 10-32 | 10 | 0 | needed | | | Below the metal posts and the Newton ball |
 | `#6 x 5/8 in wood screw` | Wood screw for the flippers | 24 | 0 | needed | | | Longer than usual, for the 5 mm spacer |
-| `wood screw, other mechs` | Wood screws for the other mechs | 59 | 0 | needed | | | Sizes still to be chosen, see which come with the mechs |
+| `wood screw, other mechs` | Wood screws for the other mechs | 65 | 0 | needed | | | Sizes still to be chosen, see which come with the mechs |
+| `#6 washer` | Washer below the nuts of the rebound block | 2 | 0 | needed | | | |
+| `6-32 x 1-3/4 in screw` | Machine screw, pan head, for the rebound block | 2 | 0 | needed | | hardware store | |
+| `6-32 x 2-1/2 in screw` | Machine screw, pan head, for the mine: through entry, board and subway | 4 | 0 | needed | | hardware store | |
+| `M3 insert` | Heat-set insert, M3, for the mine | 12 | 0 | needed | | | Hole in the prints: 4.0 mm wide, 6 deep |
+| `M3 x 35 screw` | Socket head, front of the subway | 2 | 0 | needed | | | |
+| `M3 x 60 screw` | Socket head, 6 in the subway and 4 in the hood over the shaft | 10 | 0 | needed | | | Holds the layers together |
 
-## Kicking target
+## Kicking target, after stage 1
+
+Not needed yet: stage 1 has a plain stand-up target there. Don't order these now, except the blade switch, which D-I-G needs.
 
 Stern's `500-6414-00-68`, built from parts. Not counted by the script. Why these parts: [QUESTIONS.md](QUESTIONS.md).
 
@@ -73,7 +88,7 @@ Stern's `500-6414-00-68`, built from parts. Not counted by the script. Why these
 | `545-5031-00` | Coil sleeve | 1 | 0 | in cart | | Marco | |
 | `A-8050` | Plunger and link, 2-1/4 in | 1 | 0 | in cart | | Marco | For `515-5338-03-68` |
 | `266-5020-00` | Spring | 1 | 0 | in cart | | Marco | |
-| `180-5054-00` | Blade switch | 1 | 0 | in cart | | Marco | |
+| `180-5054-00` | Blade switch | 1 | 0 | needed | | Marco | A second one: the one in the cart is for D-I-G now |
 | `270-5001-00` | Retaining ring, 3/16 in shaft | 2 | 0 | in cart | | Marco | |
 | `270-5002-00` | Retaining ring, 1/4 in shaft | 1 | 0 | in cart | | Marco | |
 | `Heyco 2010` | [Bushing, 3/16 in inside, for a 5/16 in hole](https://azcus.digikey.com/en/products/detail/heyco-products-corporation/2010/15907071) | 1 | 0 | needed | | Digi-Key | For `545-5948-00` |
@@ -85,12 +100,15 @@ Stern's `500-6414-00-68`, built from parts. Not counted by the script. Why these
 
 ## Not in the drawing yet
 
-These are known, but the script can't count them. Rubbers, plastics, wiring, the ore cart, ramps and the cabinet still come on top of this.
+These are known, but the script can't count them. Plastics, wiring, the ore cart, ramps and the cabinet still come on top of this.
 
 | Part | What | Need | In bin | Status | Price | Shop | Notes |
 |---|---|---|---|---|---|---|---|
-| `515-5133-06-06` | [Flipper bat, 3 in, with rubber](https://www.pinballlife.com/flipper-bat-and-shaft-assemblies-no-logo.html) | 3 | 0 | needed | | | Yellow; `-08-06` is white |
 | `ball` | Pinball, 1-1/16 in | 7 | 0 | needed | | | Six in the trough, one captive |
+| `rubber 2-3/4 in` | Rubber ring, 3/16 in thick | 4 | 0 | needed | | | Both slings and both groups above the outlanes. The size is an estimate, for 10 to 16% stretch |
+| `rubber 2-1/4 in` | Rubber ring, 3/16 in thick | 1 | 0 | needed | | | Behind D-I-G. Estimate, 10% stretch. A tight one closes the switch better |
+| `rubber 1-3/4 in` | Rubber ring, 3/16 in thick | 1 | 0 | needed | | | Behind the upper flipper. Estimate, 10% stretch |
+| `rubber 3/16 in` | Small rubber ring for the mini-posts | 6 | 0 | needed | | | |
 | `trough opto board` | Opto board for the trough | 1 | 0 | needed | | FAST | |
 | `535-1362-00` | [Side rail](https://www.marcospecialties.com/pinball-parts/535-1362-00) | 2 | 0 | needed | | | |
 | `515-6556-03` | [Roll-under switch, plunger lane](https://www.pinballlife.com/stern-ball-gate-switch-assembly.html) | 1 | 0 | needed | | | |

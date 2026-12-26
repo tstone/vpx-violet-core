@@ -114,13 +114,26 @@
     },
     {
       "center": {
-        "x": 448.0,
-        "y": 374.0
+        "x": 438.0,
+        "y": 330.0
       },
       "ui_locked": false,
       "ui_visible": true,
       "position_z": 0.0,
-      "smooth": true,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 465.0,
+        "y": 393.0
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
       "slingshot": false,
       "auto_texture": true,
       "texture_coordinate": 0.0

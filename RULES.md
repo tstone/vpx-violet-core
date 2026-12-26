@@ -171,6 +171,8 @@ to collect it. Those inserts also light when a crystal's mode or a cart run want
 
 - Every player starts the game with three.
 - Knocking down **D-I-G** gives 3: the pickaxe, shovel and rope targets (their letters are lit green, and each goes dark when its target is down).
+- The bank then stays down for 8 seconds while the letters flash. Hit the **rubber behind it** in that time for 1 more gem and 1,000,000. The
+  letters flash faster when the time is almost over. The bank comes back up after your hit, or when the time is over.
 - Every few switch hits: slings, targets, lanes and shots. A spinner counts once each time the ball goes through its lane. How
   many hits depends on the lantern, see above.
 - There is always one: when you collect the last gem, a new one lights at once.
@@ -315,6 +317,7 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Targets and lanes | 100,000 |
 | Shots, and each wheel of a loaded ore cart | 500,000 |
 | D-I-G completed | 1,000,000 |
+| Rubber behind D-I-G, while the bank is down | 1,000,000 |
 | Gem | 1,000,000, a third for a full cart |
 | Shot of a cart run | 5,000,000 |
 | Shipping a cart (its last run shot) | 20,000,000 |

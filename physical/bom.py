@@ -12,6 +12,7 @@ Then it says what is on hand but not in the bin, and which rows contradict thems
 """
 import re
 import sys
+import tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -30,7 +31,11 @@ def count(items, space, spec):
     mechs, small = Counter(i.part for i in items if i.part), Counter()
     fasteners = make.hardware_on(items, space, spec)
     for name, part, *_ in fasteners:
-        (mechs if part.startswith(("plastics/", "spacers/")) else small)[part] += 1
+        (mechs if part.startswith(("plastics/", "spacers/", "flippers/")) else small)[part] += 1
+    for part in [p for p in mechs if (HERE / "parts" / p / "assembly.toml").exists()]:  # a mech of our own: what is in it
+        inside, n = tomllib.loads((HERE / "parts" / part / "assembly.toml").read_text(encoding="utf-8")), mechs.pop(part)
+        for p in inside["part"] if inside.get("count", True) else []:
+            mechs[p.get("part") or "mechs/" + Path(p["file"]).stem] += n
     mechs.update(s["part"] for s in spec.get("from_lotko", []) if s["part"] not in mechs)
     for part in [p for p in mechs if p.startswith("posts/")]:
         small[part] += mechs.pop(part)
@@ -38,6 +43,11 @@ def count(items, space, spec):
     long = sum(1 for i in items if i.part.startswith(FLIPPER) for layer, _ in i.curves if layer == "SCREWS_BELOW")
     small["10-32 nut and washer"] = sum(small[p] for p in NUT_10_32)
     small["6-32 nut"] = small["bolts/237-5957-00"] + sum(n for name, n in Counter(f[0] for f in fasteners).items() if name == "Lane guide stud")
+    block = 2 * sum(1 for i in items if i.part == "blocks/rebound-block")  # its two screws, each with a nut and washer
+    small["6-32 x 1-3/4 in screw"], small["6-32 nut"], small["#6 washer"] = block, small["6-32 nut"] + block, block
+    mine = sum(1 for i in items if i.part == "mechs/mine-shaft")  # four long bolts through entry, board and subway, and the screws that hold the layers of the prints together
+    small["6-32 x 2-1/2 in screw"], small["M3 x 60 screw"], small["M3 x 35 screw"], small["M3 insert"] = 4 * mine, 10 * mine, 2 * mine, 12 * mine
+    small["6-32 nut"] += 4 * mine
     small["#6 x 5/8 in wood screw"] = long
     small["wood screw, other mechs"] = screws["SCREWS_BELOW"] + screws["SCREWS_TOP"] - long
     short = lambda c: {k.split("/", 1)[1] if re.match(r"[a-z-]+/", k) else k: n for k, n in c.items()}

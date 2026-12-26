@@ -25,6 +25,7 @@ CARD_W, CARD_H = 270, 147
 CARD_X = (170, 725)                                     # the middle of each card
 CARD_Y, CARD_Z, CARD_TILT = 2056, 82, math.radians(11)
 LAMPS = ((148, 1874), (726, 1874))                      # the feet of the two flipper spotlights, at height 64
+def lid(y): return (45 + .16 * (2140.6 - y) * .53975) / .53975      # the highest anything may stand: 5 mm below the glass of the lowest real cabinet
 
 def W(x, y, z): return Vector((x, -y, z))
 def left_edge(y): return LA.x + (y - LA.y) * (LB.x - LA.x) / (LB.y - LA.y)
@@ -69,7 +70,7 @@ def inside(x, y, gap=2):
 
 def boulder(x, y, top, w, d, seed, low=ROOF, clip=True):
     """a chipped block of rock, w by d on the ground, from low up to top"""
-    r = random.Random(seed); h = top - low; lx, ly = r.uniform(-.17, .17) * w, r.uniform(-.2, .12) * d; pts = []
+    r = random.Random(seed); top = min(top, lid(y) - 14); h = top - low; lx, ly = r.uniform(-.17, .17) * w, r.uniform(-.2, .12) * d; pts = []
     for level, size, k in ((0, .92, 6), (.45, 1.06, 6), (.8, .74, 5), (1, .34, 4)):
         o = r.uniform(0, 6.28)
         for i in range(k):
@@ -89,15 +90,21 @@ def crystal(base, az, tilt, length, r, seed, sides=6):
     v += [Vector((r * .18, 0, length)), Vector((-r * .10, r * .08, length * .985))]
     ob = hull([base + q @ p for p in v], "Crystal", max(.8, r * .09), 6); ob.modifiers[0].angle_limit = math.radians(12); return ob
 
-def cluster(x, y, z, items, seed):
-    """crystals (direction, lean, length, radius) bursting out of the rock at one spot, with splinters of stone around the foot"""
-    r = random.Random(seed)
-    for k, (az, tl, ln, q) in enumerate(items): crystal(W(x, y, z - 10) + Vector((math.cos(math.radians(az)), math.sin(math.radians(az)), 0)) * q * .7 * (k > 0), az, tl, ln + 10, q, seed + k)
-    R = max(q for *_, q in items) * 1.5
-    for i in range(7):
-        a = 2 * math.pi * (i + r.uniform(-.25, .25)) / 7; px, py = inside(x + math.cos(a) * R * 1.35, y + math.sin(a) * R * 1.35, 8)
-        boulder(px, py, z + r.uniform(5, 15), R * r.uniform(.8, 1.2), R * r.uniform(.8, 1.2), seed * 10 + i, z - 14)
-    GLOW.append((W(x, y, z + 6), R * 3.2))
+def rock_top(x, y):
+    """how high the rock is at a spot"""
+    bpy.context.view_layer.update(); hit, at, *_ = sc.ray_cast(bpy.context.evaluated_depsgraph_get(), W(x, y, 400), -UP); return at.z
+
+def cluster(x, y, items, seed, crust=7):
+    """crystals (direction, lean, how far out, radius) that begin to break through the rock: only their tips show, between pushed-up splinters of stone"""
+    r = random.Random(seed); z = rock_top(x, y); R = max(q for *_, q in items) * 1.5; deep = min(45, z - ROOF - 6)
+    for k, (az, tl, out, q) in enumerate(items):
+        a, t = math.radians(az), math.radians(tl); d = Vector((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)))
+        out = min(out, lid(y) - z); at = W(x, y, z) + Vector((math.cos(a), math.sin(a), 0)) * q * 1.25 * (k > 0)
+        crystal(at - d * deep / d.z, az, tl, (deep + out) / d.z, q, seed + k)
+    for i in range(crust):
+        a = 2 * math.pi * (i + r.uniform(-.25, .25)) / crust; px, py = inside(x + math.cos(a) * R * 1.5, y + math.sin(a) * R * 1.5, 8)
+        boulder(px, py, z + r.uniform(2, 9), R * r.uniform(.7, 1.1), R * r.uniform(.7, 1.1), seed * 10 + i, max(ROOF, z - 18))
+    GLOW.append((W(x, y, z + 4), R * 3.4))
 GLOW = []
 
 # ---- left: the retaining wall, built like the one in the back corner: posts, rough boards between them, each panel its own height
@@ -161,7 +168,7 @@ mesh_obj([W(560, 1964, ROOF - .5), W(600, 1933, ROOF - .5), W(855, 1748, ROOF - 
 # ---- right: the rock fall, highest in the corner by the plunger lane
 def height(x, y):
     """how high the rock may stand: high in the corner, low by the drain, and clear of the spotlight"""
-    corner = max(0, 1 - math.hypot((x - 846) / 230, (y - 1812) / 190)); z = 74 + 80 * corner
+    corner = max(0, 1 - math.hypot((x - 846) / 230, (y - 1812) / 190)); z = 74 + 40 * corner
     lx, ly = LAMPS[1]; near = math.hypot(x - lx + 6, y - ly + 8)
     return min(z, 63.5 + max(0, near - 38) * .8)
 rr = random.Random(77)
@@ -185,10 +192,12 @@ for x, y, top, w, d in ((580, 1990, 92, 46, 44), (574, 2030, 82, 40, 42), (577, 
                         (540, 2010, 80, 46, 38), (538, 2052, 78, 42, 40), (544, 2098, 76, 38, 36), (505, 2028, 74, 34, 30), (512, 2076, 77, 40, 34), (508, 2124, 72, 30, 28), (478, 2052, 72, 26, 24), (474, 2098, 71, 24, 26), (440, 2030, 69, 18, 16), (446, 2078, 70, 20, 18), (418, 2110, 69, 16, 15), (392, 2040, 68, 13, 12), (462, 2132, 69, 18, 16), (366, 2092, 67, 10, 11)):
     boulder(x, y, top, w, d, int(3 * x + y), 58)
 for x, y, top, w, d in ((276, 2000, 56, 24, 20), (296, 1990, 58, 22, 22), (44, 1900, 52, 20, 18), (60, 1918, 49, 13, 12)): boulder(x, y, top, w, d, int(3 * x + y), FLOOR - 1, False)
-cluster(842, 1824, 142, ((100, 10, 66, 13.5), (190, 36, 48, 10.5), (-60, 38, 46, 10), (30, 44, 36, 8)), 51)
-cluster(812, 1926, 98, ((110, 8, 54, 12), (185, 30, 42, 10), (15, 34, 38, 9), (-90, 36, 32, 8)), 57)
-cluster(620, 1954, 86, ((70, 10, 42, 10), (170, 34, 32, 8), (-10, 36, 30, 7.5)), 63)
-cluster(526, 2064, 76, ((110, 12, 48, 11), (-70, 34, 36, 8.5), (190, 38, 36, 8.5), (20, 36, 32, 8)), 69)
+cluster(842, 1824, ((100, 8, 19, 15), (190, 26, 13, 11.5), (-60, 24, 12, 11), (30, 28, 9, 8.5)), 51)
+cluster(812, 1926, ((110, 8, 17, 13), (185, 24, 12, 10.5), (15, 26, 11, 9.5), (-90, 26, 9, 8)), 57)
+cluster(620, 1954, ((70, 8, 14, 11), (170, 26, 10, 8.5), (-10, 26, 9, 8)), 63)
+cluster(526, 2064, ((110, 10, 15, 12), (-70, 26, 11, 9), (190, 28, 10, 9), (20, 26, 9, 8)), 69)
+for k, (x, y, q) in enumerate(((838, 1862, 7), (829, 1880, 5.5), (824, 1899, 6.5), (786, 1916, 6), (767, 1908, 5), (802, 1836, 6))):      # and small ones along the cracks between them
+    cluster(x, y, ((40 + 70 * k, 12, 9, q), (220 + 70 * k, 22, 6, q * .75)), 80 + k, 3)
 
 # ---- the two card boards: planks on a frame, tilted towards the player. Cards are parts of their own, so their pictures are easy to change
 def B(cx, u, v, h): return W(cx + u, CARD_Y - v * math.cos(CARD_TILT) + h * math.sin(CARD_TILT), CARD_Z + v * math.sin(CARD_TILT) + h * math.cos(CARD_TILT))
@@ -239,6 +248,8 @@ def worst(ob, low):          # how far anything reaches over the two edges the b
     return out
 for g, ob in joined.items(): print(f"APRON {g}: over the edge by {worst(ob, 999):.1f}")
 under = [v.co for g in ("Wood", "Iron", "Rock", "Dark") for v in joined[g].data.vertices if v.co.z < 54 and 330 < v.co.x < 870 and 1960 < -v.co.y < 2062]
+top = max((v.co.z - lid(-v.co.y), g) for g, ob in joined.items() for v in ob.data.vertices)
+print(f"APRON closest to the lid: {-top[0]:.1f} below it ({top[1]})")
 print("APRON lowest over the drain and trough:", round(min((v.z for v in under), default=54), 1))
 
 # ---- colours, the same as on the back wall
@@ -253,7 +264,7 @@ def mat(name, build):
     return build(m.node_tree)
 def crystal_color(nt):
     L = nt.links.new; geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], sep.inputs[0])
-    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value = 62; mr.inputs[2].default_value = 205; L(sep.outputs["Z"], mr.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value = 62; mr.inputs[2].default_value = 138; L(sep.outputs["Z"], mr.inputs[0])
     n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = .035; n.inputs["Detail"].default_value = 6; L(geo.outputs["Position"], n.inputs["Vector"])
     a = nt.nodes.new("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; a.inputs[1].default_value = .55; a.inputs[2].default_value = -.27; L(n.outputs[0], a.inputs[0])
     s = nt.nodes.new("ShaderNodeMath"); L(mr.outputs[0], s.inputs[0]); L(a.outputs[0], s.inputs[1])

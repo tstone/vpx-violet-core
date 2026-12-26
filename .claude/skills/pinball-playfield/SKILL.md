@@ -127,6 +127,7 @@ bearing, so its rubber would start at the middle of the ball. Flush, the middle 
 - Between the feet it needs room too. Its arms go around the T-nuts and inserts above all three flippers: check that again when one of them moves.
 - The wood screws get 5 mm longer: #6 x 5/8 in, which leaves about 3 mm of wood.
 - The shaft of a 3 in bat is long enough: it still goes all the way through the clamp.
+- The bat is in the assembly too (`bat` in `parts.toml`), 0.8 mm above the board, at the table's angle. After moving anything near a flipper, also run `model.py --up`: that checks them in the up position.
 
 ## Flat parts from SendCutSend
 
@@ -151,6 +152,35 @@ virtual table: that is a string of points, and gives corners where a real part h
 - The `.sc` file is the original, and can be changed by hand. `drawn()` in `make_parts.py` only exports it: STEP, STL, for sheet the `-flat.dxf` with true arcs for
   SendCutSend, and the holes for the board. No script may write the `.sc` again.
 - Check that the file holds no names or paths before it goes in the repo. It is a zip.
+
+## Mechs of our own
+
+A mech that we design or build from loose parts is a folder in `physical/parts/mechs`, with its own assembly that the main assembly links.
+
+- `assembly.toml` lists the parts. Each is a `.sc` file drawn where it sits in the mech, or a part from `pinball-hardware`. The zero point is what matters to the ball: the front of a face, the middle of a shaft.
+- `mechs.py` puts them together again when a part has changed. Never change the assembly by hand. `mechs.py NAME --check` looks for collisions, also in the moving positions that `assembly.toml` names (`[[pose]]`).
+- The holes in the board come from `mechs()` in `make_parts.py`. They must follow when a hole in a part moves.
+- No real part to measure, only a diagram? Scale it with something in it whose size is known, check that with a second and a third thing, and mark every size that isn't in the diagram as a guess, in the comment of the parameter.
+- An assembly with other people's models in it goes in `.gitignore`.
+- A ball that has to drop in a hole at the end of a lane needs a curved hood: one even arc over the hole, 75 degrees steep at the hole and 15 at its top, 44 mm high, and a hole at least 36 mm deep. That holds every ball in the simulation. A straight leaning plate is worse, and a hole of 32 mm too short.
+
+## Rubbers
+
+`[rubbers]` in `parts.toml` says which posts get one rubber around them. Their real grooves are at 17.3 mm above the board, about 4 mm higher than the virtual rubbers. A ring should be stretched by 10 to 16% there.
+
+## Printed parts that a ball hits
+
+A ball weighs 80 g and arrives with 3 to 5 m/s, thousands of times. Plastic breaks at a thin foot, in a sharp inside corner, or between two layers. Fit and ball path say nothing about that, so check strength as well.
+
+- **Nothing sticks out from a thin foot.** Hold a hood at both sides, or back it up with a solid block down to the board. Screws go on both sides of the place that is hit, not all behind it.
+- **Know how the layers run.** They come apart easily, at about half of the plastic's strength or less. Choose how it is printed first, and draw for that.
+- **Spine bolts** (from LotKO's subways): a column on the outside wall, 8.4 mm wide, with a long M3 screw through all layers and a heat-set insert at the other end. One at each corner and about every 25 mm.
+  The screw must go through the layers that are hit, down to below the floor. Use 30 or 35 mm where the part is low enough, 60 mm for a full subway.
+- **Long bolts through everything:** a part above the board and one below it can share their bolts. They clamp both prints and the board. The nut slides into a slot in the lower part, so one person can put it together from above.
+- **Walls** of 5 mm, 10 or more where the ball lands, a flat thick floor, and inside corners rounded by 4 mm or more. Feet of 10 mm with the screw's head sunk in.
+- **Thicker is also stiffer,** and a stiff part gets a harder knock, so a bit thicker helps less than expected. Support helps more.
+- **No flat back that faces up the table:** a ball comes to rest on it. Slope it, so the ball rolls off.
+- Compare old and new with a rough calculation of the stress. Aim for less than 20 MPa for PETG. Then print one and let a ball hit it.
 
 ## Placing a real part
 

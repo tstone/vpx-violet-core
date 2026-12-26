@@ -9,7 +9,7 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates
 
 WIDTH, METRES = 952, 0.00053975             # table width in units; one unit in a mesh file
-PLAIN = ("MagnetLED_Floor", "ScoopLED_Floor")       # light only, without the print
+PLAIN = ("MagnetLED_Floor", "ScoopLED_Floor")       # light only, without the print. ScoopLED: see geode_light.py
 
 def floor_area(path):
     """Where a picture lies on the table: x, y = (u, v, 1) times this."""

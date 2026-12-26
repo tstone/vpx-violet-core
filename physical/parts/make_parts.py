@@ -9,6 +9,7 @@
 
 make.py and model.py look here first, then in pinball-hardware. All in mm, the top of a 12 mm board at Z 0, like there."""
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -150,6 +151,42 @@ def t_nut():
     export_step(nut, str(folder / "t-nut-6-32.step"))
 
 
+def printed(file):
+    """The STL of a part of a mech, to print. The part is drawn by hand in SolidCraft, see mechs.py."""
+    done = subprocess.run([shutil.which("solidcraft-cli") or sys.exit("solidcraft-cli not found: install SolidCraft"), "run", "-", "--in", f"{HERE / file}.sc",
+                           "--out", f"{HERE / file}.stl", "--quiet"], input='{"commands": []}', capture_output=True, text=True, encoding="utf-8")
+    if done.returncode:
+        sys.exit(f"{file}: {done.stderr[-800:]}")
+
+
+def rounded(x0, y0, x1, y1, r):
+    """A box with round corners."""
+    c = [(x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)]
+    return [(x + r * math.cos(math.radians(a + k * 11.25)), y + r * math.sin(math.radians(a + k * 11.25))) for x, y, a in c for k in range(9)]
+
+
+def mechs():
+    """The holes of our own mechs. The places of the screws are those in the parts, with their holes."""
+    below, top = "BRACKET_SCREWS_BELOW", "SCREWS_TOP"
+    turn = math.radians(-35.4)  # of the hood over the shaft, as in its assembly.toml
+    dxf("mechs/mine-shaft", [
+        ("SCOOP_OPENING", "shape", frame(-19.525, -19.525, 19.525, 19.525)),
+        ("BALL_HOLE", "shape", rounded(-13.4, -73.1, 27.6, -34.6, 8.0)),  # 38 mm deep: in the simulation every ball stays in from 36 mm on
+        *((below, "hole", x, y, 5.0) for x, y in ((-34.38, 0), (34.38, 0), (0, 26.55))),                       # the scoop
+        *(("POST_HOLE", "hole", x, y, 3.9) for x, y in ((-21, -66), (-21, -32), (36.4, -60), (33, -32.5))),    # long 6-32 bolts: through the entry, the board and the subway
+        *((top, "hole", x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), 3.8) for x, y in ((-14, -28.5), (1, 29), (-33, -9), (-33, 4)))])  # the hood over the shaft
+    dxf("mechs/kicking-target", [
+        ("TARGET_SLOT", "shape", frame(-19.5, -13.8, 4.5, 13.8)),
+        *((below, "hole", x, y, 3.8) for x, y in ((8.4, -17), (8.4, 17))),                    # the housing. Guess
+        *((below, "hole", x, y, 4.4) for x, y in ((77.2, -12), (77.2, 12), (64.26, 0)))])     # the coil bracket. Guess
+    dxf("mechs/rubber-switch", [
+        ("SWITCH_POCKETS", "shape", frame(-9.0, -6.0, 3.8, 6.0)),  # only the blades go through, leaning
+        *((below, "hole", -22.4, y, 3.8) for y in (-6, 6))])
+
+    # two 6-32 screws from above go through it, with a nut and washer below: the brackets of the targets leave no room for T-nuts
+    dxf("blocks/rebound-block", [("POST_HOLE", "hole", x, y, 3.9) for x, y in ((18.6, 21.6), (37.4, -4.0))])
+
+
 rear_target()
 newton_ball()
 lane_spacer()
@@ -159,3 +196,8 @@ trough()
 drawn("lane-guides/lane-guide", nuts=4.902, flat=True)  # 0.074 in stainless, 6-32 T-nuts below
 drawn("plastics/lane-plastic", flat=True)               # 0.118 in acrylic
 drawn("spacers/flipper-spacer")
+drawn("blocks/rebound-block")
+mechs()
+printed("mechs/mine-shaft/entry-hood")
+printed("mechs/mine-shaft/entry-chute")
+printed("mechs/mine-shaft/turn-hood")

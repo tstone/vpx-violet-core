@@ -158,6 +158,7 @@ Const PTS_TARGET = 100000
 Const PTS_LANE = 100000
 Const PTS_SHOT = 500000
 Const PTS_DIG = 1000000         'the whole D-I-G bank
+Const PTS_DIG_RUBBER = 1000000  'the rubber behind it, while the bank is down
 Const PTS_GEM = 1000000         'one gem
 Const PTS_GEM_COMBO = 3000000   'three gems within COMBO_GEMS_MS
 Const PTS_SKILL = 5000000       'a skill shot: the left ramp or the ore cart. The upper loop pays twice as much
@@ -1031,7 +1032,7 @@ End Sub
 '*****************************************
 '   Spotlights and shot inserts
 '*****************************************
-' Spot1 to Spot6 are the mine lamps. ScoopLED hangs over the center crystal's target (it was a scoop once), MagnetLED over the magnet.
+' Spot1 to Spot6 are the mine lamps. ScoopLED is the light inside the center crystal's lane, under its foot (it was a scoop once), MagnetLED over the magnet.
 ' Each lamp is a Light. The surfaces it lights are Spotn_ parts that follow it, so turning the Light
 ' off, fading it or blinking it does the same to everything it shines on.
 '   Spot1 tube and hoist | Spot2 ore cart | Spot3 magnet targets | Spot4 D-I-G targets
@@ -1838,7 +1839,8 @@ End Sub
 ' Gems light up behind the six large arrows and at the captive ball and the wheels of the ore cart. Each player has gem_n0 to gem_n8 (0 none,
 ' 1 a gem) and gem_color0 to gem_color8 (0 teal, 1 purple, 2 cobalt, at random).
 ' A new gem goes to a random spot without one. When every spot has a gem, no more come. New gems come from:
-'   knocking down D, I and G: GEMS_DIG of them, and the bank comes back up
+'   knocking down D, I and G: GEMS_DIG of them. The bank then stays down for DIG_OPEN_MS while its letters flash: the first ball that
+'   hits the rubber behind it gets GEMS_RUBBER more and brings the bank back up
 '   switch hits: one every GemsEvery hits, from GEMS_SLOW with an empty lantern to GEMS_FAST with a full one. A spinner counts
 '   once for a pass through its lane, however often it turns
 '   having none: when the last one is collected, a new one is there at once
@@ -1849,7 +1851,11 @@ End Sub
 ' A full cart waits at the hoist (the headframe), which flashes in its color, and the hoist starts its cart run (see "The cart run").
 ' Gem numbers: 0 left orbit, 1 hoist, 2 left ramp, 3 upper loop, 4 right orbit, 5 right lane, then 6 captive ball, 7 and 8 the wheels of the ore cart.
 ' Carts: 0 teal, 1 purple, 2 cobalt.
-Const DIG_RESET_MS = 1200        'from the last target to the bank coming back up
+Const DIG_OPEN_MS = 8000         'from the last target to the bank coming back up: the time for a shot at the rubber behind it
+Const DIG_HURRY_MS = 2500        'the last part of it, when the letters flash faster
+Const DIG_GRACE_MS = 500         'the rubber does not count yet: the ball that hit the last target can still bounce there
+Const DIG_UP_MS = 500            'from a hit on the rubber to the bank coming back up
+Const GEMS_RUBBER = 1
 Const START_GEM = 2              'the shot that always has one of the three gems at the start of a game
 Const GEMS_DIG = 3
 Const GEMS_SLOW = 14             'switch hits for a gem with an empty lantern
@@ -1857,7 +1863,8 @@ Const GEMS_FAST = 5              'and with a full one
 Const CART_GEMS = 6
 Dim DigTargets, DigDown(2), SpinLast(1), CartNames
 DigTargets = Array(Target007, Target006, Target005)
-Target007.TimerInterval = DIG_RESET_MS
+Target007.TimerInterval = 50
+Dim DigFrom, DigUntil : DigFrom = 0 : DigUntil = 0      'the rubber counts from DigFrom (0: it does not), and the bank comes up at DigUntil
 CartNames = Array("TEAL", "PURPLE", "COBALT")
 SpinLast(0) = 0 : SpinLast(1) = 0
 
@@ -1873,18 +1880,45 @@ Sub DigHit(n)
 	If DigDown(0) And DigDown(1) And DigDown(2) Then
 		AddScore PTS_DIG
 		GemsDeal GEMS_DIG
-		SetLights DigLights, 2
+		DigFrom = GameTime + DIG_GRACE_MS : DigUntil = GameTime + DIG_OPEN_MS
+		DigBlink 250 : SetLights DigLights, 2
 		Target007.TimerEnabled = True
 	End If
 End Sub
 
-Sub Target007_Timer : DigReset : End Sub
+Sub DigBlink(ms) : Dim l : For Each l In DigLights : l.BlinkInterval = ms : Next : End Sub
 
-Sub DigReset
-	Dim i
-	Target007.TimerEnabled = False
-	For i = 0 To 2 : DigTargets(i).IsDropped = False : DigDown(i) = False : DigLights(i).State = 1 : Next
+Sub zCol_Rubber_Band012_Hit      'the rubber behind the bank, with one switch in the middle on the real table
+	If DigFrom = 0 Or GameTime < DigFrom Or Not BallLive Or LodeOn Then Exit Sub
+	DigFrom = 0 : DigUntil = GameTime + DIG_UP_MS
+	AddScore PTS_DIG_RUBBER
+	GemsDeal GEMS_RUBBER
+	SetLights DigLights, 1
+	PlayClip 7, "SFX_Gem", 1, GemVolume, -0.3 : GemSoundEnd = GameTime + 1600
 End Sub
+
+Function DigClear               'no ball where the targets come up
+	Dim b : DigClear = True
+	For Each b In GetBalls
+		If Abs(b.Y - Target006.Y) < 100 And (b.X - Target006.X) * 0.984 + (b.Y - Target006.Y) * 0.18 < 36 And b.X > 40 Then DigClear = False
+	Next
+End Function
+
+Sub Target007_Timer             'the bank is down
+	If LodeOn Then
+		DigRaise                                  'the finale has the lights
+	ElseIf BallLive Then                          'else it waits for the next ball
+		If DigFrom > 0 And DigUntil - GameTime < DIG_HURRY_MS Then DigBlink 100
+		If GameTime >= DigUntil And DigClear Then DigReset
+	End If
+End Sub
+
+Sub DigRaise
+	Dim i
+	Target007.TimerEnabled = False : DigFrom = 0 : DigBlink 500
+	For i = 0 To 2 : DigTargets(i).IsDropped = False : DigDown(i) = False : Next
+End Sub
+Sub DigReset : DigRaise : SetLights DigLights, 1 : End Sub
 
 ' Gem spots 0 to 5 are the large arrows, with the shot numbers of ModeShot. 6 is the captive ball, 7 and 8 the left and the right wheel
 ' of the ore cart (shots 7, 9 and 10): ArrowsShow shows those, as one more color of their insert.
@@ -2931,7 +2965,7 @@ Sub ArrowPaint(i, c)
 	If i < 11 And i <> 8 Then ArrowColor Arrows(i).Name, c
 	If i = 8 Then ShotKicker.Color = c : ShotKicker.ColorFull = c        'a hidden light, no insert
 	If i = 11 Then LedColor MagnetLED, Array(MagnetLED_Floor, MagnetLED_Lens), c
-	If i = 6 Then LedColor ScoopLED, Array(ScoopLED_Floor, ScoopLED_Fixed, ScoopLED_Lens), c
+	If i = 6 Then LedColor ScoopLED, Array(ScoopLED_Floor, ScoopLED_Fixed), c
 End Sub
 
 Sub LedColor(l, glow, c)

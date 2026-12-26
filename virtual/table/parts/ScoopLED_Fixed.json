@@ -17,7 +17,7 @@
   "ui_edge_factor": 0.25,
   "elasticity": 0.30000001192092896,
   "elasticity_falloff": 0.5,
-  "alpha": 37.0,
+  "alpha": 110.0,
   "hitEvent": false,
   "image": "ScoopLED_Fixed",
   "toy": true,

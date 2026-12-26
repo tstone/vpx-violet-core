@@ -38,23 +38,28 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
 - **Center crystal, ball lock:** replaces the scoop. Tried in the virtual table (`art/props/scripts/fork.py`): two pins with a point on top, 8 mm thick, 28 mm from middle to middle, that
   come up 29 mm out of the board, 23 mm without the point, and a target 31 x 25 mm whose face is 59 mm behind the line of the pins. The held ball rolls about 35 mm between the pins and the target.
   In the simulation 80 of 80 shots are caught when the pins are up 30 ms after the hit on the target.
-  - To find out: which mech is the one in your photo, what does it measure, and how much room does it need below the board? There the upper loop's
+  - A real one: Stern Foo Fighters, "Overlord ball lock" `500-2616-00`. Two posts on one plunger (`511-6003-00`) slide in a plastic block (`545-6816-01`). As the manual reads, one coil (26-1200) pushes them
+    up, a latch holds them there without power, and a second small coil (`515-1936-00`) lets them down. So it needs two coil outputs, and the posts stay up when the machine is switched off.
+  - To find out: how far apart its posts are and how high they come up (we have 28 and 29 mm), and how much room it needs below the board. There the upper loop's
     and the kicking target's parts are close.
   - A switch that sees the ball between the pins and the target: an opto across the lane, or a roll-under.
-- **Hoist, catching the ball:** two holes. Tried in the virtual table (`art/props/scripts/mine_entry.py`) and fine there, so the mech is next.
-  The player shouldn't see the hole: the shed's roof reaches 58 mm in front of the middle of the hole, and the boards that hang from it end 36 mm above
-  the board. So the real shed is carried by its posts and hangs over freely by about 33 mm.
-  A simulation of the side view (steel gives back 55% of the speed, that is a guess) says:
-  - Stop and gate: a ball faster than about 2 m/s is back before a gate that falls by its own weight is shut, and the lower half of the stop throws it up.
-  - Scoop that turns the ball down and back below the shaft: holds nearly everything, but reaches 50 to 70 mm behind the shaft. Only 28 mm is free there, up to the
-    wall of the upper loop. The crystal begins at 52 mm. So the shaft would have to come 25 to 40 mm forward.
-  - Two holes: the ball drops through a hole under the shed, against a stop that leans forward, and rolls below the board into the open back of the scoop we
-    have (`PBL-100-0033-00`). Holds nearly everything, needs no room behind the shaft. In the virtual table the middle of the hole is
-    50 mm in front of the shaft, the hole is 41 x 28 mm, and the hood behind it is one curved sheet. The virtual hole grabs every ball that reaches it,
-    so how much a real ball bounces there still has to be tried with a printed one.
-- **Hoist, onto the ramp:** the wireform begins to the left of the shaft, 38 mm above the board. A quarter-round hood over the shaft, open to the left, with side walls.
-- **Kicking target:** Stern made one, `500-6414-00-68`, sold out. The target itself is the moving arm: the ball presses it onto a blade switch, and a coil in
+- **Center crystal, light (stage 2):** no lamp above the lane any more. Three small RGB LEDs under the foot of the crystal, about 26 mm above the board, light the lane and the target.
+- **Mine head shaft:** first version drawn, `parts/mechs/mine-shaft`. The ball hits a hood under the shed, drops through a hole, rolls down a chute into the open back
+  of the scoop we have (`PBL-100-0033-00`), and is shot up. A second hood above the shaft turns it to the left, onto the wireform.
+  - The hood is one printed block: a curved canopy (75 degrees steep at the hole, 15 at its front, 44 mm high) with both side walls of the lane. In a simulation of the side view every ball stays in, up to
+    6 m/s, also when the plastic gives back more speed than expected (70% instead of 55%). The hole is 38 mm deep. Below 36 mm balls start to come back out. Try it: print block and chute, and roll balls in.
+  - Its left wall is also the wall of the captive ball's lane, and both walls take the place of the last 5 cm of the guides beside the mine. Draw those guides up to it, not through it.
+  - Print settings and the size of your heat-set inserts: the holes are 4.0 mm wide and 6 mm deep. Check them with yours before printing.
+  - The player shouldn't see the hole: the roof of the shed covers it, and hangs over freely by about 33 mm.
+  - The hood above the shaft has not been simulated. Try whether the ball lands on the wireform, 38 mm above the board, and with how much coil power.
+  - Which coil comes with the scoop, how big is it, and how does the scoop see that a ball is in it? The model has neither. Is there room for it below the board?
+  - The insert in front of the mine moved 1.7 mm away from the hole, on the real board only.
+- **Kicking target (after stage 1):** stage 1 has a plain 1 in stand-up target there, `PBL-100-0215-00-71`, as it only tests the shots. A first version of the real one is drawn, `parts/mechs/kicking-target`. Stern made one, `500-6414-00-68`, sold out. The target itself is the moving arm: the ball presses it onto a blade switch, and a coil in
   front of it, below the board, pulls a cam that throws it back. Plan: build it from parts.
+  - **Decided: the older one, from parts,** as it is cheaper. The newer `500-1198-01` from Stern Foo Fighters works the same way, but costs about $210 (its bracket alone $110 to $120). It stays the way out if the
+    parts can't be had. One bracket (`515-1080-00`) holds arm, coil and switch, so there is no cam, shaft or switch plate
+    to make. It has a micro-switch. Its face is 1.5 in wide instead of 1 in (`515-1082-01`). Five parts are the same as in our list: `266-5020-00`, `535-5203-03`, `545-5031-00`, `270-5002-00` and `232-5300-00`.
+    Its sizes can't be taken from the exploded view: measure one, or find a side view.
   - Buy, same as in a Stern slingshot: coil retaining bracket `535-5203-03`, sleeve `545-5031-00`, spring `266-5020-00`, blade switch `180-5054-00`.
   - Buy, special: housing `535-8642-00` and target arm `535-8641-00`.
   - Buy instead of a part that is gone: a generic 23-700 coil (for `090-5022-00T`), plunger and link `A-8050`, 2-1/4 in (for `515-5338-03-68`), bracket with coil stop
@@ -62,5 +67,16 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
   - Make: cam `515-7062-00`, shaft `530-5557-00` (3/16 in, two retaining rings) and switch plate `535-5045-00` (flat, two holes 9.16 mm apart).
   - In the diagram the coil bracket and the housing are screwed to the board separately. If the real parts confirm that, another bracket only needs its own holes.
   - What is in the cart or ordered: [BOM.md](BOM.md).
-  - To measure when they are here: housing, arm, bracket, coil, and the plunger with its link.
+  - The model comes from the side view in the maker's diagram, good to about 2%. To measure when the parts are here, and to put in the parameters of the part files:
+    - Housing and arm: how wide (25.4 mm is a guess), how thick, and where the holes for the shaft and for the screws are.
+    - Coil bracket: its screw holes, and how high the coil stop is. That sets the stroke: 8 mm is a guess, and makes the target move about 5 mm where it touches the ball.
+    - Plunger with its link, and how far apart the holes in the link are.
+- **Switch behind the D-I-G rubber (idea of a play tester):** drawn, `parts/mechs/rubber-switch`: one blade switch in the middle, on a bracket that points away from the bank. It leans back
+  9.5 degrees, as the frame of the bank is in the way from 40 mm below the board. LotKO has two switches with this bank, behind the gaps between the targets.
+  - One is enough only if it also closes on a hit near a post. There the middle of the rubber moves a bit more than half as far, so the blade has to stand close to it. In the
+    virtual table every hit counts. Try it on the real board with a light hit at both ends. If it misses, add the second one.
+  - The ball stands above the targets when it touches the rubber, so the bank may only come up once it is gone.
+- **Rebound block:** it needs a gap behind the first two targets of the Mana Well, so its straight side begins 5.5 mm further back than in the virtual table. The edge of the target fills that corner, and
+  a ball can hit it from the side. See whether it bends. Two 6-32 screws from above hold the block, with nuts and washers below.
+- **Rubbers:** in their grooves they are about 4 mm higher and half a millimeter further out than in the virtual table. Which sizes fit: see [BOM.md](BOM.md), these are estimates.
 - **Inserts:** printed in PCTG. Shape, thickness and how they are held come before stage 2.

@@ -16,17 +16,20 @@ thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the s
 # move   [x, y] from the spot in the table to the zero point of the part, before turning
 # shift  how far the real part is from where the table has it, in mm on the board. The table should follow
 # screws "top": twist screws 237-5957-00 through the board from above, with a nut below the bracket, instead of wood screws from below
+# passes other mechs that it may overlap with on the drawing, as they are not at the same depth. model.py checks that they don't touch
 # free   the mech may point other ways too: the script tries one every so many degrees, and takes the one with the most room for
 #        the other mechs and the inserts
 
 # The bearing of a flipper rises 5 mm above a 12 mm board, and the bat would sit too high on it. So a printed spacer above the bracket
 # (under: that far lower) brings it down flush. Its screws are then 5/8 in long. For another board: height = 17 - the thickness of the board
+# bat: its height above the board is 1/32 in. How far it turns, at rest and up, comes from the table
 [[mech]]
 name = "Left flipper"
 part = "mechs/A-15205-L-2"
 at = ["LeftFlipper"]
 free = 5
 under = { part = "spacers/flipper-spacer", height = 5.0 }
+bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
 name = "Right flipper"
@@ -34,6 +37,7 @@ part = "mechs/A-15205-R-2"
 at = ["RightFlipper"]
 free = 5
 under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
 name = "Upper flipper"
@@ -41,6 +45,7 @@ part = "mechs/A-15205-R-2"
 at = ["RightFlipper001"]
 free = 5
 under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
 name = "Slingshot"
@@ -51,10 +56,11 @@ move = [-7.6, 0.0]
 screws = "top"     # the CNC drills them, so the slings sit right at once. Two of the three heads are in front of the rubber, 0.3 mm below the surface
 
 [[mech]]
-name = "Hoist"
-part = "mechs/PBL-100-0033-00"
+name = "Mine head shaft"
+part = "mechs/mine-shaft" # an assembly of its own, in physical/parts: the hole under the shed, the chute below the board, the scoop, and both hoods
 at = ["LiftKicker"]
-note = "Kicks straight up. How the ball gets from there to the ramp is not worked out"
+turn = 16.86 # along the lane
+replaces = ["MineKicker", "MineHood", "MineBlock"]
 
 [[mech]]
 name = "Mana Well magnet"
@@ -90,13 +96,31 @@ name = "Newton ball"
 part = "posts/515-1935-00"
 at = ["NewtonSpot"]
 
-# stand-ins for two mechs that we still have to design: just targets, with a printed block around them
+# The switch behind the rubber of the drop targets. In the middle of the band, along the line between its two posts
+[[mech]]
+name = "D-I-G rubber switch"
+part = "mechs/rubber-switch" # an assembly of its own, in physical/parts
+at = ["zCol_Rubber_Band012"]
+turn = -9.06
+passes = ["D-I-G drop targets"] # their frame goes under its foot
+move = [-6.45, 0.0] # from the side that the ball hits to the middle of the band
+
 [[mech]]
 name = "Kicking target"
-part = "switches/PBL-100-0215-00-71"
+part = "switches/PBL-100-0215-00-71" # stage 1 only tests the shots: a plain 1 in stand-up target
 at = ["KickTarget"]
-move = [-10.0, 0.0]  # its face is this far in front of the zero point
+move = [-10.0, 0.0] # its face is this far in front of its zero point
+# later: part = "mechs/kicking-target", an assembly of its own in physical/parts, from the maker's diagram. Then without the move
+replaces = ["KickTargetBlock"]
 
+# The end of the machine beside the clear ramp, that balls come back from. Printed. spot is its front corner
+[[mech]]
+name = "Rebound block"
+part = "blocks/rebound-block"
+spot = [116.05, 46.32]
+replaces = ["AnvilBlock"]
+
+# a stand-in for a mech that we still have to design: just targets, with a printed block around them
 [[mech]]
 name = "Ore cart wheel"
 part = "switches/A-18530"
@@ -147,8 +171,8 @@ name = "Rollover SwRightLane"
 part = "switches/SP-SW-002"
 at = ["SwRightLane"]
 free = 180
-turn = -2
-shift = [-9.5, -22.1]
+turn = 10
+shift = [31.8, 97.0] # beside the right crystal: next to the ore cart the lane is 56 mm wide
 
 # The metal of the guide, 0.074 in stainless, at the height of the middle of the ball. In stage 1 it is printed. Drawn in lane-guide.sc,
 # within 1.8 mm of the table's guides. The right one is the same part flipped over. Its zero point is the flipper shaft.
@@ -276,6 +300,18 @@ name = "Lane guide plastic"
 part = "plastics/lane-plastic"
 with = { "lane-guides/lane-guide" = 31.04 } # its middle: on the hex of the stud, and half its own 3 mm
 
+# --- rubbers: only in the 3D assembly ---
+
+[rubbers]
+height = 17.3     # middle of the groove in the plastic posts, measured from their models
+thick = 4.6       # a 3/16 in rubber, stretched. Guess
+# from the middle of a post to the bottom of its groove, measured from the models
+groove = { "posts/03-8319-13" = 5.3, "posts/550-5059-XX" = 3.6 }
+# one rubber around each of these groups, by the numbers of the posts in the table
+around = [[1, 2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14], [15, 16], [17, 18, 19]]
+# a small ring on every metal mini-post: 3/16 in inside and 7/16 in outside, at this height
+ring = { part = "posts/530-5005-00", inside = 4.8, thick = 3.0, height = 13.5 }
+
 # --- things to make ---
 
 # The groove that the ball lies in before the launch, as on Stern's boards: a cone that lies in the surface, with rounded edges. The
@@ -291,6 +327,7 @@ rounding = 3.175   # 1/8" on both edges
 DigD = [49.0, -6.8] # the three of the drop targets: just past the bracket of the bank
 DigI = [49.8, -0.8]
 DigG = [51.1, 5.7]
+ShotHoist = [0.5, -1.6] # in front of the hole of the mine, which is deeper than the table's
 GemLeftOrbit = [20.0, 16.0] # beside its arrow
 ShotRightLane = [-2.0, 8.0] # both clear of the upper flipper's plate
 GemRightLane = [-10.0, -10.0]
@@ -310,8 +347,8 @@ parts = [
 # blocks that the ball can hit: walls, sculpts and Violet Core's own mechs. Printed blocks in stage 1
 [blocks]
 parts = [
-  "AnvilBlock", "CaveBlock", "HoistBase", "HoistIsland_Low", "HoistIsland_Tall", "CapTubeBackL", "CapTubeBackR", "CapTubeEnd",
-  "CapTubeFrontL", "CapTubeFrontR", "KickTargetBlock", "OreCartBlock", "OreCartStaple_Wall", "BandCore_Low", "BandCore_Tall", "TargetCore", "LeftLedge_High", "LeftOrbit_Corner", "LeftOrbit_Stop",
+  "CaveBlock", "HoistBase", "HoistIsland_Low", "HoistIsland_Tall", "CapTubeBackL", "CapTubeBackR", "CapTubeEnd",
+  "CapTubeFrontL", "CapTubeFrontR", "OreCartBlock", "BandCore_Low", "BandCore_Tall", "TargetCore", "LeftLedge_High", "LeftOrbit_Corner", "LeftOrbit_Stop",
   "UpperRubberCover", "Wall001",
 ]
 
@@ -338,8 +375,6 @@ at = "ForkRings"
   "ApronBlock", "TroughDoor", "TroughWallHigh", "TroughWallLow", "Wall5bottom", "Wall15", "Wall17", "Wall22", "Wall3", "Wall350", "Wall4",
   "swTrough1", "swTrough2", "swTrough3", "Drain", "Primitive52",
 ]
-# the hole under the shed and its hood: on trial in the virtual table, the mech is not designed yet
-"new mine entrance, no mech yet" = ["MineKicker", "MineBlock", "MineHood"]
 # the ball lock at the center crystal: on trial in the virtual table. A stand-up target goes behind CrystalTarget
 "ball lock of the center crystal, no mech yet" = ["CrystalTarget", "Fork1", "Fork2"]
 "covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]

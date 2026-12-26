@@ -12,6 +12,8 @@ what comes when.
 | `playfield/assembly.sc` | The board with the real parts on it. Not in the repo, make it yourself: see below |
 | `parts/make_parts.py` | Parts and openings from measurements, which `pinball-hardware` doesn't have yet, with test prints. Also exports the parts below |
 | `parts/*/*/*.sc` | Our own flat parts, drawn in SolidCraft: lane guide, its plastic, flipper spacer. Change these by hand, then run `make_parts.py` and `model.py`. `-flat.dxf` is for SendCutSend |
+| `parts/mechs/*/assembly.toml` | What is in a mech of our own: kicking target, mine head shaft, switch behind D-I-G. Each of their parts is a `.sc` file next to it, drawn where it sits in the mech. Change those by hand |
+| `playfield/mechs.py` | Puts each mech together from its parts, as a `.sc` and a STEP file. `make.py` and `model.py` do that by themselves after a change. `--check` also lists what runs into each other, at rest and moving |
 | [BOM.md](BOM.md) | Every part to get, how many, how many are in the bin for this machine, and the status of the rest. `bom.py` counts them from the drawing |
 | [QUESTIONS.md](QUESTIONS.md) | What still has to be measured or decided |
 | [TEST_PRINTS.md](TEST_PRINTS.md) | Small prints that show whether a part fits its cutout |
@@ -19,7 +21,7 @@ what comes when.
 | `playfield/model.py` | The same, and the two 3D files |
 | `playfield/lotko.py`, `playfield/lotko-board.dxf` | The board outline, apron holes and auto launch holes, taken from [LotKO](https://github.com/tstone/lotko-homebrew) |
 
-Still to come: `guides/`, `ramps/` and `mechs/` (a moving kicking target and a tipping ore cart, after stage 1).
+Still to come: `guides/`, `ramps/` and the tipping ore cart.
 
 ## Making the drawing
 
@@ -36,19 +38,23 @@ How the playfield is designed, and what went wrong before, is in the skill for C
 
 ## The 3D files
 
-    uv run physical/playfield/model.py
+    uv run physical/playfield/model.py [--up]
 
 This makes the drawing and both SolidCraft files, and lists the parts that run into each other. It needs SolidCraft. Don't change these
 two by hand: the next run writes them again. Change the table, `parts.toml` or the script.
 
 `assembly.sc` links the models in `pinball-hardware`. A linked model is also copied into the file, and most of those models are not ours
-to share. So git leaves `assembly.sc` out: **don't publish it**. `playfield.sc` holds only our own board.
+to share. So git leaves `assembly.sc` out: **don't publish it**. The same goes for the assemblies of the mine head shaft and of the switch behind D-I-G, but not for the parts in them. `playfield.sc` holds only our own board.
 
 Studs, T-nuts, sleeves, twist screws and other machine screws are in it too, and the script prints how many of each. They come from the
 `[[hardware]]` rules in `parts.toml`, so a new post gets its stud without extra work. Other nuts, washers and wood screws are not in it: they follow from the holes
 in the board.
 
-The flipper bats, the guides, the ramps and the captive ball are not in it yet.
+The rubbers are in it too: `[rubbers]` in `parts.toml` says which posts they go around.
+
+The flipper bats stand at rest, at the angle of the virtual table. `model.py --up` makes a second assembly in `.work` with all of them up, and lists what they run into there.
+
+The guides, the ramps and the captive ball are not in it yet.
 
 ## The drawing
 

@@ -32,6 +32,9 @@ __pycache__/
 
 # holds copies of the part models in pinball-hardware, which are not all ours to share
 physical/playfield/assembly.sc*
+.~*.lock
+physical/parts/mechs/mine-shaft/mine-shaft.s*
+physical/parts/mechs/rubber-switch/rubber-switch.s*
 
 # SolidCraft keeps the last version next to a file
 *.sc.bak

@@ -8,9 +8,10 @@
 ' and fires past both sides of the captive ball, which has no posts beside it, and at the posts that guard the outlanes.
 ' and lobs balls over the hood in the mine's entrance, and drops some right behind it.
 ' and fires hopping balls at the target of the center crystal, with the pins of its fork down and then up.
+' and fires hopping balls over the kicking target and at the end of the guide beside it, and into the lane past the side of the ore cart.
 ' PT FAIL means a ball came to rest inside one of them: slow when its time is up, and still in the same spot a second later.
 Dim PTs, PTt, PTn, PTb, PTi, PTbad, PTx, PTq, PTz, PTslow, PTwasX, PTwasY : PTslow = False
-Const PTskip = 0, PTshots = 384                  'to run parts of it at the same time: skip the first shots, and stop after this one
+Const PTskip = 0, PTshots = 420                  'to run parts of it at the same time: skip the first shots, and stop after this one
 PTs = 0 : PTt = 1500 : PTn = PTskip : PTi = 0 : PTbad = 0 : PTx = "" : PTq = 0 : PTz = 0
 Sub PTAim(x, y, tx, ty, speed, hop)
 	Dim d : d = Sqr((tx - x) ^ 2 + (ty - y) ^ 2)
@@ -29,6 +30,8 @@ Function PTInside(x, y)
 	If (x < 75 Or (x > 800 And x < 862)) And y > 1385 And y < 1450 Then PTInside = "outlane post"
 	If x > 230 And x < 345 And y > 700 And y < 785 Then PTInside = "behind the hood of the mine"
 	If x > 345 And x < 450 And y > 195 And y < 430 And (y > 335 Or Not Fork1.Collidable) Then PTInside = "lane of the center crystal"      'behind raised pins a ball belongs
+	If x > 425 And x < 545 And y > 265 And y < 405 Then PTInside = "sides of the kicking target"
+	If x > 730 And x < 800 And y > 420 And y < 600 Then PTInside = "side of the ore cart"
 	If LiftState > 0 Then PTInside = ""	'in the mine or the shaft, where a ball belongs
 End Function
 Sub PT
@@ -53,6 +56,9 @@ Sub PT
 	s = Array(14, 24, 36, 48)(k Mod 4) : h = Array(0, 10, 14)((k \ 4) Mod 3)
 	If k = 352 Then Fork1.Collidable = False : Fork2.Collidable = False
 	If k = 368 Then Fork1.Collidable = True : Fork2.Collidable = True
+	If k >= 408 Then PTAim 700 + 12 * (k Mod 4), 700, 752 + 9 * ((k - 408) \ 4), 545, s, h : Exit Sub
+	If k >= 396 Then PTAim 520, 620, 452 + 6 * (k Mod 3), 385, s, h : Exit Sub
+	If k >= 384 Then PTAim 495, 600, 440 + 90 * (k Mod 2), 320, Array(20, 30, 40)((k \ 4) Mod 3), Array(14, 18, 22, 26)(k Mod 4) : Exit Sub
 	If k >= 352 Then PTAim 372 + 10 * (k Mod 4), 480, 377 + 9 * ((k \ 2) Mod 4), 300, Array(8, 18, 30, 45)((k \ 4) Mod 4), Array(0, 6, 12, 18)(k Mod 4) : Exit Sub
 	If k >= 340 Then PTb.X = 262 + (k Mod 4) * 14 : PTb.Y = 770 - ((k - 340) \ 4) * 22 : PTb.Z = 150 : PTb.VelX = 0 : PTb.VelY = 0 : PTb.VelZ = 0 : Exit Sub
 	If k >= 328 Then PTAim 330, 930, 270 + (k Mod 4) * 12, 760, 30, Array(12, 16, 20)((k - 328) \ 4) : Exit Sub

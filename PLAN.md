@@ -126,8 +126,9 @@ What to watch:
   [the playfield skill](.claude/skills/pinball-playfield/inserts.md). `make.py` turns the mechs away from them. The gems, 2X to 4X and
   Shoot Again are clear, and so are all others now that `GemRightLane` and `ShotRightLane` moved 14 and 8 mm. They will be printed in PCTG.
 - **Switches that a ball can't miss.** A wire reaches about 10.7 mm to both sides, and in the center orbit a ball could pass 17 mm beside it.
-  The switches of both orbits and the right lane are now where their lane is narrower. The right lane is still close to the limit
-  (10.4 mm). `make.py` checks it.
+  The switches of both orbits and the right lane are now where their lane is narrower. The one of the right lane
+  is beside the right crystal, 10 cm further up than in the table, as the lane next to the ore cart is 56 mm wide. A weak shot that rolls back before
+  it doesn't count on the real machine. `make.py` checks the room.
 - **Spinners.** Jersey Jack's opto spinners (`18-7002-0X`, two on hand). The left one is 9 mm lower than in the table and the center one 7 mm
   further up, see [PROBLEMS.md](PROBLEMS.md). The left return ramp hangs over the optos of the left one: the ramp has to pass 3 mm further to
   the left there. Decide that with the design of the ramp.
@@ -168,13 +169,15 @@ What to watch:
 - **Room under the ramps.** Ramps in VPX have no thickness. With a 3 mm floor, `Ramp003`, `Ramp008`, `Ramp015`, `Ramp017` and
   `Ramp010` leave 19 to 27 mm below their lowest point, and a ball is 27 mm. Where a ball goes under them they must go up.
 - **Room under the playfield.** VPX does not know about it, `make.py` checks it. The three flippers, the scoop, the slings and the
-  trough fit beside each other. Later mechs for the kicking target and the ore cart are
-  not in that check.
+  trough fit beside each other, and so do the kicking target and the mine head shaft, without the coil of the scoop. A mech for the ore cart is
+  not in that check. One complaint stays: the thick front of the mine's subway is below the insert in front of it (`ShotHoist`), but 25 mm below the board,
+  and a light needs about 3.
 - **Not on the drawing yet:** screw holes for the side rails (first compare the model with a real rail), and how the guides and ramps are fixed.
-- **Mechs nobody sells:** the kicking target and the tipping ore cart. We have to design both. Until then plain stand-up targets with a
-  printed block stand in for them: one for the kicking target, and one for each wheel of the cart. The kicking target has to feel a hit and
+- **Mechs nobody sells:** the kicking target, the mine head shaft and the tipping ore cart. The first two have a first version in `physical/parts/mechs`, each as an assembly
+  of its own. In stage 1 plain stand-up targets stand in for the kicking target and, with a printed block, for each wheel of the cart. The kicking target has to feel a hit and
   throw the ball back at once, 6° toward the right flipper, somewhat like a slingshot.
 - **Flippers:** the length is right: 81.1 mm in the table and 80.4 mm for the real bat `515-5133-06-06`, both end to end with the rubber.
+  In the assembly the two tips are 50.6 mm apart at rest, 1.6 more than in the table. The upper flipper rests 1.7 mm from the rubber behind it.
   LotKO's go up to 25° and the table's to 20°. That changes every shot, so it comes first in step b.
 
 ### 6. Later

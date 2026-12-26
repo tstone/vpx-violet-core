@@ -410,8 +410,10 @@ def render_art(a):
         before = Image.open(to).convert("RGB")
         Image.open(png).convert("RGB").save(to, quality=93)
         sys.path.insert(0, str(ART))
-        from relight import relight
+        from relight import floor_area, relight
+        from geode_light import floor_light
         print(f"updated the baked light in {relight(TABLE, before, Image.open(to))} pictures")
+        floor_light(TABLE, Image.open(to), floor_area(TABLE / "meshes" / "ScoopLED_Floor.glb"))
         print(f"put it in the table: {to}")
 
 def make_sounds(a):

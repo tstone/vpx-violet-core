@@ -3,6 +3,7 @@
 Dim PTsound, PTsounds : PTsound = 0 : PTsounds = 0
 Dim PTscore, PTwant : PTscore = 0 : PTwant = 0
 Dim PTfills, PTk : PTfills = 0 : PTk = 0
+Dim PTover : PTover = 0
 Dim PTstate, PTt, PTbad, PTb, PTn, PTi, PTdead, PTpts, PTwas, PTcol
 PTstate = "deal" : PTt = 0 : PTbad = 0 : PTn = 0 : PTdead = 60000
 Sub PTCheck(ok, what)
@@ -63,6 +64,7 @@ Sub PT
 	End If
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If Not PTReady And PTstate <> "next" And PTstate <> "end" Then Exit Sub
+	If PTstate = "late" Then PTPut 450, 900, 0, 0                  'the ball waits, so that it cannot drain or hit the rubber
 	If GameTime < PTt Then Exit Sub
 	Select Case PTstate
 		Case "deal"
@@ -202,10 +204,32 @@ Sub PT
 			PTi = PTi + 1 : PTstate = "dig"
 		Case "bank"
 			PTCheck GemsLit = 3, "D-I-G gives 3 gems: " & GemsLit
-			PTPut 450, 700, 0, 0 : PTTo "up", 1500
+			PTPut 450, 700, 0, 0 : PTpts = GetPlayerState("score") : PTTo "open", 900
+		Case "open"             'the bank waits for a ball at the rubber behind it
+			PTCheck DigTargets(0).IsDropped And DigTargets(1).IsDropped And DigTargets(2).IsDropped And DigG.State = 2, "the bank stays down and its letters flash"
+			PTCheck GetPlayerState("score") = PTpts And GemsLit = 3, "no bonus without a hit"
+			PTPut 260, 1130, -20, -3 : PTTo "rubber", 250
+		Case "rubber"
+			PTCheck GetPlayerState("score") = PTpts + PTS_DIG_RUBBER And GemsLit = 3 + GEMS_RUBBER, "the rubber behind it gives a gem: " & GemsLit
+			PTPut 94, 1100, 0, 0 : PTTo "over", 40
+		Case "over"             'a ball in the way
+			PTPut 94, 1100, 0, 0 : PTover = PTover + 1 : PTt = GameTime + 20
+			If PTover < 50 Then Exit Sub
+			PTCheck DigTargets(1).IsDropped, "the bank waits for a ball that lies on it"
+			PTPut 450, 700, 0, 0 : PTTo "up", 300
 		Case "up"
 			PTCheck Not (DigTargets(0).IsDropped Or DigTargets(1).IsDropped Or DigTargets(2).IsDropped Or DigDown(0) Or DigDown(1) Or DigDown(2)), "the bank is back up"
 			PTCheck DigD.State + DigI.State + DigG.State = 3, "and its letters are lit"
+			PTPut 450, 700, 0, 0 : PTpts = GetPlayerState("score") : DigTargets(0).IsDropped = True : DigTargets(1).IsDropped = True : DigHit 0 : DigHit 1
+			PTwas = GemsLit : zCol_Rubber_Band012_Hit
+			PTCheck GetPlayerState("score") = PTpts + 2 * PTS_TARGET And GemsLit = PTwas, "with one target up the rubber gives nothing"
+			DigTargets(2).IsDropped = True : DigHit 2 : PTTo "late", DIG_OPEN_MS - 400
+		Case "late"
+			PTCheck DigTargets(1).IsDropped And DigI.State = 2 And DigI.BlinkInterval = 100, "the letters hurry at the end" & ", " & DigI.State & " " & DigI.BlinkInterval & " " & (DigUntil - GameTime)
+			PTPut 450, 700, 0, 0 : PTTo "shut", 700
+		Case "shut"
+			PTwas = GemsLit : PTpts = GetPlayerState("score") : zCol_Rubber_Band012_Hit
+			PTCheck Not DigTargets(1).IsDropped And DigI.State = 1 And GetPlayerState("score") = PTpts And GemsLit = PTwas, "too late: the bank is up, and no bonus"
 			PTPut 450, 700, 0, 0 : OreMask = 0 : OreHit 0 : OreHit 1 : PTwas = GemsLit : PTTo "dumped", 1700
 		Case "dumped"
 			PTCheck GemsLit = PTwas, "and gives no gems: " & GemsLit

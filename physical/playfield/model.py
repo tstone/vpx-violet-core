@@ -5,20 +5,18 @@
 """Makes the playfield in 3D, as SolidCraft files: playfield.sc, the board with all its cuts, and assembly.sc, the board with the real
 parts on it. Makes the drawing again first, see make.py.
 
-  uv run physical/playfield/model.py [--hardware PATH]
+  uv run physical/playfield/model.py [--hardware PATH] [--up]
 
 It needs SolidCraft, for its solidcraft-cli. The top of the board is at Z 0, X and Y are those of the drawing.
 
 assembly.sc links the models in pinball-hardware, but SolidCraft also keeps a copy of a linked model in the file. Most of those models
 are not ours to share, so assembly.sc is in .gitignore: don't publish it. At the end it lists the parts that run into the board or
 into each other.
+
+--up makes the assembly with the flippers up, to see what they run into. It goes in .work, and assembly.sc stays as it is.
 """
 import io
-import json
 import math
-import shutil
-import subprocess
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -27,6 +25,7 @@ from build123d import Plane, export_step, import_step, mirror
 from ezdxf import units
 
 import make
+from mechs import cli, write
 
 # sketch: (layer in the drawing, only circles or only the rest, from Z, depth, cut from below)
 CUTS = {
@@ -82,14 +81,15 @@ def board(space, thickness, lane):
     return steps + [("appearance.assign", {"bodies": ["Playfield"], "color": "#d8b98a"})]
 
 
-def assembly(items, hardware, fasteners):
+def assembly(items, hardware, fasteners, rubbers):
+    hw = make.Hardware(hardware)
     steps = [("component.insert_design", {"path": str(make.HERE / "playfield.sc"), "name": "Playfield"})]
     groups = defaultdict(list)
     for i in items:
         groups[i.part, i.mirror].append(i)
     names = ["Playfield:1"]
     for (part, mirrored), group in groups.items():
-        step = make.Hardware(hardware).file(part, ".step")
+        step = hw.file(part, ".step")
         if mirrored:
             flat = make.ROOT / ".work/playfield" / f"{step.stem}-mirrored.step"
             export_step(mirror(import_step(str(step)), about=Plane.YZ), str(flat))
@@ -104,7 +104,9 @@ def assembly(items, hardware, fasteners):
             size = math.hypot(c, s)
             c, s = c / size, s / size
             matrix = [c, -s, 0, o.x, s, c, 0, o.y, 0, 0, 1, -i.under["height"] if i.under else 0]
-            if k == 0:
+            if k == 0 and hw.made.get(part):  # one of our own mechs: its file, with its parts as they are
+                steps.append(("component.insert_design", {"path": str(hw.made[part].sc), "name": name, "matrix": matrix, "structure": True}))
+            elif k == 0:
                 steps.append(("file.insert_step", {"path": str(step), "name": name, "flatten": True, "matrix": matrix, "link": not mirrored}))
             else:
                 steps += [("occurrence.copy", {"component": name}),
@@ -112,7 +114,7 @@ def assembly(items, hardware, fasteners):
             names.append(f"{name}:{k + 1}")
     count = defaultdict(int)
     for name, part, x, y, z, turn, flip in fasteners:
-        step = make.Hardware(hardware).file(part, ".step")
+        step = hw.file(part, ".step")
         name = f"{name} {step.stem}"
         count[name] += 1
         c, s = math.cos(turn), math.sin(turn)
@@ -124,23 +126,9 @@ def assembly(items, hardware, fasteners):
             steps += [("occurrence.copy", {"component": name}),
                       ("occurrence.move", {"occurrence": f"{name}:{count[name]}", "to_matrix": matrix})]
         names.append(f"{name}:{count[name]}")
+    steps.append(("file.insert_step", {"path": str(rubbers), "name": "Rubbers", "flatten": True, "link": True}))
+    names.append("Rubbers:1")
     return steps + [("joint.rigid_group", {"occurrences": names})], names, dict(count)
-
-
-def cli(*args):
-    done = subprocess.run([shutil.which("solidcraft-cli") or sys.exit("solidcraft-cli not found: install SolidCraft"), "run", *map(str, args)],
-                          capture_output=True, text=True, encoding="utf-8")
-    if done.returncode:
-        sys.exit(f"solidcraft-cli: {done.stderr[-1500:]}")
-    if done.stderr.strip():
-        print(done.stderr.strip()[-1500:])
-    return json.loads(done.stdout)
-
-
-def write(steps, name):
-    script = make.ROOT / ".work/playfield" / f"{name}.json"
-    script.write_text(json.dumps({"commands": [{"command": c, "params": p} for c, p in steps]}), encoding="utf-8")
-    return script
 
 
 def collisions(design):
@@ -151,21 +139,29 @@ def collisions(design):
     if found["unchecked"]:
         print(f"{len(found['unchecked'])} pairs not checked")
     part = lambda p: " in ".join(p["path"][::-1])
+    # mistakes in the model of the flipper mech: the hole of its bearing is closed for 4 mm (119 mm3), and the bolt of its clamp goes through the shaft (16 mm3)
+    model = lambda a, b, size: "A-15205" in a + b and "Bat " in a + b and round(size) in (16, 119)
     return [(part(p["a_part"]), part(p["b_part"]), p["volume_mm3"], p["center"]) for p in found["interferences"]
-            if p["volume_mm3"] > (25 if "Playfield" in (p["a"], p["b"]) else 1)]
+            if not ("Rubbers" in part(p["a_part"]) + part(p["b_part"]) and "Post" in part(p["a_part"]) + part(p["b_part"]))  # they are pressed on
+            and not model(part(p["a_part"]), part(p["b_part"]), p["volume_mm3"])
+            and p["volume_mm3"] > (25 if "Playfield" in (p["a"], p["b"]) else 1)]
 
 
 def main():
-    a = make.options(__doc__)
+    a = make.options(__doc__, [("--up", "with the flippers up, in a file in .work")])
     items, space, spec = make.draw(a)
     made = cli(write(board(space, spec["board"]["thickness"], spec["shooter_lane"]), "playfield"), "--save", make.HERE / "playfield.sc", "--param-check", "strict")
     print(f"\nplayfield.sc: {made['body_count']} body, {made['total']['volume_mm3'] / 1000:.1f} cm3")
-    steps, names, count = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec))
-    made = cli(write(steps, "assembly"), "--save", make.HERE / "assembly.sc", "--param-check", "strict")
-    print(f"assembly.sc: {len(names)} parts, {made['body_count']} bodies")
+    bands = make.ROOT / ".work/playfield/rubbers.step"
+    _, long = make.rubbers(make.Table(spec["board"]["top_wall"]), spec, bands)
+    steps, names, count = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec, a.up), bands)
+    design = make.ROOT / ".work/playfield/assembly-up.sc" if a.up else make.HERE / "assembly.sc"
+    made = cli(write(steps, "assembly"), "--save", design, "--param-check", "strict")
+    print(f"{design.name}: {len(names)} parts, {made['body_count']} bodies")
     print("  hardware: " + ", ".join(f"{n} x {name}" for name, n in count.items()))
+    print("  around the grooves, in mm: " + ", ".join(f"{n} {v:.0f}" for n, v in long.items()))
     print("\nRun into each other, in mm3:")
-    for one, other, size, (x, y, _) in collisions(make.HERE / "assembly.sc"):
+    for one, other, size, (x, y, _) in collisions(design):
         print(f"  {one} / {other}: {size:.0f}, at {x:.0f}, {y:.0f}")
 
 

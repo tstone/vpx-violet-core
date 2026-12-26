@@ -1,0 +1,72 @@
+# The kicking target: Stern's 500-6414-00-68, put together from parts. The ball presses the target arm onto the blade switch. Then the coil pulls the
+# cam down in front, and the finger behind the arm throws the ball back.
+#
+# Zero point: the front of the face, in the middle, at the top of a 12 mm board. The ball comes from +X. Every part is drawn where it sits.
+# Nearly all sizes come from the maker's diagram, scaled with the coil, the plunger and the switch, whose real sizes are known. The diagram only shows the
+# side, so all widths are guesses, and so are the screw holes. Each guess is marked in the parameters of its part: put in what you measure
+
+count = false # BOM.md has a list of its own for these parts
+# may run into each other in the positions at the end: the spring gets shorter, the arm bends the blade, and
+# the link tilts, which the check doesn't do
+touch = [["Spring", "Plunger and link"], ["Target arm", "Blade switch"], ["Cam", "Plunger and link"]]
+
+[[part]]
+name = "Housing" # 535-8642-00
+file = "housing.sc"
+
+[[part]]
+name = "Target arm" # 535-8641-00
+file = "arm.sc"
+
+[[part]]
+name = "Cam" # 515-7062-00, we make it
+file = "cam.sc"
+
+[[part]]
+name = "Shaft and bushing" # 530-5557-00, we make it, and Heyco 2010
+file = "shaft.sc"
+
+[[part]]
+name = "Coil bracket" # A-17808
+file = "coil-bracket.sc"
+
+[[part]]
+name = "Coil retaining bracket" # 535-5203-03
+file = "coil-retainer.sc"
+
+[[part]]
+name = "Coil" # 23-700
+file = "coil.sc"
+
+[[part]]
+name = "Plunger and link" # A-8050
+file = "plunger-link.sc"
+
+[[part]]
+name = "Spring" # 266-5020-00
+file = "spring.sc"
+
+[[part]]
+name = "Blade switch" # 180-5054-00, with its blades bent to the arm
+file = "switch.sc"
+
+[[part]]
+name = "Switch plate" # 535-5045-00, we make it
+file = "switch-plate.sc"
+
+# other positions, for mechs.py --check. angle: around the shaft, plus throws the ball back
+[[pose]]
+name = "fired, the coil pulled the plunger 8 mm down"
+moves = [
+  { part = "Cam", axis = [0, 1, 0], angle = "10.1 deg", origin = [-8.3, 0, -16.4] },
+  { part = "Target arm", axis = [0, 1, 0], angle = "9 deg", origin = [-8.3, 0, -16.4] },
+  { part = "Plunger and link", translate = [0, 0, -7.9] },
+]
+
+[[pose]]
+name = "hit, the ball pushed the arm 1.5 mm back"
+moves = [
+  { part = "Cam", axis = [0, 1, 0], angle = "-2 deg", origin = [-8.3, 0, -16.4] },
+  { part = "Target arm", axis = [0, 1, 0], angle = "-3 deg", origin = [-8.3, 0, -16.4] },
+  { part = "Plunger and link", translate = [0, 0, 1.6] },
+]
