@@ -86,15 +86,16 @@ not tuned on a cabinet yet. Leave out what you don't have. Start with the flippe
 | Fan | `E151/E152` |
 | Strobe | `E124 800 10/E125 300 5/E126 300 5/E127 300 5/E128 500 8` |
 | RGB Flippers | `ON Blue_violet` |
-| RGB Undercab Complex MX | `E140 Amber L1/E141 Dark_turquoise L2/E144 Dark_turquoise L2/E142 Blue_violet L2/E145 Blue_violet L2/E143 Blue L2/E146 Blue L2/E147 Gold L2 Blink fu500 fd500/E148 Lime L2/E149 Red L3 Blink fu500 fd600/E150 Blue_violet L2 fd2000/E151 Blue_violet L2 Blink fu300 fd300/E152 White L4 Blink/E136 White 400 4 L5` |
-| PF Left Effects MX | `E103 White 50 AH100 ADU AS300 L3/E134 Amber 60 AH20 ADU AS400 L2/E131 Dark_turquoise 300 F200 L1/E132 Blue_violet 300 F200 L1/E133 Blue 300 F200 L1/E108 White 40 AH15 ADU AS500 L3/E137 Red 400 AH30 ADD AS200 L4` |
-| PF Right Effects MX | `E104 White 50 AH100 ADU AS300 L3/E135 Amber 60 AH20 ADU AS400 L2/E131 Dark_turquoise 300 F200 L1/E132 Blue_violet 300 F200 L1/E133 Blue 300 F200 L1/E107 White 40 AH15 ADU AS500 L3/E110 Amber 300 F200 L3/E137 Red 400 AH30 ADD AS200 L4` |
-| PF Back Effects MX | `E131 Dark_turquoise 400 F200 AL0 AW33/E132 Blue_violet 400 F200 AL33 AW34/E133 Blue 400 F200 AL67 AW33/E121 Dark_turquoise 1000 8 L2/E122 Blue_violet 1000 8 L2/E123 Blue 1000 8 L2/E124 White 1000 10 L4/E120 Blue_violet L3 Blink 60` |
-| PF Back Strobe MX | `E125 White 300 5/E126 White 300 5/E127 White 300 5/E128 Gold 500 8` |
+| RGB Undercab Complex MX | `E140 Amber L1 AL0 AT0/E141 Dark_turquoise L2 AL0 AT0/E144 Dark_turquoise L2 AL0 AT0/E142 Blue_violet L2 AL0 AT0/E145 Blue_violet L2 AL0 AT0/E143 Blue L2 AL0 AT0/E146 Blue L2 AL0 AT0/E147 Gold L2 Blink fu500 fd500 AL0 AT0/E148 Lime L2 AL0 AT0/E149 Red L3 Blink fu500 fd600 AL0 AT0/E150 Blue_violet L2 fd2000 AL0 AT0/E151 Blue_violet L2 Blink fu300 fd300 AL0 AT0/E152 White L4 Blink AL0 AT0/E136 White 400 4 L5 AL0 AT0` |
+| PF Left Effects MX | `E103 White 50 AH100 ADU AS300 L3/E134 Amber 60 AH20 ADU AS400 L2/E131 Dark_turquoise 300 F200 L1 AL0 AT0/E132 Blue_violet 300 F200 L1 AL0 AT0/E133 Blue 300 F200 L1 AL0 AT0/E108 White 40 AH15 ADU AS500 L3/E137 Red 400 AH30 ADD AS200 L4` |
+| PF Right Effects MX | `E104 White 50 AH100 ADU AS300 L3/E135 Amber 60 AH20 ADU AS400 L2/E131 Dark_turquoise 300 F200 L1 AL0 AT0/E132 Blue_violet 300 F200 L1 AL0 AT0/E133 Blue 300 F200 L1 AL0 AT0/E107 White 40 AH15 ADU AS500 L3/E110 Amber 300 F200 L3 AL0 AT0/E137 Red 400 AH30 ADD AS200 L4` |
+| PF Back Effects MX | `E131 Dark_turquoise 400 F200 AL0 AW33/E132 Blue_violet 400 F200 AL33 AW34/E133 Blue 400 F200 AL67 AW33/E121 Dark_turquoise 1000 8 L2 AL0 AT0/E122 Blue_violet 1000 8 L2 AL0 AT0/E123 Blue 1000 8 L2 AL0 AT0/E124 White 1000 10 L4 AL0 AT0/E120 Blue_violet 1500 20 L3 AL0 AT0` |
+| PF Back Strobe MX | `E125 White 300 5 AL0 AT0/E126 White 300 5 AL0 AT0/E127 White 300 5 AL0 AT0/E128 Gold 500 8 AL0 AT0` |
 
 - The slingshots also take the other coils on their side, for cabinets without contactors at the back. If you have those, move E108 to the back left,
   E105 and E109 to the back center, and E106, E107 and E110 to a contactor on the right.
 - `I` is the strength of the shaker. It never runs longer than 3 seconds at a time.
+- The MX lines need an area (`AL0 AT0` is the whole strip). Without one, DOF takes the strip for a single lamp.
 - Colors: teal is `Dark_turquoise`, purple `Blue_violet`, cobalt `Blue`, and the lantern `Amber`. `Red` is only for bad things: the lantern is out, or a ball drains.
 
 In Visual Pinball's own settings you can choose for flippers and for contactors whether you want the toy, the sound, or both. The table follows that.
