@@ -34,7 +34,7 @@ ExecuteGlobal GetTextFile("vpx-glf.vbs")
 GlfLoaded = (Err.Number = 0)
 On Error Goto 0
 If Not GlfLoaded Then       'stand-ins, so the score box can say what is wrong
-	ExecuteGlobal "Dim glf_gameStarted, glf_gameTilted, glf_BIP : glf_gameStarted = False : glf_gameTilted = False : glf_BIP = 0" & vbNewLine & _
+	ExecuteGlobal "Dim glf_gameStarted, glf_gameTilted, glf_BIP, glf_currentPlayer : glf_currentPlayer = Null : glf_gameStarted = False : glf_gameTilted = False : glf_BIP = 0" & vbNewLine & _
 		"Sub Glf_KeyDown(k) : End Sub" & vbNewLine & "Sub Glf_KeyUp(k) : End Sub"
 End If
 
@@ -49,9 +49,65 @@ If Not CreateObject("Scripting.FileSystemObject").FileExists(BackglassDir & "\Vi
 	Backglass.TableName = "Violet Core"
 	Backglass.WorkingDir = BackglassDir & "\backglass"
 End If
+Err.Clear
 Backglass.Run
+If Err.Number = 0 Then              'it also takes the events for DOF, see "Toys of a cabinet"
+	Set Controller = Backglass : B2SOn = True
+	DOFeffects(DOFContactors) = CInt(Setting("Controller", "DOFContactors"))       '1 in the settings of VPX: only the toy, without the sound
+	DOFeffects(DOFFlippers) = CInt(Setting("Controller", "DOFFlippers"))
+End If
 Err.Clear
 On Error Goto 0
+
+'*****************************************
+'   Toys of a cabinet (DOF)
+'*****************************************
+' The table only says what happens, with a number. Which toy answers, and how, is up to the DOF config of each cabinet: nothing here may know about one.
+' DOF.md lists all the numbers. Never give one another meaning: configs depend on them. In the config the table is called "violet core", from B2SName above.
+'   ToyHit n         something has just happened
+'   ToyHold n, on_   it lasts: only the flippers call it themselves. ToyTick looks at the game for all the others, so none can stay on by mistake
+' ToyOn and ToyCount: what is on now, and how often each one came. They also count without DOF, for the ball test "dof".
+Const TOY_LAST = 152
+Dim ToyOn(152), ToyCount(152)
+Sub ToyHit(n)
+	ToyCount(n) = ToyCount(n) + 1
+	DOF n, DOFPulse
+End Sub
+Sub ToyHold(n, on_)
+	If CBool(ToyOn(n)) = CBool(on_) Then Exit Sub
+	ToyOn(n) = CBool(on_)
+	If ToyOn(n) Then
+		ToyCount(n) = ToyCount(n) + 1
+		DOF n, DOFOn
+	Else
+		DOF n, DOFOff
+	End If
+End Sub
+Sub ToysOff
+	Dim n
+	For n = 101 To TOY_LAST : ToyHold n, False : Next
+End Sub
+Sub ToyTick                     'twenty times a second, always
+	Dim live, out, c
+	live = False : out = False
+	If glf_gameStarted Then If Not IsNull(glf_currentPlayer) Then live = Not (glf_gameTilted Or PowerOff)      'when the lights go out, so does the cabinet
+	If live Then out = LampOut
+	ToyHold 120, live And ManaBig
+	ToyHold 130, live And RunOn And ShowAt > 0 And ShowWhich = 4
+	ToyHold 140, live
+	ToyHold 141, live And ModeNow = 0
+	ToyHold 142, live And ModeNow = 1
+	ToyHold 143, live And ResOn
+	For c = 0 To 2 : ToyHold 144 + c, live And RunOn And RunCart = c : Next
+	ToyHold 147, live And RushOn
+	ToyHold 148, live And MinerOn
+	ToyHold 149, out And Not LodeOn
+	ToyHold 150, live And LodeOn And LodeStage < 0
+	ToyHold 151, live And LodeOn And LodeStage >= 0 And LodeStage < 5
+	ToyHold 152, live And LodeOn And LodeStage = 5
+End Sub
+Sub Table1_Paused : ToysOff : End Sub
+Sub Table1_UnPaused : ToyHold 101, LeftFlipUp : ToyHold 102, RightFlipUp : End Sub
 
 
 Dim EnableRetractPlunger
@@ -322,6 +378,7 @@ Sub ConfigureGlfDevices
 End Sub
 
 Sub Table1_Exit
+	ToysOff
 	On Error Resume Next        'GLF writes its file here, which fails in a folder that is read-only
 	If PanelUp Then Panel.Run = False
 	Glf_Exit
@@ -336,10 +393,12 @@ End Sub
 ' GLF calls these when things happen. args(1) is what it passes along the line, so it must be handed back.
 Function OnGameStart(args) : PowerOn : LodeOn = False : LodeRestore : AttractTimer.Enabled = False : ClearInserts : CrystalsRest : GameMessage "" : CalloutQueue = "" : Callout "VO_Start", 4, 3100, 500 : OnGameStart = args(1) : End Function
 Function OnTroughEject(args)
+	ToyHit 106
 	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(swTrough1),0.25,0,0,1,AudioFade(swTrough1)
 End Function
 Function OnDrain(args)
 	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
+	If glf_gameStarted And Not glf_gameTilted Then ToyHit 137
 	OnDrain = DrainChecked(args(1))
 End Function
 ' GLF ends the ball when its count of balls in play (glf_BIP) reaches 0. Every drain checks that count against the balls that are
@@ -441,7 +500,7 @@ End Function
 Sub ShootAgainRest              'without ball save the light means: this player has an extra ball
 	ShootAgain.State = Abs(CLng(GetPlayerState("extra_balls")) > 0)
 End Sub
-Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : If GameTime >= SaveUntil Then ShootAgainRest
+Function OnBallSaved(args) : ToyHit 136 : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : If GameTime >= SaveUntil Then ShootAgainRest
 End Function
 Sub SaveOver : MultiSaveUntil = 0 : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "crystal" : SaveForget "outlane" : ShootAgainRest : End Sub
 ' Outlane saves. The right one is lit by lighting all four bolts of the Mana Well, the left one by OUTLANE_HITS hits on the
@@ -523,7 +582,8 @@ End Sub
 Sub AutoPlunge(ball)
 	If Not IsObject(ball) Then Exit Sub
 	ball.VelX = 0 : ball.VelY = -AUTO_PLUNGE
-	PlaySound "plunger",0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
+	ToyHit 107
+	PlaySound SoundFX("plunger",DOFContactors),0,1,AudioPan(Plunger),0.25,0,0,1,AudioFade(Plunger)
 End Sub
 
 ' GLF switches the flippers on with the ball and off between balls, after a tilt and after the game.
@@ -531,7 +591,7 @@ Dim LeftFlipUp, RightFlipUp
 LeftFlipUp = False : RightFlipUp = False
 Sub LeftFlip(on_)
 	If CBool(on_) = LeftFlipUp Then Exit Sub
-	LeftFlipUp = CBool(on_)
+	LeftFlipUp = CBool(on_) : ToyHold 101, on_
 	If LeftFlipUp Then
 		FlipperActivate LeftFlipper, LFPress
 		LF.Fire 'nFozzy: replaces LeftFlipper.RotateToEnd
@@ -545,7 +605,7 @@ End Sub
 
 Sub RightFlip(on_)
 	If CBool(on_) = RightFlipUp Then Exit Sub
-	RightFlipUp = CBool(on_)
+	RightFlipUp = CBool(on_) : ToyHold 102, on_
 	If RightFlipUp Then
 		FlipperActivate RightFlipper, RFPress
 		RF.Fire 'nFozzy: replaces RightFlipper.RotateToEnd
@@ -729,7 +789,7 @@ Dim RStep, Lstep
 
 Sub RightSlingShot_Slingshot
 	RS.VelocityCorrect(ActiveBall)
-	HitScore PTS_SLING
+	HitScore PTS_SLING : ToyHit 104
     PlaySound SoundFX("right_slingshot",DOFContactors), 0,1, 0.05,0.05 '0,1, AudioPan(RightSlingShot), 0.05,0,0,1,AudioFade(RightSlingShot)
     RSling.Visible = 0
     RSling1.Visible = 1
@@ -749,7 +809,7 @@ End Sub
 
 Sub LeftSlingShot_Slingshot
 	LS.VelocityCorrect(ActiveBall)
-	HitScore PTS_SLING
+	HitScore PTS_SLING : ToyHit 103
     PlaySound SoundFX("left_slingshot",DOFContactors), 0,1, -0.05,0.05 '0,1, AudioPan(LeftSlingShot), 0.05,0,0,1,AudioFade(LeftSlingShot)
     LSling.Visible = 0
     LSling1.Visible = 1
@@ -815,7 +875,7 @@ Sub GateTarget_Timer
 	If GateV = 0 Or GateV = 1 Then
 		If GateBusy Then Exit Sub
 		PlayClip 13, "SFX_Creak", v - 2, CreakVolume, AudioPan(GateFlag_Iron)
-		If v = 1 Then PlaySound SoundFX("fx_Flipperup",DOFContactors), 0, 0.4, AudioPan(GateFlag_Iron), 0.05, 0, 0, 1, AudioFade(GateFlag_Iron)
+		If v = 1 Then ToyHit 110 : PlaySound SoundFX("fx_Flipperup",DOFContactors), 0, 0.4, AudioPan(GateFlag_Iron), 0.05, 0, 0, 1, AudioFade(GateFlag_Iron)
 	End If
 	If v = 1 Then GateMove Min1(GateV + 10 / GATE_SWING_MS) Else GateMove Max0(GateV - 10 / GATE_SWING_MS)
 End Sub
@@ -904,6 +964,7 @@ End Sub
 Sub ForkCatch
 	ForkState = 1 : ForkAt = GameTime : ForkSent = False : ForkWaitEnd = GameTime + FORK_WAIT_MS
 	CrystalTarget.TimerEnabled = True
+	ToyHit 109
 	PlaySound SoundFX("fx_Flipperup",DOFContactors), 0, 0.6, AudioPan(CrystalTarget_Face), 0.05, 0, 0, 1, AudioFade(CrystalTarget_Face)
 End Sub
 
@@ -941,7 +1002,7 @@ End Sub
 
 Sub ForkDrop
 	If ForkState = 0 Then Exit Sub
-	ForkState = 0 : ForkWaitEnd = 0
+	ForkState = 0 : ForkWaitEnd = 0 : ToyHit 109
 	Fork1.Collidable = False : Fork2.Collidable = False : ForkMove 0
 	PlaySound SoundFX("fx_Flipperdown",DOFContactors), 0, 0.6, AudioPan(CrystalTarget_Face), 0.05, 0, 0, 1, AudioFade(CrystalTarget_Face)
 End Sub
@@ -1012,7 +1073,7 @@ Sub ResBegin
 End Sub
 
 Sub ResJackpot(n)               'the n-th since it started
-	AddScore RES_PTS(n)
+	AddScore RES_PTS(n) : ToyHit 126
 	PlayClip 9, "SFX_Jackpot", 1, JackpotVolume, 0
 	If CLng(GetPlayerState("lamp_extra")) < RES_LAMP_MOST Then PlayerAdd "lamp_extra", 1
 	If n = RES_JACKPOTS Then GameMessage "RESONANCE  " & ScoreString(WithX(RES_PTS(n))) : ResEnd
@@ -1207,7 +1268,7 @@ End Sub
 Sub LiftKicker_Timer
 	If LiftState = 1 And GameTime - LiftTime >= LIFT_HOLD_MS And ShowAt = 0 Then       'it waits for the light show of a cart run
 		LiftState = 0 : If Not MineBall Is Nothing Then LiftState = 2
-		LiftSpin = 9
+		LiftSpin = 9 : ToyHit 108
 		PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(LiftKicker), 0.05, 0, 0, 1, AudioFade(LiftKicker)
 		PlayClip 8, "SFX_Chain", 1, ChainVolume, AudioPan(LiftKicker)
 		LiftHeld.Z = 25
@@ -1524,7 +1585,7 @@ KTFace = Array(StrikerF_Face, StrikerF_Rivet, StrikerF_Iron, Spot5_Kick)
 KTStep = 99
 
 Sub KickTarget_Slingshot
-	HitScore PTS_SLING
+	HitScore PTS_SLING : ToyHit 105
 	PlaySound SoundFX("right_slingshot",DOFContactors), 0, 1, AudioPan(StrikerF_Iron), 0.05, 0, 0, 1, AudioFade(StrikerF_Iron)
 	PlaySoundAt "target", StrikerF_Iron
 	Zap StrikerF_Iron
@@ -2286,7 +2347,7 @@ Sub GemShot(i)                  'i: a gem spot
 	n = GemN(i)
 	If n = 0 Then Exit Sub
 	c = GemColor(i)
-	SetPlayerState "gem_n" & i, 0
+	SetPlayerState "gem_n" & i, 0 : ToyHit 131 + c
 	was = CLng(GetPlayerState("gems_game"))
 	GemsGot n
 	If RushOn Then AddScore (PTS_RUSH - PTS_GEM) * n
@@ -2410,6 +2471,7 @@ Sub CartsShot(shot)             'a large arrow: the hoist starts the run of a fu
 End Sub
 
 Sub CartShip(c)
+	ToyHit 128
 	SetPlayerState "cart" & c, 0 : SetPlayerState "travel" & c, 0
 	PlayerAdd "ship" & c, 1
 	PlayerAdd "ships_ball", 1
@@ -2618,6 +2680,7 @@ Function LampSeconds : LampSeconds = LAMP_SECONDS + RES_LAMP_MORE * CLng(GetPlay
 Function LampOut : LampOut = (CLng(GetPlayerState("lamp_out")) > 0) : End Function
 Sub LampGlass_Timer
 	Dim passed, level
+	ToyTick
 	passed = GameTime - LampTime : LampTime = GameTime
 	level = -1
 	If GlfLoaded Then If glf_gameStarted And Not IsNull(glf_currentPlayer) Then level = LampLevel
@@ -2788,6 +2851,7 @@ Sub BonusShow                   'the playfield multiplier
 End Sub
 
 Sub ExtraBall                   'for the first cart that ships and for the second crystal that is finished
+	ToyHit 129
 	PlayerAdd "extra_balls", 1                  'GLF gives the ball and takes one off when this ball is over
 	If ShootAgain.State <> 2 Then ShootAgainRest
 	GameMessageNext "EXTRA BALL"
@@ -2966,7 +3030,7 @@ Sub ModeDone
 End Sub
 
 Sub CrystalDone(ByVal c)        'the crystal is activated: 1X more
-	PlayerAdd "tier" & c, 1
+	PlayerAdd "tier" & c, 1 : ToyHit 121 + c
 	GameMessageNext "PLAYFIELD " & PlayfieldX & "X"
 	If OreState = 0 Then PlayClip 6, "SFX_Slam", 1, SlamVolume, 0          'else the ore cart slams when it has tipped
 	ModeShow
@@ -3228,7 +3292,7 @@ End Sub
 
 Sub MinerJackpot(shot)
 	If Not MinerPays(shot) Then Exit Sub
-	AddScore PTS_JACKPOT * (1 + Abs(MinerGear(shot)))
+	AddScore PTS_JACKPOT * (1 + Abs(MinerGear(shot))) : ToyHit 125
 	MinerMade = MinerMade + CLng(2 ^ shot)
 	If Bits(MinerMade) = 6 Then MinerRound = MinerRound + 1 : MinerMade = 0
 	ArrowsShow
@@ -3610,7 +3674,7 @@ End Sub
 
 Sub LodeBurst
 	Dim i
-	LodeStage = 0
+	LodeStage = 0 : ToyHit 124
 	SetPlayerState "lamp", 1 : SetPlayerState "lamp_out", 0
 	DispatchPinEvent "vc_lode", Null
 	PlayClip 6, "SFX_Slam", 1, SlamVolume, 0
@@ -3665,7 +3729,7 @@ Sub LodeShot(shot)
 	LodeHitAt(shot) = GameTime
 	AddScore PTS_LODE * LodeSize
 	LodeWon = LodeWon + WithX(PTS_LODE * LodeSize)
-	PlayerAdd "gems_ball", LodeSize
+	PlayerAdd "gems_ball", LodeSize : ToyHit 131 : ToyHit 132 : ToyHit 133
 	PlayClip 7, "SFX_Gem", 3, GemVolume, AudioPan(Arrows(shot))        'all three colors
 End Sub
 
@@ -4125,7 +4189,7 @@ Sub SkillShot(shot)
 	AddScore points
 	GameMessage "SKILL SHOT  " & ScoreString(WithX(points))
 	PlayClip 9, "SFX_Jackpot", 1, JackpotVolume, 0 : GemSoundEnd = GameTime + 1600       'the switchback keeps quiet under it
-	SkillFlash = GameTime + SKILL_FLASH_MS
+	SkillFlash = GameTime + SKILL_FLASH_MS : ToyHit 127
 	ArrowsShow
 End Sub
 
@@ -4423,7 +4487,7 @@ Const SpinVolume = 1            'how loud the click of a spinner is, 0 to 1
 Const SPIN_FLASH = 70           'how long the flame under a spinner lights up with every turn, in milliseconds
 Dim SpinFlames : SpinFlames = Array(LampSpinL, LampSpinR)         'the round flame inserts under the spinners: they charge the lantern
 Sub SpinnerClick(s, n)
-	AddScore PTS_SPIN
+	AddScore PTS_SPIN : ToyHit 134 + n
 	If GameTime - SpinLast(n) > 1500 Then GemTick         'once for a pass through the lane
 	SpinLast(n) = GameTime
 	LampCharge

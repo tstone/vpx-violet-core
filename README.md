@@ -17,6 +17,7 @@ Mana Well. The points are first guesses. The plan is real modes for the outer tw
 3. Open `Violet Core.vpx` in Visual Pinball X and press play.
 4. On a cabinet, give the backglass and the score view their own screens in the settings of Visual Pinball X.
    The score panel is made for a full DMD screen (16:9). On a normal computer it shows at the top right by itself.
+   For solenoids, a shaker, lights and other toys, see [DOF.md](DOF.md).
 5. Press Start (the `1` key unless you changed it). No coins needed. Press it again during ball 1 to add a player, up to four.
 
 ### In your browser

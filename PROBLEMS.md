@@ -28,6 +28,7 @@ New reports go here first. For each one:
 | 14 | The two spinners are 9 and 7 mm (17 and 13 units) from where the real machine will have them | The real spinners are wider, and need room for their optos: see `shift` in `physical/parts.toml` | Move them once the left return ramp has been designed, as that decides the place of the left one. The lanterns and their light move with them |
 | 16 | A ball dropped from the air behind the hood of the mine can come to rest there | Only in `test ball-traps` (shots 346 and 351 of 384), not on every run, and never reported from play. The roof of the shed is above that spot | Find out if a shot can get there. If so, close the spot |
 | 18 | `test magnet` fails in 2 of 3 runs, always on its last throw | A very fast ball from the right side of the Mana Well sometimes gets pushed far to the left. It hits the left slingshot, bounces around for a while and then drains down the middle. It doesn't go straight to the drain, which is what the test is for | Look at what pushes it, then make the test count only the first way down |
+| 19 | A tilt right after a multiball starts can stop the game for good: the flippers stay dead, and no new ball comes | Found by `test dof`, never reported from play. GLF counts all the balls of the multiball from the start, but sends the extra ones a second later. The tilt cancels those, and then GLF waits for them to drain | Let `CountWatch` in the script also end a tilt when all balls have been in the trough for a while |
 
 ## Fixed, not released yet
 
