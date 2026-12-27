@@ -71,6 +71,16 @@ Sub PT
 				SetPlayerState "save_right", 0 : OutlanesShow : PTTo "dark", 500
 			End If
 		Case "dark"
+			SetPlayerState "kick_saves", KICK_SAVES : SetPlayerState "save_striker", 0 : SetPlayerState "save_well", 0      'no ball save by the striker
+			KickTarget_Slingshot : KickTarget_Slingshot : KickTarget_Slingshot
+			PTCheck PTLit = "00", "the second time, three hits on the striker are not enough: " & PTLit
+			KickTarget_Slingshot : PTCheck PTLit = "10", "the fourth is: " & PTLit
+			OutlaneWell : PTCheck PTLit = "10", "four bolts once do not light the right one a second time: " & PTLit
+			OutlaneWell : PTCheck PTLit = "11", "twice does: " & PTLit
+			SetPlayerState "save_right", 0 : OutlaneWell : OutlaneWell : PTCheck PTNum("save_right") = 0, "the third time takes three"
+			OutlaneWell : PTCheck PTNum("save_right") = 1, "and gets it"
+			SetPlayerState "save_right", 0 : OutlaneWell : OutlaneWell : OutlaneWell : PTCheck PTNum("save_right") = 1, "and it stays at three from then on"
+			SetPlayerState "save_left", 0 : SetPlayerState "save_right", 0 : OutlanesShow
 			PTMove 823, 1590, 12 : PTTo "over", 8000
 		Case "over"
 			PTCheck PTNum("ball") = PTball + 1, "down a dark outlane, the ball is over: ball " & PTNum("ball")

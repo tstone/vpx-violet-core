@@ -43,9 +43,10 @@ Function PTCrystals      'how many of 11 small (the one in the shaft, number 0, 
 		rest = CrystalRest(i) : If i = 2 Or i = 3 Then rest = CRYSTAL_DARK + (CRYSTAL_BRIGHT - CRYSTAL_DARK) * ORE_DARK     'the ore cart: dark until its wheels are hit
 		If Abs(Crystals(i).BlendDisableLighting - rest) > 0.01 Then PTCrystals = PTCrystals + 1
 	Next
-	For Each z In Array("SpireL_", "SpireC_", "SpireR_")
+	For Each z In Array("SpireL_", "SpireR_")
 		If Eval(z & "B").State + Eval(z & "M").State + Eval(z & "T").State + Eval(z & "Spill").State < 3.99 Then PTCrystals = PTCrystals + 1
 	Next
+	If Abs(SpireC_B.State - 0.3) + SpireC_M.State + SpireC_T.State > 0.01 Then PTCrystals = PTCrystals + 1       'the center one has no charge yet
 End Function
 Sub PTFlip(want, what)
 	Glf_KeyDown LeftFlipperKey : PTCheck LeftFlipUp = want, what : Glf_KeyUp LeftFlipperKey

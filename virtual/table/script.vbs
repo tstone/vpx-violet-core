@@ -175,6 +175,7 @@ Const KICK_GRACE = 1000         'a little longer than the light shows
 Const AUTO_PLUNGE = 60          'speed of a saved ball sent back into play by itself
 Const KICK_SAVES = 3            'the kicking target turns on a short ball save this many times per player and game
 Const KICK_SAVE_MS = 3000
+Const FORK_SAVE_MS = 5000        'and so does the center crystal when it lets go of the only ball: left alone, half of them roll straight down the middle
 Dim BallSaveSeconds
 BallSaveSeconds = 10            'from the moment the ball is served onto the playfield; 0 = no ball save
 
@@ -268,6 +269,16 @@ Sub ConfigureGlfDevices
 				.DisableEvents = Array("vc_lode_begin")
 				.TimerStartEvents = Array("ball_save_kicker_enabled")
 			End With
+			With .BallSaves("crystal")
+				.ActiveTime = FORK_SAVE_MS
+				.GracePeriod = KICK_GRACE
+				.HurryUpTime = 3000
+				.BallsToSave = 1
+				.AutoLaunch = True
+				.EnableEvents = Array("vc_fork_let_go")
+				.DisableEvents = Array("vc_lode_begin")
+				.TimerStartEvents = Array("ball_save_crystal_enabled")
+			End With
 		End If
 	End With
 
@@ -288,6 +299,10 @@ Sub ConfigureGlfDevices
 	AddPinEventListener "ball_save_kicker_enabled", "vc_kick_on", "OnKickSave", 100, Null
 	AddPinEventListener "ball_save_kicker_grace_period", "vc_kick_grace", "OnSaveLight", 100, 0
 	AddPinEventListener "ball_save_kicker_saving_ball", "vc_kick_saved", "OnBallSaved", 100, "kicker"
+	AddPinEventListener "ball_save_crystal_enabled", "vc_crystal_on", "OnForkSave", 100, Null
+	AddPinEventListener "ball_save_crystal_hurry_up", "vc_crystal_hurry", "OnSaveHurry", 100, Null
+	AddPinEventListener "ball_save_crystal_grace_period", "vc_crystal_grace", "OnSaveLight", 100, 0
+	AddPinEventListener "ball_save_crystal_saving_ball", "vc_crystal_saved", "OnBallSaved", 100, "crystal"
 	AddPinEventListener "ball_save_outlane_saving_ball", "vc_outlane_saved", "OnBallSaved", 100, "outlane"
 	AddPinEventListener "ball_save_miner_timer_start", "vc_miner_save", "OnMinerSave", 100, Null
 	AddPinEventListener "multiball_miner_hurry_up", "vc_miner_hurry", "OnSaveHurry", 100, Null
@@ -357,12 +372,12 @@ Function OnBallStarted(args) : PowerOn : If LodeOver Then LodeRestore
 	 CoilsOff 0 : Served = False : MusicRest = False : NewBall
 End Function
 Function OnBallWillEnd(args) : LaunchForget : MusicLive = False : SkillOn = False : SkillFlash = 0 : LodeStop : SaveOver : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ForkForget : ModeStop : CalloutQueue = "" : BallEnd : End Function
-Function OnGameEnded(args) : PowerOn : If LodeOver Then LodeRestore
+Function OnGameEnded(args) : SpireLevel "C", 1 : PowerOn : If LodeOver Then LodeRestore
 	GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER"
 End Function
 Sub LaunchForget                'GLF can still have an order to launch a saved or an extra ball when the ball is over, and would shoot out the next one by itself
 	Dim n
-	For Each n In Array("multiball_miner", "multiball_gemrush", "multiball_fork", "multiball_lode", "ball_save_new_ball", "ball_save_kicker", "ball_save_outlane")
+	For Each n In Array("multiball_miner", "multiball_gemrush", "multiball_fork", "multiball_lode", "ball_save_new_ball", "ball_save_kicker", "ball_save_crystal", "ball_save_outlane")
 		RemoveDelay n & "_queued_release" : RemoveDelay n & "_auto_launch"
 	Next
 End Sub
@@ -388,7 +403,7 @@ Function OnSaveLight(args)      'Shoot Again flashes as long as ball save is on
 	End If
 End Function
 ' The first KICK_SAVES hits on the kicking target give a short ball save. One that comes while there is a longer one anyway does not use any up.
-Dim SaveUntil, KickSaveEnd, MultiSaveUntil      'SaveUntil: until when Shoot Again flashes. KickSaveEnd: until when the kicker's save is on. MultiSaveUntil: the same for a multiball's
+Dim SaveUntil, KickSaveEnd, MultiSaveUntil      'SaveUntil: until when Shoot Again flashes. KickSaveEnd: until when the kicker's save, or the center crystal's, is on. MultiSaveUntil: the same for a multiball's
 SaveUntil = 0 : KickSaveEnd = 0 : MultiSaveUntil = 0
 Sub KickSave
 	If Not GlfLoaded Or BallSaveSeconds = 0 Then Exit Sub
@@ -402,6 +417,16 @@ End Sub
 Function OnKickSave(args)
 	ShootAgain.BlinkInterval = 100 : ShootAgain.State = 2
 	SaveUntil = GameTime + KICK_SAVE_MS
+End Function
+Sub ForkSave                    'the center crystal lets go of the only ball
+	If Not GlfLoaded Or BallSaveSeconds = 0 Then Exit Sub
+	If Not BallLive Or LodeOn Or SaveUntil > GameTime + FORK_SAVE_MS Then Exit Sub
+	KickSaveEnd = GameTime + FORK_SAVE_MS + KICK_GRACE + 100
+	DispatchPinEvent "vc_fork_let_go", Null
+End Sub
+Function OnForkSave(args)
+	ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
+	SaveUntil = GameTime + FORK_SAVE_MS
 End Function
 Function OnMinerSave(args)
 	ShootAgain.BlinkInterval = 250 : ShootAgain.State = 2
@@ -418,11 +443,12 @@ Sub ShootAgainRest              'without ball save the light means: this player 
 End Sub
 Function OnBallSaved(args) : GameMessage "BALL SAVED" : PlayClip 11, "SFX_Saved", 1, SavedVolume, 0 : PlungeSaved = GameTime + PLUNGE_SAVED_MS : SaveForget args(0) : OutlaneSaved args(0) : If GameTime >= SaveUntil Then ShootAgainRest
 End Function
-Sub SaveOver : MultiSaveUntil = 0 : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "outlane" : ShootAgainRest : End Sub
+Sub SaveOver : MultiSaveUntil = 0 : SaveForget "new_ball" : SaveForget "kicker" : SaveForget "crystal" : SaveForget "outlane" : ShootAgainRest : End Sub
 ' Outlane saves. The right one is lit by lighting all four bolts of the Mana Well, the left one by OUTLANE_HITS hits on the
-' striker since it was last used. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
+' striker since it was last used. Every time a player lights one, the next one on that side takes more. A lit one stays lit, from ball to ball, until a ball rolls down its outlane: then that
 ' ball is saved, unless another ball save takes it first (it stays lit then). Their small diamond inserts show which ones are lit.
-Const OUTLANE_HITS = 3
+Const OUTLANE_HITS = 3          'for the first left one, and one more every time after that
+Const OUTLANE_WELLS = 3         'the first right one takes all four bolts once, the second one twice, and from then on this many times
 Const OUTLANE_SAVE_MS = 4000    'from the outlane switch: time enough for the ball to reach the drain
 Const OUTLANE_ROLL_MS = 1500    'with the hidden second that every ball save has on top, more than any ball needs from there to the drain
 Const SAVE_COLOR = &HC8F0FF     'warm white
@@ -433,14 +459,20 @@ Sub OutlanesShow
 End Sub
 Sub OutlaneLight(side)          '"left" or "right"
 	If CLng(GetPlayerState("save_" & side)) > 0 Then Exit Sub
-	SetPlayerState "save_" & side, 1 : OutlanesShow
+	SetPlayerState "save_" & side, 1 : PlayerAdd "saves_" & side, 1 : OutlanesShow
 	GameMessageNext UCase(side) & " OUTLANE SAVE"
 End Sub
 Sub OutlaneStep                 'a hit on the striker, towards the left outlane save
 	If Not BallLive Or glf_gameTilted Or LodeOn Then Exit Sub
 	If CLng(GetPlayerState("save_left")) > 0 Then Exit Sub
-	If PlayerAdd("save_striker", 1) < OUTLANE_HITS Then Exit Sub
+	If PlayerAdd("save_striker", 1) < OUTLANE_HITS + CLng(GetPlayerState("saves_left")) Then Exit Sub
 	SetPlayerState "save_striker", 0 : OutlaneLight "left"
+End Sub
+Sub OutlaneWell                 'all four bolts of the Mana Well, towards the right outlane save
+	Dim need : need = 1 + CLng(GetPlayerState("saves_right")) : If need > OUTLANE_WELLS Then need = OUTLANE_WELLS
+	If CLng(GetPlayerState("save_right")) > 0 Then Exit Sub
+	If PlayerAdd("save_well", 1) < need Then Exit Sub
+	SetPlayerState "save_well", 0 : OutlaneLight "right"
 End Sub
 Sub OutlaneRolled(side)
 	If Not GlfLoaded Or Not BallLive Or glf_gameTilted Or LodeOn Then Exit Sub
@@ -470,7 +502,7 @@ Sub OutlaneSaved(name)          'name: the ball save that took a ball
 End Sub
 Sub SaveForget(name)            'GLF does not say when a save is used up, and its old timer could end the next one
 	SaveUntil = 0 : If MultiSaveUntil > GameTime Then SaveUntil = MultiSaveUntil      'a multiball's ball save goes on
-	If name = "kicker" Then KickSaveEnd = 0
+	If name = "kicker" Or name = "crystal" Then KickSaveEnd = 0
 	If name = "outlane" Then OutlaneOnUntil = 0
 	RemoveDelay "ball_save_" & name & "_disable" : RemoveDelay "ball_save_" & name & "_grace_period" : RemoveDelay "ball_save_" & name & "_hurry_up_time"
 End Sub
@@ -743,9 +775,10 @@ End Sub
 ' coil, which come up through the board behind a ball and hold it there. The gap between them is smaller than a ball, so it stays, but a ball that
 ' is shot up the lane still touches it between the pins and knocks it into the target. When the pins drop, the ball rolls out.
 ' Normally the pins are down, and it is a target like any other. They hold a ball:
-'   in the center crystal's mode   ForkWant: the shot that starts it, or the next one if that got away. GLF then serves another ball (vc_fork, a
-'                                  multiball of two), and ForkOn is True until only one is left. If the ball in play drains, the held one is let go,
-'                                  so the game goes on with it. When the mode is done it is let go too, and both are in play. Once per start of the mode
+'   at the start of a crystal mode  while the light show runs and the miner talks. Then it is let go, and the mode begins (ModeGo)
+'   in Resonance                   the shot that starts it (see "Resonance"). If the ball gets away before the pins are up, nothing has happened. GLF then serves
+'                                  another ball (vc_fork, a multiball of two), and ForkOn is True until only one is left. If the ball in play drains, the
+'                                  held one is let go, so the game goes on with it. After the last jackpot it is let go too, and both are in play
 '   at the start of the finale     until the well bursts
 ' In a real game: one coil for the pins, one standup target, and an optical switch between the pins and the target.
 Const FORK_Y = 345               'the line of the pins: art/props/scripts/fork.py has their sizes
@@ -757,8 +790,9 @@ Const FORK_REST_MS = 700         'the ball that was caught still rattles for thi
 Const FORK_HIT_MS = 400          'and after every hit
 Const FORK_SERVE_MS = 700        'then the next ball is sent out
 Const FORK_WAIT_MS = 10000       'the lantern waits for it, but not longer than this
-Dim ForkState, ForkWant, ForkOn, ForkLode, ForkSent, ForkAt, ForkHitAt, ForkWaitEnd      'ForkState: 0 down, 1 coming up, 2 up with a ball behind it
-ForkState = 0 : ForkWant = False : ForkOn = False : ForkLode = False : ForkSent = False : ForkAt = 0 : ForkHitAt = 0 : ForkWaitEnd = 0
+Const FORK_RES = 0, FORK_LODE = 1, FORK_MODE = 2
+Dim ForkState, ForkOn, ForkFor, ForkSent, ForkAt, ForkHitAt, ForkWaitEnd      'ForkState: 0 down, 1 coming up, 2 up with a ball behind it. ForkFor: what it holds the ball for
+ForkState = 0 : ForkOn = False : ForkFor = FORK_RES : ForkSent = False : ForkAt = 0 : ForkHitAt = 0 : ForkWaitEnd = 0
 CrystalTarget.TimerInterval = 10 : CrystalTarget.TimerEnabled = False
 ForkMove 0 : Fork1.Collidable = False : Fork2.Collidable = False
 
@@ -780,10 +814,12 @@ Sub CrystalTarget_Hit
 	PulseStart
 	If WellCalls Then
 		LodeStart
-		ForkLode = True : ForkCatch
+		ForkFor = FORK_LODE : ForkCatch
+	ElseIf ModeCalls Then
+		ForkFor = FORK_MODE : ForkCatch           'ModeStart, once the ball is held
 	Else
 		ModeShot 6
-		If ForkWant And ForkState = 0 Then ForkLode = False : ForkCatch
+		ResHit
 	End If
 End Sub
 
@@ -827,15 +863,23 @@ Sub CrystalTarget_Timer
 		If v < 1 Then Exit Sub
 		If ForkBehind = 0 Then ForkDrop : Exit Sub             'it got away: the next one, then
 		Fork1.Collidable = True : Fork2.Collidable = True : ForkState = 2
+		If ForkFor = FORK_RES Then ResBegin
+		If ForkFor = FORK_MODE Then ModeStart NextCrystal
 	End If
 	v = ForkBehind
-	If v = 0 Or (ForkSent And v > 1) Then ForkDrop : Exit Sub      'the ball in play has jumped over the pins: both come out, or none would be in play
-	If ForkLode Then
-		If Not LodeOn Or LodeStage >= 0 Then ForkDrop
-	ElseIf Not ForkSent And GameTime >= ForkAt + FORK_SERVE_MS Then
-		ForkSent = True : ForkWant = False : ForkOn = True
+	If ForkFor = FORK_LODE Then
+		If v = 0 Or Not LodeOn Or LodeStage >= 0 Then ForkDrop
+		Exit Sub
+	End If
+	If ForkFor = FORK_MODE Then
+		If v = 0 Or ShowAt = 0 Then ForkDrop : ModeGo
+		Exit Sub
+	End If
+	If Not ForkSent And (v = 0 Or GameTime >= ForkAt + FORK_SERVE_MS) Then        'also when the held ball has jumped out: Resonance is on
+		ForkSent = True : ForkOn = True
 		DispatchPinEvent "vc_fork", Null
 	End If
+	If v = 0 Or v > 1 Then ForkDrop                 'the ball in play has jumped over the pins: both come out, or none would be in play
 End Sub
 
 Sub ForkDrop
@@ -845,8 +889,121 @@ Sub ForkDrop
 	PlaySound SoundFX("fx_Flipperdown",DOFContactors), 0, 0.6, AudioPan(CrystalTarget_Face), 0.05, 0, 0, 1, AudioFade(CrystalTarget_Face)
 End Sub
 
-Sub ForkForget : ForkWant = False : ForkOn = False : ForkDrop : End Sub        'the ball is over, or tilted
-Function OnForkEnded(args) : ForkOn = False : ForkDrop : ArrowsShow : CartCallDue : End Function      'only one ball is left: if that is the held one, it comes out
+Sub ForkForget : ForkOn = False : ResOn = False : ForkSaveAt = 0 : ForkDrop : End Sub        'the ball is over, or tilted
+Function OnForkEnded(args)      'only one ball is left: if that is the held one, it comes out
+	ForkOn = False
+	If ForkState > 0 Then ForkSaveAt = GameTime + 100       'not now: GLF is still busy with the ball that has just drained
+	ResEnd
+End Function
+Dim ForkSaveAt : ForkSaveAt = 0
+
+'*****************************************
+'   Resonance, the mode of the center crystal
+'*****************************************
+' It runs beside the gems, and has nothing to do with the white arrows. But as soon as those have the next crystal ready, the target starts that one
+' instead (ModeCalls): Resonance keeps its charge and waits, and hits do not charge it, until that mode has begun.
+'   charge   RES_HITS hits on the target, and one more every time the mode has been played (res_hits, res_done). The crystal fills up with them. Not in a
+'            multiball or a cart run
+'   start    a charged crystal pulses while the lantern is at RES_LAMP or above and nothing else is on. A hit then starts it: the fork holds the ball, and
+'            another one is served
+'   play     every RES_EACH hits on the held ball pay a jackpot (RES_PTS). With the lantern below RES_LAMP the crystal is dim and hits do nothing
+'   reward   every jackpot makes a full lantern last RES_LAMP_MORE seconds longer for the rest of the game (lamp_extra), RES_LAMP_MOST times at most. The
+'            RES_CRYSTAL-th jackpot of the game (prog2) activates the crystal, for the playfield multiplier
+'   end      after the last jackpot, with both balls in play, or when one of the two is lost
+' When the crystal needs light, the arrows at the two spinner lanes flash amber.
+Const RES_HITS = 3
+Const RES_LAMP = 0.5
+Const RES_EACH = 2
+Const RES_JACKPOTS = 5
+Const RES_CRYSTAL = 2
+Const RES_LAMP_MORE = 15
+Const RES_LAMP_MOST = 5
+Dim RES_PTS, ResOn, ResCount     'ResOn: it runs. ResCount: hits on the held ball since it started
+RES_PTS = Array(0, 3000000, 6000000, 9000000, 12000000, 30000000)
+ResOn = False : ResCount = 0
+Function ResNeed : ResNeed = RES_HITS + CLng(GetPlayerState("res_done")) : End Function
+Function ResCharged : ResCharged = (CLng(GetPlayerState("res_hits")) >= ResNeed) : End Function
+Function ResLight : ResLight = (LampLevel >= RES_LAMP) : End Function
+Function ResBusy : ResBusy = ResOn Or ForkOn : End Function          'it runs, or its two balls are still in play
+Function ResReady : ResReady = (ModesOn And BallLive And glf_BIP = 1 And ResCharged And ResLight And Not ModeReady And ModeMayStart) : End Function
+Function ResWantsLight : ResWantsLight = (ModesOn And Not ResLight And (ResOn Or (ResCharged And Not ModeReady And ModeMayStart))) : End Function
+
+Sub ResHit                      'a hit on the target, or on the ball that the fork holds in front of it
+	If Not GlfLoaded Then Exit Sub
+	If Not ModesOn Or Not BallLive Or RunOn Or LodeOn Or ShowAt > 0 Then Exit Sub
+	If ResOn Then
+		If Not ResLight Then Exit Sub
+		ResCount = ResCount + 1
+		If ResCount Mod RES_EACH = 0 Then ResJackpot ResCount \ RES_EACH
+	ElseIf ResReady Then
+		If ForkState = 0 Then ForkFor = FORK_RES : ForkCatch            'ResBegin, once the ball is held
+	ElseIf Not (MinerOn Or RushOn Or ForkOn Or ResCharged Or ModeReady) Then
+		PlayerAdd "res_hits", 1
+	End If
+End Sub
+
+Sub ResBegin
+	ResOn = True : ResCount = 0
+	SetPlayerState "res_hits", 0 : PlayerAdd "res_done", 1
+	PlayClip 7, "SFX_ModeStart", 1, ModeStartVolume, 0
+	If CrystalsDone = 0 Then CalloutOnce "VO_CrystalStart", 3200, 900
+	If CrystalsDone = 1 And Tier(2) = 0 Then StoryCallout 5, 900
+	GameMessage "RESONANCE"
+	MessageEnd = GameTime + ShowMs + 600
+	ModeShow
+	ShowStart 2
+End Sub
+
+Sub ResJackpot(n)               'the n-th since it started
+	AddScore RES_PTS(n)
+	PlayClip 9, "SFX_Jackpot", 1, JackpotVolume, 0
+	If CLng(GetPlayerState("lamp_extra")) < RES_LAMP_MOST Then PlayerAdd "lamp_extra", 1
+	If n = RES_JACKPOTS Then GameMessage "RESONANCE  " & ScoreString(WithX(RES_PTS(n))) : ResEnd
+	If PlayerAdd("prog2", 1) = RES_CRYSTAL Then CrystalDone 2 Else JackpotSay 4
+End Sub
+
+Sub ResEnd                      'the held ball comes out
+	ResOn = False
+	ForkDrop
+	ModeShow
+End Sub
+
+Function ResLevel               'how full the crystal is: its charge, or how far the mode has come
+	If ResOn Then
+		If ResLight Then ResLevel = 0.25 + 0.75 * ResCount / (RES_EACH * RES_JACKPOTS) Else ResLevel = 0.1
+	ElseIf ResReady Then
+		ResLevel = 0.15 + 0.85 * (0.5 + 0.5 * Cos(6.28319 * GameTime / 900))
+	ElseIf ResCharged Then
+		ResLevel = 1
+	Else
+		ResLevel = 0.1 + 0.9 * CLng(GetPlayerState("res_hits")) / ResNeed
+	End If
+End Function
+Sub ResShow                     'twenty times a second while somebody plays
+	If Not ModesOn Or ShowAt > 0 Or LodeOn Or PowerOff Or SpiresFlash > 0 Then Exit Sub
+	If ModeFlash > 0 And ModeFlashCrystal = 2 Then Exit Sub
+	SpireLevel "C", ResLevel
+	StartShow
+End Sub
+
+' While the target can start the next crystal's mode, light climbs the center crystal from its foot to its tip, over and over, and the crystal that
+' it would start swells every time the light gets there.
+Const START_MS = 900             'one climb
+Dim StartShown : StartShown = -1        'the crystal that swells, -1 = none
+Sub StartShow
+	Dim c, i, t, v, z
+	c = -1 : If ModeCalls Then c = NextCrystal
+	If StartShown >= 0 And StartShown <> c Then SpireLevel ModeSpires(StartShown), 1
+	StartShown = c
+	If c < 0 Then Exit Sub
+	t = (GameTime Mod START_MS) / START_MS : z = Array(SpireC_B, SpireC_M, SpireC_T, SpireC_Spill)
+	SpireLevel ModeSpires(c), 0.25 + 0.75 * (0.5 + 0.5 * Cos(6.28319 * (t - 0.75)))
+	If PulseAt >= 0 Then Exit Sub
+	For i = 0 To 3
+		v = 1 - Abs(t - Array(0.15, 0.4, 0.65, 0.7)(i)) / 0.3 : If v < 0 Then v = 0
+		z(i).State = 0.08 + 0.92 * v
+	Next
+End Sub
 
 '*****************************************
 '   Newton ball and the captive ball tube
@@ -991,7 +1148,7 @@ Sub LiftKicker_Hit
 End Sub
 
 Sub LiftKicker_Timer
-	If LiftState = 1 And GameTime - LiftTime >= LIFT_HOLD_MS And ShowAt = 0 Then       'it waits for the light show of a mode
+	If LiftState = 1 And GameTime - LiftTime >= LIFT_HOLD_MS And ShowAt = 0 Then       'it waits for the light show of a cart run
 		LiftState = 0 : If Not MineBall Is Nothing Then LiftState = 2
 		LiftSpin = 9
 		PlaySound SoundFX("left_slingshot",DOFContactors), 0, 1, AudioPan(LiftKicker), 0.05, 0, 0, 1, AudioFade(LiftKicker)
@@ -1426,7 +1583,7 @@ Sub MagnetFire
 	If ManaBig Then Exit Sub
 	If ManaCount = 4 Then
 		ManaBig = True                          'the fourth bolt never waits
-		OutlaneLight "right"
+		OutlaneWell
 		If WellReady And LodeMayStart And Not WellAwake And ModeFlash = 0 Then WellWake       'not by the shot that has just finished a crystal
 		For ManaN = 0 To 5 : ManaLamp(ManaN) = SpotLights(ManaN).State : Next
 		If SpotFlick >= 0 And SpotFlick < 6 Then ManaLamp(SpotFlick) = SpotBase      'not caught in a flicker
@@ -1597,7 +1754,7 @@ End Sub
 ' striker, VO_Whirlpool at the first on the Mana Well, VO_Spinners when the lantern is empty for the first time. When the lantern gets
 ' down to LAMP_CALLOUT: VO_LampJoke, the next time VO_Lantern, then VO_LanternAgain (LampLow). VO_Miner greets every player who joins,
 ' VO_ExtraBall goes with every extra ball, and a VO_Drain with every lost ball. VO_CrystalStart is for the first crystal mode, VO_MidMode
-' belongs to all of them, VO_MinerBall and VO_Jackpot to the miner's multiball. VO_CartFull (one for each cart), VO_Brake, VO_RunShot
+' belongs to all of them, VO_MinerBall to the miner's multiball, VO_Jackpot to that and to Resonance. VO_CartFull (one for each cart), VO_Brake, VO_RunShot
 ' and VO_GemRush to the cart run.
 ' VO_Story1 to 7 tell what is wrong with this mine, a piece at a time, each once per player and game:
 '   1 the crystals light, at CRYSTAL_GEMS gems, and the three big spires flash as the miner wonders about them; it waits out a multiball, a cart run and a lantern that is out
@@ -1633,6 +1790,17 @@ Sub CalloutOnceOf(name, clips, ms, wait)        'the same, one of several clips 
 	SetPlayerState "said_" & name, 1
 	Callout name, clips, ms, wait
 End Sub
+Function CalloutsMs             'how long until everybody has said what they have to say
+	Dim c, p, t : t = CalloutEnd
+	For Each c In Split(CalloutQueue, ";")
+		If c <> "" Then
+			p = Split(c, "|") : t = t + 300
+			If t < CLng(p(3)) Then t = CLng(p(3))
+			t = t + CLng(p(2))
+		End If
+	Next
+	CalloutsMs = t - GameTime : If CalloutsMs < 0 Then CalloutsMs = 0
+End Function
 Const INTRO_CLIPS = 1           'VO_Intro and VO_FirstGem clips to pick from: one more for every recording added to sounds/clips.toml
 Const FIRST_GEM_CLIPS = 1
 Const INTRO_WAIT_MS = 13000     'play, counted like the lantern burns: not at the plunger, not while the hoist or the spire holds the ball
@@ -1844,10 +2012,11 @@ End Sub
 '   switch hits: one every GemsEvery hits, from GEMS_SLOW with an empty lantern to GEMS_FAST with a full one. A spinner counts
 '   once for a pass through its lane, however often it turns
 '   having none: when the last one is collected, a new one is there at once
+' With all three carts full there are none to give, and the playfield stays without gems until one ships.
 ' While the lantern is out (TOO DARK) no gems come at all. When it is back at LAMP_BACK and none is lit, one comes at once.
 ' Every player starts the game with three gems, one of each color: one at START_GEM (the left ramp), the others anywhere else.
-' A shot with a gem collects it into the mine cart of its color (cart0 to cart2), which holds CART_GEMS. A gem for a full cart pays
-' a third. The first gem and the second of a game get a short light show in their color, out from where they were.
+' A shot with a gem collects it into the mine cart of its color (cart0 to cart2), which holds CART_GEMS. When that cart is full,
+' all other gems of its color go away, and no new ones come until it has shipped. The first gem and the second of a game get a short light show in their color, out from where they were.
 ' A full cart waits at the hoist (the headframe), which flashes in its color, and the hoist starts its cart run (see "The cart run").
 ' Gem numbers: 0 left orbit, 1 hoist, 2 left ramp, 3 upper loop, 4 right orbit, 5 right lane, then 6 captive ball, 7 and 8 the wheels of the ore cart.
 ' Carts: 0 teal, 1 purple, 2 cobalt.
@@ -1894,7 +2063,7 @@ Sub zCol_Rubber_Band012_Hit      'the rubber behind the bank, with one switch in
 	AddScore PTS_DIG_RUBBER
 	GemsDeal GEMS_RUBBER
 	SetLights DigLights, 1
-	PlayClip 7, "SFX_Gem", 1, GemVolume, -0.3 : GemSoundEnd = GameTime + 1600
+	PlayClip 7, "SFX_Gem", -2, GemVolume, -0.3 : GemSoundEnd = GameTime + 1600
 End Sub
 
 Function DigClear               'no ball where the targets come up
@@ -1963,14 +2132,35 @@ Sub GemsShow
 	Next
 End Sub
 
+Function GemPick                'the color of a new gem: any whose cart is not full, or -1 when all three carts are
+	Dim c, n : n = 0 : GemPick = -1
+	For c = 0 To 2
+		If Not CartFull(c) Then
+			n = n + 1 : If Rnd * n < 1 Then GemPick = c
+		End If
+	Next
+End Function
+
+Sub GemsGone(c)                 'the cart of this color is full: its gems on the playfield flash with it and are gone, and no new ones come until it has shipped
+	Dim i
+	For i = 0 To GEM_SPOTS - 1
+		If GemN(i) > 0 And GemColor(i) = c Then
+			SetPlayerState "gem_n" & i, 0
+			If HasBit(GemNew, i) Then GemNew = GemNew - CLng(2 ^ i)
+			If i < 6 And Not (ShowAt > 0) Then GemLights(i).Duration 2, 700, 0
+		End If
+	Next
+End Sub
+
 Sub GemsDeal(many)              'this many new gems, as far as there is room
-	Dim k, i, free, pick
+	Dim k, i, c, free, pick
 	If LampOut Or LodeOn Then Exit Sub
 	For k = 1 To many
 		free = 0
 		For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 0 Then free = free + 1
 		Next
-		If free = 0 Then Exit For
+		c = GemPick
+		If free = 0 Or c < 0 Then Exit For
 		pick = Int(Rnd * free)
 		For i = 0 To GEM_SPOTS - 1
 			If GemN(i) = 0 Then
@@ -1978,7 +2168,7 @@ Sub GemsDeal(many)              'this many new gems, as far as there is room
 				pick = pick - 1
 			End If
 		Next
-		SetPlayerState "gem_color" & i, Int(Rnd * 3) : SetPlayerState "gem_n" & i, 1
+		SetPlayerState "gem_color" & i, c : SetPlayerState "gem_n" & i, 1
 		GemNew = GemNew Or CLng(2 ^ i)
 	Next
 	GemsDealt
@@ -2047,10 +2237,11 @@ Sub GemShot(i)                  'i: a gem spot
 	For k = 1 To n : If CartAdd(c) Then full = True
 	Next
 	If full Then
+		GemsGone c
 		PlayClip 7, "SFX_GemSet", 1, GemSetVolume, 0 : GemSoundEnd = GameTime + 1900
-		If MinerOn Or RushOn Or ForkOn Then SetPlayerState "cart_call", 1 Else Callout "VO_CartFull", -(c + 1), 2900, 600      'the hoist waits for a multiball, and so does its callout
+		If HoistOpen Then Callout "VO_CartFull", -(c + 1), 2900, 600 Else SetPlayerState "cart_call", 1      'while the hoist waits, so does its callout
 	Else
-		PlayClip 7, "SFX_Gem", 1, GemVolume, AudioPan(GemSpotLight(i)) : GemSoundEnd = GameTime + 1600
+		PlayClip 7, "SFX_Gem", -(c + 1), GemVolume, AudioPan(GemSpotLight(i)) : GemSoundEnd = GameTime + 1600
 	End If
 	If was = 0 Then
 		SetPlayerState "said_VO_Intro", 1        'the player has found out already
@@ -2120,7 +2311,7 @@ Function CartFull(c) : CartFull = (CartGems(c) >= CART_GEMS) : End Function
 Function TravelNeed(c) : TravelNeed = CLng(GetPlayerState("ship" & c)) + 1 : End Function       'shots in its run: deeper into the mine every time
 Function TravelMade(c) : TravelMade = CLng(GetPlayerState("travel" & c)) : End Function          'the ones made, kept from ball to ball
 Function AtHoist(c) : AtHoist = CartFull(c) : End Function
-Function HoistOpen : HoistOpen = BallLive And Not (RunOn Or MinerOn Or RushOn Or ForkOn Or LodeOn Or WellAwake) : End Function     'a full cart can start its run
+Function HoistOpen : HoistOpen = BallLive And Not (RunOn Or ModeRunning Or LampOut Or MinerOn Or RushOn Or ResBusy Or LodeOn Or WellAwake) : End Function     'a full cart can start its run
 Function HoistCart              'the full cart that goes next: the one that filled first, or -1
 	Dim c : HoistCart = -1
 	For c = 0 To 2
@@ -2138,7 +2329,7 @@ Function CartOrder(c) : CartOrder = CLng(GetPlayerState("order" & c)) : End Func
 Function CartAdd(c)             'one gem into the cart of color c. True if that fills it
 	Dim n : n = CartGems(c)
 	CartAdd = False
-	If n >= CART_GEMS Then AddScore PTS_GEM \ 3 : Exit Function
+	If n >= CART_GEMS Then Exit Function          'can't be: a full cart has no gems on the playfield
 	AddScore PTS_GEM
 	SetPlayerState "cart" & c, n + 1
 	If n + 1 < CART_GEMS Then Exit Function
@@ -2156,14 +2347,9 @@ Sub CartsShot(shot)             'a large arrow: the hoist starts the run of a fu
 		Exit Sub
 	End If
 	If shot <> 1 Or Not HoistOpen Then Exit Sub
-	If CrystalAtHoist Then Exit Sub  'the crystal goes first (ModeShot starts it), and the cart waits for the next shot
 	c = HoistCart
 	If c >= 0 Then RunBegin c
 End Sub
-
-' The left crystal starts at the hoist too. If a full cart always went first, a player who keeps filling carts in the gem rush would never
-' get to a crystal: the rush fills the next cart before it is over.
-Function CrystalAtHoist : CrystalAtHoist = (ModesOn And ModeReady And NextCrystal = 0 And ModeMayStart) : End Function
 
 Sub CartShip(c)
 	SetPlayerState "cart" & c, 0 : SetPlayerState "travel" & c, 0
@@ -2206,8 +2392,9 @@ End Sub
 ' The run needs one shot the first time a color ships, two the second time, and so on (PTS_RUN each). A shot that was lit until
 ' RUN_GRACE_MS ago still counts. The last shot is always the ore cart (RunLast), both of its wheels, and then it dumps: no arrow moves then. So the first run
 ' of a color is the hoist and then the ore cart. It ships the cart (PTS_SHIP) and starts the gem rush: a multiball with two balls in which
-' every gem pays PTS_RUSH, with GEMS_DIG new gems to start with. The gems, and a crystal mode that was running, come back as they were.
-' A drain ends the run: the cart stays full at the hoist and keeps the shots it made. The hoist waits while a multiball runs.
+' every gem pays PTS_RUSH, with GEMS_DIG new gems to start with. The gems come back as they were.
+' A drain ends the run: the cart stays full at the hoist and keeps the shots it made. The hoist waits while a multiball or a
+' crystal mode runs, and while the lantern is out (HoistOpen).
 ' The crystal in the mine cart at the back left glows in the color of a cart that ships, and flashes during the gem rush.
 Const RUN_MOVE_MS = 4000
 Const RUN_GRACE_MS = 700
@@ -2221,14 +2408,14 @@ Const SHIP_GLOW_MS = 2500        'the cart glows in the color of a cart that shi
 Dim RushOn, CartShows, ShipGlow  'CartShows: 0 rest, 1 flashing, 2 bright
 RushOn = False : CartShows = 0 : ShipGlow = 0
 RushGlow.TimerInterval = 30
-Dim RUN_ROW, RUN_COLUMN, RunOn, RunCart, RunShot, RunWas, RunMoved, RunNext, RunStep, RunDir, RunMode
+Dim RUN_ROW, RUN_COLUMN, RunOn, RunCart, RunShot, RunWas, RunMoved, RunNext, RunStep, RunDir
 RUN_ROW = Array(0, 3, 2, 4, 5) : RUN_COLUMN = Array(4, 2, 3, 5, 0)
-RunOn = False : RunCart = 0 : RunShot = -1 : RunWas = -1 : RunMoved = 0 : RunNext = 0 : RunStep = 0 : RunDir = 1 : RunMode = -1
+RunOn = False : RunCart = 0 : RunShot = -1 : RunWas = -1 : RunMoved = 0 : RunNext = 0 : RunStep = 0 : RunDir = 1
 
 ' True while a crystal mode runs (see "The crystal modes"). A mode may only start if ModeMayStart.
 Dim ModeRunning
 ModeRunning = False
-Function ModeMayStart : ModeMayStart = Not (ModeRunning Or RunOn Or LampOut Or MinerOn Or RushOn Or ForkOn Or LodeOn Or WellAwake) : End Function      'never in a multiball, or while the Mana Well waits for its shot
+Function ModeMayStart : ModeMayStart = Not (ModeRunning Or RunOn Or LampOut Or MinerOn Or RushOn Or ResBusy Or LodeOn Or WellAwake) : End Function      'never in a multiball, or while the Mana Well waits for its shot
 
 Sub RushTick                    'ten times a second: the crystal in the cart at the back left
 	If Not BallLive Then ShipGlow = 0 : RushGlow.Color = RUSH_GLOW : CartShow 0 : Exit Sub
@@ -2240,9 +2427,8 @@ Sub RushTick                    'ten times a second: the crystal in the cart at 
 End Sub
 
 Sub RunBegin(c)
-	RunCart = c : RunOn = True : RunMode = ModeNow
+	RunCart = c : RunOn = True
 	RunWas = -1 : RunMoved = 0 : RunStep = 0 : RunDir = 1
-	If ModeNow >= 0 Then ModeStop                    'it goes on after the run, with its progress
 	If OreState = 0 Then OreMask = 0
 	GemFlashAt = 0 : GemNew = 0
 	Select Case c
@@ -2308,8 +2494,6 @@ Sub RunWon
 	Dim c : c = RunCart
 	RunOn = False : RunWas = -1
 	CartShip c
-	If RunMode >= 0 Then ModeNow = RunMode : ModeRunning = True : ComboEnd = 0 : ComboLong = 0 : ComboLast = -1
-	RunMode = -1
 	RushOn = True
 	DispatchPinEvent "vc_gemrush", Null
 	Callout "VO_GemRush", 1, 2700, 500
@@ -2322,16 +2506,16 @@ Sub RunWon
 End Sub
 
 Sub RunStop                     'the ball is over, or tilted: the cart keeps what it made
-	RunOn = False : RunWas = -1 : RunMode = -1
+	RunOn = False : RunWas = -1
 End Sub
 
-Function OnRushEnded(args) : RushOn = False : CartShow 0 : ArrowsShow : CartCallDue : End Function
-Sub CartCallDue                 'after a multiball: the callout of a cart that filled during it, if one is waiting at the hoist
+Function OnRushEnded(args) : RushOn = False : CartShow 0 : ArrowsShow : End Function
+Sub CartCallDue                 'twenty times a second: the callout of a cart that filled while the hoist had to wait
 	Dim c
-	If CLng(GetPlayerState("cart_call")) = 0 Or MinerOn Or RushOn Or ForkOn Then Exit Sub
+	If CLng(GetPlayerState("cart_call")) = 0 Or Not HoistOpen Or Not MusicLive Or ShowAt > 0 Then Exit Sub
 	SetPlayerState "cart_call", 0
 	c = HoistCart
-	If BallLive And c >= 0 Then Callout "VO_CartFull", -(c + 1), 2900, 600
+	If c >= 0 Then Callout "VO_CartFull", -(c + 1), 2900, 600
 End Sub
 
 Sub GemsGot(n)                  'gems collected: for the bonus of this ball, and in the game towards lighting the crystals
@@ -2354,10 +2538,10 @@ End Sub
 ' The lantern in the middle burns down while the ball is in play, and the general illumination dims with it. Both spinners charge it.
 ' Every player has their own. It only burns down in play: not at the plunger, and not while the hoist or the fork at the center crystal holds the only ball.
 ' The fuller it is, the sooner a new gem comes (see GemsEvery).
-' When it is empty, TOO DARK lights up: no gems come and no mode can start until it is back at LAMP_BACK. A mode or gem rush that is
-' running goes on.
+' When it is empty, TOO DARK lights up: no gems come, and no crystal mode, Resonance or cart run can start until it is back at LAMP_BACK. What is
+' running goes on. And the gems on the playfield fade away, one after the other (GemsFade).
 Const LAMP_START = 0.7          'how full it is when a player starts: 0 to 1
-Const LAMP_SECONDS = 90         'from full to empty
+Const LAMP_SECONDS = 90         'from full to empty, and longer after a jackpot of Resonance
 Const LAMP_SPIN = 0.02          'what one turn of a spinner adds
 Const LAMP_BACK = 0.1
 Const LAMP_LOW = 0.25           'below this the flame flickers
@@ -2372,6 +2556,7 @@ LampDark.BlinkInterval = 300
 LampGlass.TimerInterval = 50 : LampGlass.TimerEnabled = True
 
 Function LampLevel : LampLevel = CDbl(GetPlayerState("lamp")) : End Function
+Function LampSeconds : LampSeconds = LAMP_SECONDS + RES_LAMP_MORE * CLng(GetPlayerState("lamp_extra")) : End Function
 Function LampOut : LampOut = (CLng(GetPlayerState("lamp_out")) > 0) : End Function
 Sub LampGlass_Timer
 	Dim passed, level
@@ -2381,7 +2566,7 @@ Sub LampGlass_Timer
 	If level < 0 Then LampShow 1, False : Exit Sub       'nobody plays: the lantern is full, and the light show has the inserts
 	If LodeOn Then LodeTick : Exit Sub                   'the finale has every light
 	If BallLive And MusicLive And LiftState = 0 And Not ForkWaits And level > 0 Then
-		level = level - passed / 1000 / LAMP_SECONDS
+		level = level - passed / 1000 / LampSeconds
 		If level < 0 Then level = 0
 		SetPlayerState "lamp", level
 		If level <= LAMP_CALLOUT Then
@@ -2391,7 +2576,7 @@ Sub LampGlass_Timer
 		End If
 		If level = 0 And Not LampOut Then SetPlayerState "lamp_out", 1 : CalloutOnce "VO_Spinners", 2100, 300
 	End If
-	If BallLive And MusicLive And LiftState = 0 And Not ForkWaits Then IntroTick passed
+	If BallLive And MusicLive And LiftState = 0 And Not ForkWaits Then IntroTick passed : GemsFade passed
 	LampShow level, LampOut
 	If PowerOff Then
 	ElseIf LampOut Then
@@ -2410,6 +2595,42 @@ Sub LampLow                     'it has just got low
 		Case 2 : CalloutOnce "VO_Lantern", 3400, 0
 		Case 3 : CalloutOnce "VO_LanternAgain", 1700, 0
 	End Select
+End Sub
+
+' While the lantern is out, a gem on the playfield goes every GEM_FADE_MS: one at random, dimming and flickering for the last GEM_FADING_MS, and it can still be
+' collected until then. The last GEMS_KEPT stay, so there is always something to shoot for. Light saves the one that is fading. A cart run and a gem rush stop it.
+Const GEM_FADE_MS = 8000
+Const GEM_FADING_MS = 2500
+Const GEMS_KEPT = 1
+Dim GemFading : GemFading = -1      'the gem spot that is fading, -1 = none
+Sub GemsFade(ms)                'twenty times a second, while the ball is in play
+	Dim t, i, pick
+	If RunOn Or RushOn Or ShowAt > 0 Then Exit Sub
+	If GemFading >= 0 Then If GemN(GemFading) = 0 Then GemFading = -1 : SetPlayerState "dark_ms", 0       'collected in time
+	If Not LampOut Or GemsLit <= GEMS_KEPT Then
+		If CLng(GetPlayerState("dark_ms")) > 0 Then SetPlayerState "dark_ms", 0
+		If GemFading >= 0 Then GemFading = -1 : ArrowsForget : GemsShow
+		Exit Sub
+	End If
+	t = PlayerAdd("dark_ms", ms)
+	If t < GEM_FADE_MS - GEM_FADING_MS Then Exit Sub
+	If GemFading < 0 Then
+		pick = Int(Rnd * GemsLit)
+		For i = 0 To GEM_SPOTS - 1
+			If GemN(i) > 0 Then
+				If pick = 0 Then GemFading = i : Exit For
+				pick = pick - 1
+			End If
+		Next
+	End If
+	If t >= GEM_FADE_MS Then
+		SetPlayerState "gem_n" & GemFading, 0 : SetPlayerState "dark_ms", 0
+		GemFading = -1 : ArrowsForget : GemsShow
+		Exit Sub
+	End If
+	i = GemSpotShots(GemFading)
+	If GemFading >= 6 Then If ArrowHow(i) <> 1 Or ArrowOne(i) <> ArrowTwo(i) Then Exit Sub       'that insert shows something else as well
+	GemSpotLight(GemFading).State = (GEM_FADE_MS - t) / GEM_FADING_MS * (0.55 + 0.45 * Rnd)
 End Sub
 
 Sub LampCharge                  'one turn of a spinner
@@ -2517,7 +2738,7 @@ End Sub
 
 ' What the player has of their own comes back with every ball.
 Sub NewBall
-	GemFlashAt = 0 : GemNew = 0 : SkillOn = SkillShots : SkillFlash = 0
+	GemFlashAt = 0 : GemNew = 0 : GemFading = -1 : SkillOn = SkillShots : SkillFlash = 0
 	DigReset : GemsShow : CartsShow : BonusShow : ModeShow : OutlanesShow : OreLoad
 	If ShootAgain.State <> 2 Then ShootAgainRest
 	SetPlayerState "gems_ball", 0 : SetPlayerState "ships_ball", 0
@@ -2530,18 +2751,16 @@ End Sub
 '*****************************************
 '   The crystal modes
 '*****************************************
-' Every crystal has one mode. Finishing it lights the next X of the playfield multiplier for the rest of the game (the X it will
+' The left and the right crystal have a mode that the white arrows start. The center one has its own, see "Resonance". Finishing one lights the next X of the playfield multiplier for the rest of the game (the X it will
 ' light flashes while the mode runs). These are stand-ins until the real modes are designed.
-' The crystals go in a fixed order, ModeOrder: left, center, right. Nothing about them is lit until the player has collected
-' CRYSTAL_GEMS gems in the game. Then the large arrows but the hoist are lit white. MODE_SHOTS different ones light the start of
-' the next crystal, which flashes blue and pink: the hoist for the left one, its target for the center one, the right lane
-' (the helix) for the right one. Nothing starts while the lantern is out. A mode ends when it is done, or with the ball. An
+' The two go in a fixed order, ModeOrder: left, right. Nothing about them is lit until the player has collected
+' CRYSTAL_GEMS gems in the game. Then the large arrows but the hoist are lit white. MODE_SHOTS different ones make the next crystal ready, and then
+' the target of the center crystal starts it (ModeCalls): it flashes blue and pink, the fork catches the ball and holds it for the light show and the
+' callout, and lets it go. The hoist only starts cart runs. Nothing starts while the lantern is out. A mode ends when it is done, or with the ball. An
 ' unfinished one keeps its progress: start it again to go on.
-'   Left (the hoist starts it)       flow: the four large arrows of the lower flippers are lit, in any order, and each one goes out when it is made
-'   Right (the helix starts it)      combos: after a flowing shot the next one has to come within COMBO_MS. COMBOS_WANTED times. The shot that starts it counts as the first
-'   Center (its target starts it)    dead end: the fork holds the ball that starts it, and another one is served. COBALT_HITS times that one has to knock the held
-'                                    ball into the target. After a drain the held ball is the one in play, and hits the target itself
-' A crystal is 0 left, 1 right or 2 center. Each player has tier0 to tier2 (1 when it is done), prog0 to prog2 (progress),
+'   Left    flow: the four large arrows of the lower flippers are lit, in any order, and each one goes out when it is made
+'   Right   combos: after a flowing shot the next one has to come within COMBO_MS. COMBOS_WANTED times. The start counts as the first, from when the ball is let go
+' A crystal is 0 left, 1 right or 2 center. Each player has tier0 to tier2 (1 when it is done), prog0 to prog2 (progress; for the center one its jackpots),
 ' qual (the white arrows that are made), mode_ready and gems_game (gems collected in the game).
 ' Shot numbers, the same as the gems: 0 left orbit, 1 hoist, 2 left ramp, 3 upper loop, 4 right orbit, 5 right lane,
 ' then 6 the center crystal's target, 7 captive ball, 8 striker, 9 and 10 the wheels of the ore cart, 11 Mana Well.
@@ -2549,16 +2768,16 @@ Const MODE_SHOTS = 3              'of the five white arrows
 Const CRYSTAL_GEMS = 6           'gems a player collects in a game before the crystals can be lit
 Const TIERS_BUILT = 1
 Const TEAL_SHOTS = 4
-Const COBALT_HITS = 3
 Const COMBOS_WANTED = 3
+Const MODE_HOLD_MOST = 8000     'the longest the center crystal holds the ball at the start of a mode
 Const COMBO_MS = 7000           'from any flowing shot the ball is back at a flipper within 2.6 seconds
 Const PTS_MODE = 3000000           'a shot of a mode; in violet the second shot of a combo, and this much more for every shot after it
 Dim ModesOn, ModeNow, ModeOrder, ModeNames, ModeSpires, ModeBonus, ModeFlash, ModeFlashCrystal, ComboEnd, ComboLong, ComboLast, ComboAt
 ModesOn = True                  'the tests of the other rules switch the modes off
 ModeNow = -1                    'the crystal whose mode is running
-ModeOrder = Array(0, 2, 1)      'left, center, right
-ModeNames = Array("FLOW", "COMBO", "DEAD END") : ModeSpires = Array("L", "R", "C")
-ModeBonus = Array(35000000, 60000000, 50000000)        'for finishing it
+ModeOrder = Array(0, 1)         'left, right
+ModeNames = Array("FLOW", "COMBO") : ModeSpires = Array("L", "R", "C")
+ModeBonus = Array(35000000, 60000000)        'for finishing it
 ModeFlash = 0 : ModeFlashCrystal = 0 : ComboEnd = 0 : ComboLong = 0 : ComboLast = -1 : ComboAt = 0
 
 Function Tier(c) : Tier = CLng(GetPlayerState("tier" & c)) : End Function
@@ -2568,7 +2787,7 @@ Function CrystalOpen(c) : CrystalOpen = (Tier(c) < TIERS_BUILT) : End Function
 Function CrystalsOn : CrystalsOn = (CLng(GetPlayerState("gems_game")) >= CRYSTAL_GEMS) : End Function
 Function NextCrystal            'the crystal that is next in ModeOrder, or -1 when all are done
 	Dim k : NextCrystal = -1
-	For k = 2 To 0 Step -1 : If CrystalOpen(ModeOrder(k)) Then NextCrystal = ModeOrder(k)
+	For k = UBound(ModeOrder) To 0 Step -1 : If CrystalOpen(ModeOrder(k)) Then NextCrystal = ModeOrder(k)
 	Next
 End Function
 Function IsFlow(shot) : IsFlow = (shot = 0 Or (shot >= 2 And shot <= 5)) : End Function
@@ -2579,37 +2798,38 @@ Function Bits(n)
 	For i = 0 To 5 : If HasBit(n, i) Then Bits = Bits + 1
 	Next
 End Function
-Function StartOf(shot)          'the crystal that starts at this shot, or -1
-	StartOf = -1
-	If shot = 1 Then StartOf = 0
-	If shot = 5 Then StartOf = 1
-	If shot = 6 Then StartOf = 2
+Function ModeCalls              'the target of the center crystal starts the next crystal's mode now
+	ModeCalls = False
+	If Not GlfLoaded Or Not ModesOn Then Exit Function
+	If Not BallLive Then Exit Function
+	ModeCalls = (ModeReady And NextCrystal >= 0 And glf_BIP = 1 And ModeMayStart)
 End Function
 
 ' Every shot and target that matters to the modes comes by here.
 Sub ModeShot(shot)
-	Dim n, c
+	Dim n
 	If Not GlfLoaded Then Exit Sub
 	If LodeOn Then LodeShot shot : Exit Sub
 	If Not ModesOn Or Not BallLive Or RunOn Then Exit Sub
 	If MinerOn Then
 		MinerJackpot shot
-	ElseIf shot = 7 And ModeNow < 0 And Not RushOn And Not ForkOn And Not WellAwake Then
+	ElseIf shot = 7 And MinerCounts Then
 		MinerHit
 	End If
 	If ModeNow >= 0 Then ModeHit shot : Exit Sub
-	If ModeReady Then
-		c = StartOf(shot)
-		If c >= 0 And c = NextCrystal Then If ModeMayStart Then ModeStart c
-		Exit Sub
-	End If
+	If ModeReady Then Exit Sub      'CrystalTarget_Hit starts it
 	If shot > 5 Or shot = 1 Or NextCrystal < 0 Or Not CrystalsOn Then Exit Sub      'the hoist is no white arrow
 	n = CLng(GetPlayerState("qual"))
 	If HasBit(n, shot) Then Exit Sub
 	n = n + CLng(2 ^ shot)
 	PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0
-	If Bits(n) = 2 And CrystalsDone = 0 Then StoryCallout 2, 300
-	If Bits(n) = 2 And CrystalsDone = 1 Then StoryCallout 4, 300
+	If Bits(n) = 2 And CrystalsDone < 2 Then
+		If Not StorySaid(2) Then            'Resonance can activate the first crystal before that
+			StoryCallout 2, 300
+		ElseIf CrystalsDone = 1 Then
+			StoryCallout 4, 300
+		End If
+	End If
 	If Bits(n) >= MODE_SHOTS Then
 		SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 1
 	Else
@@ -2618,18 +2838,26 @@ Sub ModeShot(shot)
 	ArrowsShow
 End Sub
 
-Sub ModeStart(c)
-	SetPlayerState "mode_ready", 0
-	ModeNow = c : ModeRunning = True : ForkWant = (c = 2 And glf_BIP = 1)
+Sub ModeStart(c)                'the fork holds the ball
+	SetPlayerState "mode_ready", 0 : StartShown = -1
+	ModeNow = c : ModeRunning = True
 	ComboEnd = 0 : ComboLong = 0 : ComboLast = -1
 	PlayClip 7, "SFX_ModeStart", 1, ModeStartVolume, 0
 	If CrystalsDone = 0 Then CalloutOnce "VO_CrystalStart", 3200, 900
 	If CrystalsDone = 1 Then StoryCallout 5, 900
 	GameMessage ModeNames(c) & " CRYSTAL"
-	MessageEnd = GameTime + ShowMs + 600
-	If c = 1 Then ComboLong = 1 : ComboLast = 5 : ComboAt = GameTime : ComboEnd = GameTime + COMBO_MS + COMBO_FIRST_MS
+	ShowHold = ShowMs                                 'the light show, and the ball with it, waits for the miner to finish
+	If ShowMs > 0 And CalloutsMs + 200 > ShowHold Then ShowHold = CalloutsMs + 200
+	If ShowHold > MODE_HOLD_MOST Then ShowHold = MODE_HOLD_MOST
+	MessageEnd = GameTime + ShowHold + 600
 	ModeShow
 	ShowStart c
+End Sub
+
+Sub ModeGo                      'the fork has let the ball go
+	ForkSave
+	If ModeNow = 1 Then ComboLong = 1 : ComboLast = 6 : ComboAt = GameTime : ComboEnd = GameTime + COMBO_MS
+	ArrowsShow
 End Sub
 
 Sub ModeHit(shot)
@@ -2649,10 +2877,6 @@ Sub ModeHit(shot)
 			If ComboLong = 1 Then ArrowsShow : Exit Sub
 			SetPlayerState "prog1", n + 1
 			ModePay ComboLong - 1
-		Case 2
-			If shot <> 6 Or ShowAt > 0 Then Exit Sub
-			SetPlayerState "prog2", n + 1
-			ModePay 1
 	End Select
 	If ModePart >= 1 Then
 		ModeDone
@@ -2664,27 +2888,30 @@ End Sub
 
 Sub ModePay(times)
 	AddScore PTS_MODE * times
-	If ModeNow <> 2 Then PlayClip 7, "SFX_ModeShot", 1, ModeShotVolume, 0      'the center crystal has its own sound, at every hit on its target
+	PlayClip 7, "SFX_ModeShot", 1, ModeShotVolume, 0
 End Sub
 
 Function ModePart               'how much of the running tier is done, 0 to 1
 	Select Case ModeNow
 		Case 0 : ModePart = Bits(Progress(0)) / TEAL_SHOTS
 		Case 1 : ModePart = Progress(1) / COMBOS_WANTED
-		Case 2 : ModePart = Progress(2) / COBALT_HITS
 	End Select
 End Function
 
 Sub ModeDone
 	Dim c : c = ModeNow
 	AddScore ModeBonus(c)
-	SetPlayerState "prog" & c, 0 : ForkWant = False
-	PlayerAdd "tier" & c, 1
 	GameMessage "CRYSTAL BONUS  " & ScoreString(WithX(ModeBonus(c)))
-	GameMessageNext "PLAYFIELD " & PlayfieldX & "X"
-	BonusShow
-	If OreState = 0 Then PlayClip 6, "SFX_Slam", 1, SlamVolume, 0          'else the ore cart slams when it has tipped
+	SetPlayerState "prog" & c, 0
 	ModeStop
+	CrystalDone c
+End Sub
+
+Sub CrystalDone(ByVal c)        'the crystal is activated: 1X more
+	PlayerAdd "tier" & c, 1
+	GameMessageNext "PLAYFIELD " & PlayfieldX & "X"
+	If OreState = 0 Then PlayClip 6, "SFX_Slam", 1, SlamVolume, 0          'else the ore cart slams when it has tipped
+	ModeShow
 	ModeFlash = GameTime + 2500 : ModeFlashCrystal = c
 	CalloutDrop "VO_MidMode"
 	c = PlayerAdd("modes_done", 1)
@@ -2698,7 +2925,7 @@ Const MODE_CLIPS = 9            'VO_MidMode
 Sub MidMode
 	Dim steps, made, said, i
 	If CLng(GetPlayerState("mid" & ModeNow)) > Tier(ModeNow) Then Exit Sub
-	steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_HITS)(ModeNow)
+	steps = Array(TEAL_SHOTS, COMBOS_WANTED)(ModeNow)
 	made = CLng(ModePart * steps)
 	If made * 2 < steps Then Exit Sub
 	If Rnd * (steps - made) >= 1 Then Exit Sub        'the same chance for every shot that is left, so the last one before the end makes sure of it
@@ -2724,7 +2951,7 @@ End Sub
 
 Sub ModeShow                    'the multiplier, with the next X flashing while a crystal mode runs, the spire of the running mode, which fills up with its progress, and the arrows
 	BonusShow
-	If ModeNow >= 0 And PlayfieldX <= 3 Then BonusLights(PlayfieldX - 1).BlinkInterval = 250 : BonusLights(PlayfieldX - 1).State = 2
+	If (ModeNow >= 0 Or (ResOn And Tier(2) = 0)) And PlayfieldX <= 3 Then BonusLights(PlayfieldX - 1).BlinkInterval = 250 : BonusLights(PlayfieldX - 1).State = 2
 	If ModeNow >= 0 Then SpireLevel ModeSpires(ModeNow), 0.1 + 0.9 * ModePart
 	ArrowsShow
 End Sub
@@ -2772,7 +2999,10 @@ Sub ModesTick                   'twenty times a second while somebody plays
 			SpireLevel ModeSpires(ModeFlashCrystal), 1 : ModeFlash = 0
 		End If
 	End If
+	If ForkSaveAt > 0 And GameTime >= ForkSaveAt Then ForkSaveAt = 0 : ForkSave
 	If SpiresFlash > 0 Then SpiresTick
+	ResShow
+	CartCallDue
 	GemsFlash
 	ShowTick
 	CheerTick
@@ -2782,13 +3012,16 @@ Sub ModesTick                   'twenty times a second while somebody plays
 	ArrowsShow
 End Sub
 
-' A mode starts with a light show in violet: the general illumination drops, rings spread from the spire over all the
-' arrows and gems while the spire fills up, and then everything flashes. The hoist and the fork hold the ball until it is over; a ball in
-' the helix goes on, so violet stays a little brighter, and its first combo gets COMBO_FIRST_MS on top.
-Const COMBO_FIRST_MS = 2000
+' A crystal mode starts with a light show, while the fork holds the ball. First, in blue, the general illumination drops, and rings run from all the arrows
+' and gems into the center crystal, which fills up. Then, in pink, the light goes over to the crystal of this mode: the center one empties, the other fills, and
+' rings spread out from it. At the end everything flashes, and the ball comes out. It takes ShowMs, or as long as the miner talks. Resonance has a
+' simpler one in violet, with rings out of the center crystal.
+Const SHOW_GATHER = 0.4         'the first part, as a share of what comes before the flashes
+Dim ShowHold, ShowGather        'how long the one of a crystal mode takes, and when its first part is over (0: it is, or there is none)
+ShowHold = 2400 : ShowGather = 0
 Dim ShowMs, ShowAt, ShowColor, ShowX, ShowY, ShowTint, ShowWant, ShowFlash
 ShowMs = 2400 : ShowAt = 0      'ShowMs: how long it takes, 0 = no show. ShowAt: when it started, 0 = not now
-ShowColor = Array(VIOLET, VIOLET, VIOLET) : ShowX = Array(142, 773, 376, 270, 325) : ShowY = Array(557, 296, 262, 1003, 850)
+ShowColor = Array(PINK, PINK, VIOLET) : ShowX = Array(142, 773, 376, 270, 325) : ShowY = Array(557, 296, 262, 1003, 850)
 ShowTint = WHITE : ShowWant = 0 : ShowFlash = 720     'for 4, the cart run: its color and length
 Const SHOW_FLASH = 720          'the flashes at the end
 Const MINER_SHOW_MS = 1500      'the shorter one of the miner's multiball, in the colors of its jackpots, from the captive ball
@@ -2796,33 +3029,38 @@ Dim ShowFor, ShowWhich          'how long this one takes, and whose it is: a cry
 ShowFor = 0 : ShowWhich = 0
 
 Sub ShowStart(which)
-	Dim i, c
 	If ShowMs = 0 Then Exit Sub
 	ShowAt = GameTime : GemFlashAt = 0
-	ShowWhich = which : ShowFlash = SHOW_FLASH
-	If which < 3 Then ShowFor = ShowMs
+	ShowWhich = which : ShowFlash = SHOW_FLASH : ShowGather = 0
+	If which < 2 Then ShowFor = ShowHold : ShowGather = SHOW_GATHER * (ShowFor - SHOW_FLASH)
+	If which = 2 Then ShowFor = ShowMs
 	If which = 3 Then ShowFor = MINER_SHOW_MS
 	If which >= 4 Then ShowFor = ShowWant
+	ShowPaint
+	ShowTick
+End Sub
+
+Sub ShowPaint
+	Dim i, c
 	For i = 0 To 11
-		If which < 3 Then c = ShowColor(which)
-		If which = 3 Then c = MinerColors(Abs(MinerGear(i) Or i = 9 Or i = 10))
-		If which >= 4 Then c = ShowTint
+		If ShowWhich < 3 Then c = ShowColor(ShowWhich)
+		If ShowGather > 0 Then c = BLUE
+		If ShowWhich = 3 Then c = MinerColors(Abs(MinerGear(i) Or i = 9 Or i = 10))
+		If ShowWhich >= 4 Then c = ShowTint
 		ArrowPaint i, c : Arrows(i).BlinkInterval = 220
 		If i < 6 Then ArrowColor GemLights(i).Name, c
 		If i = 7 Then MinerPaint c
 	Next
-	If which < 3 Then c = ShowColor(which)
-	If which = 3 Then c = MinerColors(0)
-	If which >= 4 Then c = ShowTint
+	If ShowWhich = 3 Then c = MinerColors(0)
 	For i = 0 To 17 : ArrowColor CartLights(i).Name, c : CartLights(i).BlinkInterval = 220 : Next
-	ShowTick
 End Sub
 
 Sub ShowTick
-	Dim t, i, pulse, ending, dark
+	Dim t, i, pulse, ending, over, v
 	If ShowAt = 0 Then Exit Sub
 	t = GameTime - ShowAt
 	If t >= ShowFor Then ShowStop : Exit Sub
+	If ShowGather > 0 And t >= ShowGather Then ShowGather = 0 : ShowPaint
 	ending = (t >= ShowFor - ShowFlash)
 	If ending Then pulse = Abs((t - ShowFor + ShowFlash) Mod 240 < 120) Else pulse = (0.5 + 0.5 * Cos(6.28319 * t / 600)) ^ 3
 	For i = 0 To 11 : ShowLight Arrows(i), t, ending, pulse : Next
@@ -2832,24 +3070,33 @@ Sub ShowTick
 	For i = 0 To 17 : ShowLight CartLights(i), t, ending, pulse : Next
 	If ShowWhich = 3 Then GIState 0.35 + 0.35 * pulse : Exit Sub
 	If ShowWhich = 4 Then GIState 0.08 + 0.3 * pulse : Exit Sub       'the lights go down for the cart run
-	If PlayfieldX <= 3 Then ShowLight BonusLights(PlayfieldX - 1), t, ending, pulse     'the X this crystal would light
+	If PlayfieldX <= 3 And Not (ShowWhich = 2 And Tier(2) > 0) Then ShowLight BonusLights(PlayfieldX - 1), t, ending, pulse     'the X this crystal would light
 	For i = 1 To 10 : CrystalLevel Crystals(i), pulse : Next       'not the ones in the shaft and in the cart: those have their own
+	v = t / (ShowFor - SHOW_FLASH) : over = 0         'how full the crystal of this show is, and the center one before it gives its light away
+	If ShowWhich < 2 Then
+		If v < SHOW_GATHER Then over = v / SHOW_GATHER : v = 0.15 Else v = (v - SHOW_GATHER) / (1 - SHOW_GATHER) : over = 1 - v
+	End If
+	If ending Then v = pulse : over = 0
 	For i = 0 To 2
-		If i <> ShowWhich Then
-			SpireLevel ModeSpires(i), 0.15
-		ElseIf ending Then
-			SpireLevel ModeSpires(i), pulse
+		If i = ShowWhich Then
+			SpireLevel ModeSpires(i), v
+		ElseIf i = 2 And over > 0.15 Then
+			SpireLevel ModeSpires(i), over
 		Else
-			SpireLevel ModeSpires(i), t / (ShowFor - SHOW_FLASH)
+			SpireLevel ModeSpires(i), 0.15
 		End If
 	Next
-	If ShowWhich = 1 Then dark = 0.35 Else dark = 0.12
-	GIState dark + (0.7 - dark) * pulse
+	GIState 0.12 + 0.58 * pulse
 End Sub
 
 Sub ShowLight(l, t, ending, pulse)
 	Dim d
 	If ending Then l.State = pulse : Exit Sub
+	If ShowGather > 0 Then                             'into the center crystal
+		d = Sqr((l.X - ShowX(2)) ^ 2 + (l.Y - ShowY(2)) ^ 2)
+		l.State = (0.5 + 0.5 * Cos(6.28319 * (t / 600 + d / 700))) ^ 3
+		Exit Sub
+	End If
 	d = Sqr((l.X - ShowX(ShowWhich)) ^ 2 + (l.Y - ShowY(ShowWhich)) ^ 2)
 	l.State = (0.5 + 0.5 * Cos(6.28319 * (t / 600 - d / 700))) ^ 3
 End Sub
@@ -2857,7 +3104,7 @@ End Sub
 Sub ShowStop                    'everything back to how the game wants it
 	Dim i
 	If ShowAt = 0 Then Exit Sub
-	ShowAt = 0
+	ShowAt = 0 : ShowGather = 0
 	For i = 1 To 10 : Crystals(i).BlendDisableLighting = CrystalRest(i) : Next
 	OreShow
 	If ShowWhich < 3 Then For i = 0 To 2 : SpireLevel ModeSpires(i), 1 : Next
@@ -2868,18 +3115,21 @@ End Sub
 '*****************************************
 '   Miner's multiball
 '*****************************************
-' Hits on the captive ball start a multiball with two balls: MINER_HITS the first time, and MINER_MORE more every time after that.
-' They count while no crystal mode runs, and stay with the player from ball to ball (miner_hits, miner_done). A crystal mode can start
-' while the multiball runs, and then goes on after it. The three dots behind the captive ball's
+' Hits on the captive ball start a multiball with three balls: MINER_HITS the first time, and MINER_MORE more every time after that.
+' They count during a crystal mode too, which then goes on in the multiball: a shot pays for both. They stay with the player from ball to ball (miner_hits, miner_done). The three dots behind the captive ball's
 ' arrow fill up with yellow, and the arrow flashes when one more hit is enough.
-' All large arrows pay a jackpot, as often as they are made: green at the three shots with the miner's gear, yellow at the others.
-' GLF sends out the second ball and saves both for MINER_SAVE_MS. The multiball ends when only one ball is left.
+' Each large arrow pays one jackpot and goes dark: green at the three shots with the miner's gear, yellow at the others. When all six
+' are made they light again, up to JACKPOT_ROUNDS times in one multiball, so no shot can be made over and over for points.
+' GLF sends out the other two balls and saves all for MINER_SAVE_MS. The multiball ends when only one ball is left.
 Const MINER_HITS = 4
 Const MINER_MORE = 2
+Const JACKPOT_ROUNDS = 2
 Const MINER_SAVE_MS = 10000     'and a hidden 2 seconds on top
 Const MINER_DIM = 0.1           'how bright a dot is that has only just started to fill
-Dim MinerOn, MinerSaid, MinerColor
-MinerOn = False : MinerSaid = 0 : MinerColor = VIOLET
+Dim MinerOn, MinerSaid, MinerColor, MinerMade, MinerRound      'MinerMade: a bit for each jackpot made in this round
+MinerOn = False : MinerSaid = 0 : MinerColor = VIOLET : MinerMade = 0 : MinerRound = 1
+Function MinerCounts : MinerCounts = ModesOn And BallLive And Not (MinerOn Or RushOn Or ResBusy Or RunOn Or LodeOn Or WellAwake) : End Function      'hits on the captive ball count
+Function MinerPays(shot) : MinerPays = MinerOn And shot < 6 And MinerRound <= JACKPOT_ROUNDS And Not HasBit(MinerMade, shot) : End Function
 
 Function MinerGear(shot) : MinerGear = (shot = 2 Or shot = 3 Or shot = 4) : End Function      'left ramp, upper loop, right orbit
 Function MinerLeft : MinerLeft = MINER_HITS + MINER_MORE * CLng(GetPlayerState("miner_done")) - CLng(GetPlayerState("miner_hits")) : End Function
@@ -2888,7 +3138,7 @@ Sub MinerHit
 	PlayerAdd "miner_hits", 1
 	If MinerLeft > 0 Then PlayClip 2, "SFX_Pickaxe", 4, PickaxeVolume, 0 : ArrowsShow : Exit Sub
 	SetPlayerState "miner_hits", 0 : PlayerAdd "miner_done", 1
-	MinerOn = True
+	MinerOn = True : MinerMade = 0 : MinerRound = 1
 	PlayClip 7, "SFX_ModeStart", 1, ModeStartVolume, 0
 	Callout "VO_MinerBall", 1, 2000, 400
 	DispatchPinEvent "vc_miner", Null
@@ -2919,12 +3169,18 @@ Sub MinerShow(counts)            'the three dots fill up one after the other, an
 End Sub
 
 Sub MinerJackpot(shot)
-	Dim i, n
-	If shot > 5 Then Exit Sub
+	If Not MinerPays(shot) Then Exit Sub
 	AddScore PTS_JACKPOT * (1 + Abs(MinerGear(shot)))
+	MinerMade = MinerMade + CLng(2 ^ shot)
+	If Bits(MinerMade) = 6 Then MinerRound = MinerRound + 1 : MinerMade = 0
+	ArrowsShow
 	PlayClip 9, "SFX_Jackpot", 1, JackpotVolume, 0
+	If MinerGear(shot) Then JackpotSay 5 Else JackpotSay 4          'clip 5 is about the gold, and only for green
+End Sub
+
+Sub JackpotSay(n)               'one of the first n clips, never the same twice in a row
+	Dim i
 	If CalloutQueue <> "" Or GameTime < CalloutEnd + 300 Then Exit Sub        'somebody is talking
-	If MinerGear(shot) Then n = 5 Else n = 4          'clip 5 is about the gold, and only for green
 	Do
 		i = 1 + Int(Rnd * n)
 	Loop While i = MinerSaid
@@ -2932,15 +3188,15 @@ Sub MinerJackpot(shot)
 	If i = 5 Then Callout "VO_Jackpot", -i, 1900, 250 Else Callout "VO_Jackpot", -i, 1100, 250
 End Sub
 
-Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : CartCallDue : End Function
+Function OnMinerEnded(args) : MinerOn = False : ArrowsShow : End Function
 
 '*****************************************
 '   The arrows
 '*****************************************
 ' ArrowsShow decides what every arrow looks like, so nothing else should touch them during a game. An arrow can take turns between
 ' up to three colors, each with its own meaning: white towards a crystal mode, blue and pink for a crystal, amber at the two spinner
-' lanes when the lantern is out, and the color of a full cart at the hoist, flashing fast. The jackpots of the miner's multiball take
-' the place of the white. The captive ball's gem insert flashes when one more hit starts it. In a cart run only its shot is lit.
+' lanes when the lantern is out or the center crystal needs more light, and the color of a full cart at the hoist, flashing fast. In the miner's multiball there is no white,
+' and an arrow is lit until its jackpot is made. The captive ball's gem insert flashes when one more hit starts it. In a cart run only its shot is lit.
 ' The skill shots of a new ball come before all of that, in cyan.
 ' The lamp over the center crystal's target goes with its arrow. The Mana Well has no arrow: the lamp over the magnet stands in for it.
 Dim Arrows, ArrowOne(11), ArrowTwo(11), ArrowThree(11), ArrowHow(11), ArrowRate(11)       'up to three colors that take turns (or the same ones), and 0 off, 1 on, 2 flashing, 3 flashing fast
@@ -2983,10 +3239,11 @@ Sub ArrowAdd(c)                 'one more color for this arrow to take turns wit
 End Sub
 
 Sub ArrowsShow
-	Dim i, c, g, one, two, three, how, free, made, n, live, wait, crystal, hoist, rate
+	Dim i, c, g, one, two, three, how, free, made, n, live, wait, light, crystal, crystalgo, hoist, rate
 	If ShowAt > 0 Or LodeOn Then Exit Sub
 	live = BallLive : free = ModesOn And Not ModeRunning
 	wait = LampOut And Not ModeRunning
+	light = ResWantsLight : crystalgo = ResReady Or (ResOn And ResLight) Or ModeCalls
 	made = CLng(GetPlayerState("qual"))
 	If ModeNow >= 0 Then n = Progress(ModeNow)
 	hoist = False
@@ -3001,29 +3258,29 @@ Sub ArrowsShow
 					If GameTime < ComboEnd Then how = 2
 					If GameTime < ComboEnd And GameTime > ComboEnd - 2500 Then how = 3
 				End If
-			Case 2 : If i = 6 Then crystal = True : how = 2
 			Case Else
-				If free Then
-					If ModeReady Then
-						If StartOf(i) >= 0 And StartOf(i) = NextCrystal Then If ModeMayStart Then crystal = True : how = 2
-					ElseIf i < 6 And i <> 1 And NextCrystal >= 0 And CrystalsOn Then
-						If Not HasBit(made, i) Then ArrowAdd WHITE : how = 1
-					End If
+				If free And Not ModeReady And i < 6 And i <> 1 And NextCrystal >= 0 And CrystalsOn Then
+					If Not HasBit(made, i) Then ArrowAdd WHITE : how = 1
 				End If
 		End Select
+		If i = 6 And crystalgo Then crystal = True : how = 2
 		If crystal Then ArrowAdd BLUE : ArrowAdd PINK
 		If MinerOn And i < 6 Then
-			If ArrowSlots = 1 And ArrowSlot(0) = WHITE Then ArrowSlots = 0
-			ArrowAdd MinerColors(Abs(MinerGear(i)))
-			If how = 0 Then how = 1
+			If ArrowSlots = 1 And ArrowSlot(0) = WHITE Then ArrowSlots = 0 : how = 0
+			If MinerPays(i) Then
+				ArrowAdd MinerColors(Abs(MinerGear(i)))
+				If how = 0 Then how = 1
+			End If
+		End If
+		If light And (i = 0 Or i = 4) Then
+			ArrowAdd AMBER : If how = 0 Then how = 2
 		End If
 		If wait And (i = 0 Or i = 4) Then ArrowSlots = 0 : ArrowAdd AMBER : how = 2
 		If i = 1 And hoist Then
-			For c = 0 To 2 : If CartFull(c) Then ArrowAdd GemColors(c)
-			Next
+			ArrowAdd GemColors(HoistCart)       'only the one that goes next
 			how = 3
 		End If
-		If i = 7 And how = 0 And free And Not MinerOn And Not ForkOn Then If MinerLeft = 1 Then ArrowAdd MinerColors(0) : how = 2
+		If i = 7 And how = 0 And MinerCounts Then If MinerLeft = 1 Then ArrowAdd MinerColors(0) : how = 2
 		g = GemSpotOf(i)
 		If g >= 6 And live Then          'a gem at the captive ball or the ore cart
 			If GemN(g) > 0 Then
@@ -3071,7 +3328,7 @@ Sub ArrowsShow
 			ArrowPaint i, Array(one, two, three)(Int(GameTime / 350) Mod c)
 		End If
 	Next
-	MinerShow live And free And Not MinerOn And Not ForkOn And Not RunOn
+	MinerShow MinerCounts
 End Sub
 
 '*****************************************
@@ -3198,7 +3455,7 @@ Function WellReady
 	If CLng(GetPlayerState("lode_done")) > 0 Then Exit Function
 	WellReady = (CLng(GetPlayerState("carts_filled")) = 7 And CrystalsDone >= LODE_CRYSTALS)
 End Function
-Function LodeMayStart : LodeMayStart = BallLive And Not (LodeOn Or ModeRunning Or RunOn Or MinerOn Or RushOn Or ForkOn) : End Function
+Function LodeMayStart : LodeMayStart = BallLive And Not (LodeOn Or ModeRunning Or RunOn Or MinerOn Or RushOn Or ResBusy) : End Function
 Function WellCalls : WellCalls = WellAwake And LodeMayStart : End Function      'the target of the center crystal starts it
 Function LodeSaveMs : LodeSaveMs = LODE_GO_MS - LODE_DARK_MS + 4 * LODE_PHASE_MS + LODE_GLOW_MS + LODE_FADE_MS - 2500 : End Function      'balls are saved until just before the flippers go
 
@@ -3351,7 +3608,7 @@ Sub LodeShot(shot)
 	AddScore PTS_LODE * LodeSize
 	LodeWon = LodeWon + WithX(PTS_LODE * LodeSize)
 	PlayerAdd "gems_ball", LodeSize
-	PlayClip 7, "SFX_Gem", 1, GemVolume, AudioPan(Arrows(shot))
+	PlayClip 7, "SFX_Gem", 3, GemVolume, AudioPan(Arrows(shot))        'all three colors
 End Sub
 
 Sub LodePaint

@@ -19,28 +19,32 @@ Sub PTDrains             'what is said at the end of a ball, without saying it: 
 	Next
 	PTCheck good, "four different callouts for lost balls before one comes back, and never the same twice in a row"
 End Sub
-Sub PTMids               'one callout in the second half of every mode, without saying it: 60 games of nine modes
+Sub PTMids               'one callout in the second half of every mode, without saying it: 60 games of six modes
 	Dim g, m, k, steps, at, a, all_, good, spots(2) : good = True
 	For g = 1 To 60
 		SetPlayerState "mids_said", 0 : all_ = 0
-		For m = 0 To 8
-			ModeNow = m Mod 3 : steps = Array(TEAL_SHOTS, COMBOS_WANTED, COBALT_HITS)(ModeNow)
-			If m < 3 Then SetPlayerState "mid" & ModeNow, 0
-			SetPlayerState "tier" & ModeNow, Int(m / 3) : CalloutQueue = "" : at = 0
+		For m = 0 To 5
+			ModeNow = m Mod 2 : steps = Array(TEAL_SHOTS, COMBOS_WANTED)(ModeNow)
+			If m < 2 Then SetPlayerState "mid" & ModeNow, 0
+			SetPlayerState "tier" & ModeNow, Int(m / 2) : CalloutQueue = "" : at = 0
 			For k = 1 To steps - 1
 				If ModeNow = 0 Then SetPlayerState "prog0", Array(0, 1, 3, 19)(k) Else SetPlayerState "prog" & ModeNow, k
 				MidMode : If at = 0 And CalloutQueue <> "" Then at = k
 			Next
 			a = Split(CalloutQueue, ";")
-			If UBound(a) <> 1 Or at * 2 < steps Then good = False Else all_ = all_ + 2 ^ (-CLng(Split(a(0), "|")(1)) - 1)
+			If UBound(a) <> 1 Or at * 2 < steps Then
+				good = False
+			Else
+				k = -CLng(Split(a(0), "|")(1)) - 1 : If HasBit(all_, k) Then good = False
+				all_ = all_ Or CLng(2 ^ k)
+			End If
 			If ModeNow = 0 And at > 0 Then spots(at - 1) = spots(at - 1) + 1
 			SetPlayerState "prog" & ModeNow, 0
 		Next
-		If all_ <> 511 Then good = False
 	Next
 	For m = 0 To 2 : SetPlayerState "tier" & m, 0 : SetPlayerState "mid" & m, 0 : Next
 	ModeNow = -1 : CalloutQueue = ""
-	PTCheck good And spots(0) = 0 And spots(1) > 40 And spots(2) > 40, "one callout in the second half of each of nine modes, all different; in teal after shot 2 " & spots(1) & " times, after shot 3 " & spots(2) & " times"
+	PTCheck good And spots(0) = 0 And spots(1) > 40 And spots(2) > 40, "one callout in the second half of each of six modes, all different; in teal after shot 2 " & spots(1) & " times, after shot 3 " & spots(2) & " times"
 End Sub
 Sub PTGem : SetPlayerState "cart0", 0 : SetPlayerState "gem_n0", 1 : SetPlayerState "gem_color0", 0 : GemsShow : GemShot 0 : End Sub
 Sub PT
@@ -114,14 +118,14 @@ Sub PT
 		Case "story1"
 			PTCheck PTsaid = "VO_Story1 ", "the first piece of the story, at " & CRYSTAL_GEMS & " gems: " & PTsaid
 			PTCheck PTfirst >= 1000 And PTfirst < 1400, "the spires start to flash a second after the callout does: " & PTfirst & " ms"
-			PTCheck InStr(PTspires, "000") > 0 And InStr(PTspires, "111") > 0 And SpiresFlash = 0 And SpireL_T.State = 1 And SpireC_T.State = 1 And SpireR_T.State = 1, "with it all three spires flash together, and then stay lit again: " & PTspires
+			PTCheck InStr(PTspires, "000") > 0 And InStr(PTspires, "111") > 0 And SpiresFlash = 0 And SpireL_T.State = 1 And SpireC_T.State = 0 And SpireR_T.State = 1, "with it all three spires flash together, and then the outer two stay lit, and the center one waits for its charge: " & PTspires
 			SetPlayerState "qual", 0 : SetPlayerState "mode_ready", 0 : ModeShot 0 : PTTo "story2a", 2000
 		Case "story2a"
 			PTCheck PTsaid = "", "nothing at the first white arrow: " & PTsaid
 			ModeShot 2 : PTTo "story2", 7000
 		Case "story2"
 			PTCheck PTsaid = "VO_Story2 ", "the second at the second white arrow: " & PTsaid
-			SetPlayerState "lamp", 1 : ModeShot 3 : ModeShot 1 : PTTo "crystal", 5000
+			SetPlayerState "lamp", 1 : ModeShot 3 : ModeStart NextCrystal : PTTo "crystal", 5000
 		Case "crystal"
 			PTCheck PTsaid = "VO_CrystalStart1 " And ModeNow = 0, "the first crystal mode: " & PTsaid
 			CalloutQueue = "" : Callout "VO_MidMode", -1, 2300, 500 : ModeDone : PTTo "story3", 7000
@@ -135,16 +139,16 @@ Sub PT
 			PTn = CLng(GetPlayerState("lamp_lows")) : SetPlayerState "lamp", 0.301 : PTTo "story5", 7000
 		Case "story5"
 			PTCheck PTsaid = "VO_Story5 " And CLng(GetPlayerState("lamp_lows")) = PTn, "the fifth as the lantern gets low: " & PTsaid
-			SetPlayerState "lamp", 1 : ModeShot 3 : ModeShot 6 : PTTo "nostory", 4000
+			SetPlayerState "lamp", 1 : ModeShot 3 : ModeStart NextCrystal : PTTo "nostory", 4000
 		Case "nostory"
-			PTCheck PTsaid = "" And ModeNow = 2, "so not again when the second crystal starts: " & PTsaid
+			PTCheck PTsaid = "" And ModeNow = 1, "so not again when the second crystal starts: " & PTsaid
 			PTn = CLng(GetPlayerState("extra_balls")) : ModeDone : PTTo "story6", 12500
 		Case "story6"
 			PTCheck PTsaid = "VO_Story6 VO_ExtraBall1 " And CLng(GetPlayerState("extra_balls")) = PTn + 1, "the sixth as it is activated, and an extra ball: " & PTsaid
 			ManaHit 0 : ManaHit 1 : PTTo "whirl", 5000
 		Case "whirl"
 			PTCheck PTsaid = "VO_Whirlpool1 ", "the whirlpool, once: " & PTsaid
-			SetPlayerState "lamp", 1 : ModeShot 0 : ModeShot 2 : ModeShot 3 : ModeShot 5 : ModeDone : PTTo "story7", 7000
+			SetPlayerState "lamp", 1 : CrystalDone 2 : PTTo "story7", 7000
 		Case "story7"
 			PTCheck PTsaid = "VO_Story7 ", "the seventh with the third crystal: " & PTsaid
 			SetPlayerState "carts_filled", 7 : PTTo "wellready", 4500

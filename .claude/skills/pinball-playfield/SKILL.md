@@ -177,13 +177,13 @@ A ball weighs 80 g and arrives with 3 to 5 m/s, again and again. Plastic breaks 
 
 - **Nothing sticks out from a thin foot.** Hold a hood at both sides, or back it up with a solid block down to the board. Screws go on both sides of the place that is hit, not all behind it.
 - **Know how the layers run.** They come apart easily, at about half of the plastic's strength or less. Choose how it is printed first, and draw for that.
-- **Spine bolts** (from LotKO's subways): a column on the outside wall, 8.4 mm wide, with a long M3 screw through all layers and a heat-set insert at the other end. One at each corner and about every 25 mm.
-  The screw must go through the layers that are hit, down to below the floor. Use 30 or 35 mm where the part is low enough, 60 mm for a full subway.
+- **Spine bolts** (from LotKO's subways): a column on the outside wall, 8.4 mm wide, with a long M3 screw through all layers and a heat-set insert at the other end. Two to four around the place that is hit are enough for stage 1.
+  The screw must go through the layers that are hit, down to below the floor. It doesn't have to go all the way up: 30 or 35 mm is enough for a full subway. Keep the column 4 mm away from the wall, or no soldering iron or screwdriver fits.
 - **Long bolts through everything:** a part above the board and one below it can share their bolts. They clamp both prints and the board. The nut slides into a slot in the lower part, so one person can put it together from above.
-- **Walls** of 5 mm, 10 or more where the ball lands, a flat thick floor, and inside corners rounded by 4 mm or more. Feet of 10 mm with the screw's head sunk in.
+- **Walls** of 3 to 4 mm, about 8 where the ball lands, a flat floor, and inside corners rounded by 4 mm or more. Feet of 10 mm with the screw's head sunk in.
 - **Thicker is also stiffer,** and a stiff part gets a harder knock, so a bit thicker helps less than expected. Support helps more.
 - **No flat back that faces up the table:** a ball comes to rest on it. Slope it, so the ball rolls off.
-- Compare old and new with a rough calculation of the stress. Aim for less than 20 MPa for PETG. Then print one and let a ball hit it.
+- Compare old and new with a rough calculation of the stress. For a stage 1 part of PETG up to 30 MPa within the layers and 20 between them is fine. Far less than that is overbuilt. Then print one and let a ball hit it.
 
 ## Placing a real part
 

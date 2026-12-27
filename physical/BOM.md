@@ -68,9 +68,8 @@ Need is exactly what the drawing has, without spares.
 | `#6 washer` | Washer below the nuts of the rebound block | 2 | 0 | needed | | | |
 | `6-32 x 1-3/4 in screw` | Machine screw, pan head, for the rebound block | 2 | 0 | needed | | hardware store | |
 | `6-32 x 2-1/2 in screw` | Machine screw, pan head, for the mine: through entry, board and subway | 4 | 0 | needed | | hardware store | |
-| `M3 insert` | Heat-set insert, M3, for the mine | 12 | 0 | needed | | | Hole in the prints: 4.0 mm wide, 6 deep |
-| `M3 x 35 screw` | Socket head, front of the subway | 2 | 0 | needed | | | |
-| `M3 x 60 screw` | Socket head, 6 in the subway and 4 in the hood over the shaft | 10 | 0 | needed | | | Holds the layers together |
+| `M3 insert` | Heat-set insert, M3, for the mine | 6 | 0 | needed | | | Hole in the prints: 4.0 mm wide, 6 deep |
+| `M3 x 35 screw` | Socket head, 4 in the subway and 2 in the hood over the shaft. They hold the layers together | 6 | 0 | needed | | | |
 
 ## Kicking target, after stage 1
 

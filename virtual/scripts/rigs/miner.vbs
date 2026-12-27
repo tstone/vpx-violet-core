@@ -81,10 +81,11 @@ Sub PT
 		Case "hit"
 			PTCheck MinerLeft = 3 And PTDots = "1 0 0", "a real shot counts as one hit and lights one dot, left " & MinerLeft & ": " & PTDots
 			SetPlayerState "mode_ready", 0 : SetPlayerState "qual", 0 : SetPlayerState "gems_game", CRYSTAL_GEMS
-			ModeNow = 2 : ModeRunning = True : SetPlayerState "prog2", 3 : ModeShot 7 : ArrowsShow
-			PTCheck MinerLeft = 3 And PTDots = "0 0 0", "hits do not count during a crystal mode, left " & MinerLeft
-			SetPlayerState "prog2", 0 : ModeStop
-			ModeShot 7 : ModeShot 7 : PTTo "nearly", 300
+			RushOn = True : ModeShot 7 : ArrowsShow : PTCheck MinerLeft = 3 And PTDots = "0 0 0", "hits do not count during a gem rush, and the dots are dark, left " & MinerLeft : RushOn = False
+			ModeNow = 0 : ModeRunning = True : SetPlayerState "prog0", 3 : ModeShot 7 : ArrowsShow
+			PTCheck MinerLeft = 2 And PTDots = "1 1 0", "but they do during a crystal mode, left " & MinerLeft
+			SetPlayerState "prog0", 0 : ModeStop
+			ModeShot 7 : PTTo "nearly", 300
 		Case "nearly"
 			PTCheck InStr(PTLights, "7y2") > 0 And MinerLeft = 1 And Not MinerOn And PTDots = "1 1 1", "one more hit: the dots are full, the arrow flashes: " & PTLights
 			ShowMs = 2400 : PTsaid = "" : ModeShot 7 : PTi = GameTime : PTmost = 0 : PTTo "second", 200
@@ -98,8 +99,10 @@ Sub PT
 			PTCheck PTsaid = "VO_MinerBall1 ", "the start is announced: " & PTsaid
 			PTCheck PTLights = "0y1 1y1 2g1 3g1 4g1 5y1", "three yellow and three green arrows: " & PTLights
 			PTCheck ShootAgain.State = 2, "ball save is on"
-			PTCheck PTJackpot(0) = 2500000 And PTJackpot(5) = 2500000, "yellow pays 2.5 million, again and again: " & PTJackpot(1)
+			PTCheck PTJackpot(0) = 2500000 And PTJackpot(5) = 2500000, "yellow pays 2.5 million"
+			PTCheck PTLights = "1y1 2g1 3g1 4g1" And PTJackpot(0) = 0, "a jackpot that is made goes dark and pays no more: " & PTLights
 			PTCheck PTJackpot(2) = 5000000 And PTJackpot(3) = 5000000 And PTJackpot(4) = 5000000, "green pays 5 million"
+			PTCheck PTLights = "1y1" And PTJackpot(1) = 2500000 And PTLights = "0y1 1y1 2g1 3g1 4g1 5y1", "with all six made, they light again: " & PTLights
 			PTCheck ModeReady, "the shots count towards a crystal mode at the same time"
 			PTsaid = "" : PTDrain PTa : PTTo "saved", 900
 		Case "saved"
@@ -114,6 +117,8 @@ Sub PT
 		Case "hoist"
 			PTCheck InStr(PTsaid, "VO_Jackpot") > 0, "jackpots are announced: " & PTsaid
 			PTCheck ShootAgain.State = 0, "ball save is over"
+			For Each what In Array(0, 2, 3, 4, 5) : PTJackpot what : Next
+			PTCheck PTLights = "" And PTJackpot(2) = 0 And PTJackpot(0) = 0 And MinerOn, "after the second round they stay dark, and the multiball goes on: " & PTLights
 			PTin = -1 : PTMove PTa, 325, 850, -12, -30 : PTTo "hoist2", 350
 		Case "hoist2" : PTMove PTb2, 325, 850, -12, -30 : PTTo "hoist3", 100
 		Case "hoist3"                   'both leave the hoist, and then wait where they cannot drain
@@ -142,10 +147,15 @@ Sub PT
 			ModeStop : PTpath = "" : For n = 1 To 5 : ModeShot 7 : PTpath = PTpath & ", " & PTDots : Next
 			PTCheck PTpath = ", 0.64 0 0, 1 0.28 0, 1 0.82 0, 1 1 0.46, 1 1 1", "with six hits the dots fill up slower" & PTpath
 			PTCheck MinerLeft = 1 And Not MinerOn, "five hits are not enough for the second one"
-			ModeShot 7 : PTCheck MinerOn, "the sixth starts it" : PTi = GameTime : PTTo "again", 3000
+			ModeNow = 0 : ModeRunning = True : SetPlayerState "prog0", 1 : ArrowsShow : PTCheck InStr(PTLights, "7y2") > 0, "in a crystal mode the captive ball's insert flashes too: " & PTLights
+			ModeShot 7 : PTCheck MinerOn And ModeNow = 0 And ModeRunning, "the sixth starts it, in the middle of a crystal mode, which goes on" : PTi = GameTime : PTTo "again", 3000
 		Case "again"
 			If n < 3 And GameTime < PTi + 15000 Then Exit Sub
-			PTCheck n = 3, "three balls again" : PTTo "tilt", 500
+			PTCheck n = 3, "three balls again"
+			PTCheck PTLights = "0y1 1cpy1 2g1 3g1 4cpg1 5cpy1", "with all six jackpots lit, and the shots of the mode take turns with them: " & PTLights
+			PTCheck PTJackpot(4) = 5000000 + PTS_MODE And HasBit(Progress(0), 4) And PTLights = "0y1 1cpy1 2g1 3g1 5cpy1", "one shot pays for both: " & PTLights
+			PTCheck PTJackpot(1) = 2500000 + PTS_MODE And PTJackpot(5) = 2500000 + PTS_MODE + ModeBonus(0) And ModeNow = -1 And Tier(0) = 1 And MinerOn, "the mode can be finished in the multiball, which goes on"
+			PTTo "tilt", 500
 		Case "tilt"
 			If Not glf_gameTilted Then
 				If GameTime > PTpts Then PTpts = GameTime + 600 : Glf_KeyDown LeftTiltKey

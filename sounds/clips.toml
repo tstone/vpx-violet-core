@@ -11,6 +11,7 @@
 #   even     brings the quiet parts up to the loud ones: 0 = not at all, 1 = completely flat (default 0)
 #   gain     louder or quieter than the other clips, in dB: -6 = half (default 0)
 #   fade     fade-out in seconds (default 0.05)
+#   pitch    [semitones, ...] one for each cut: higher (4) or lower (-3) than the recording (default 0)
 #
 # All clips come out about equally loud. How loud each one plays is set in the table script.
 
@@ -63,7 +64,8 @@ tail = 1.2
 [[clips]]
 name = "SFX_Gem"
 raw = "koiroylers-sparkle-355937.mp3"
-cuts = [[0.0, 1.6]]
+cuts = [[0.0, 1.6], [0.0, 1.6], [0.0, 1.6]]
+pitch = [4, 0, -3]           # one for each gem color: teal, purple, cobalt. Together a minor chord, like the music
 fade = 0.3
 
 [[clips]]

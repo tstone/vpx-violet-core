@@ -25,6 +25,15 @@ def cave(file, rate, tail=None):
         x = x * np.exp(-6.9 * np.arange(len(x)) / rate / tail)[:, None]
     return x / np.sqrt((x ** 2).sum(0))
 
+def pitched(x, semitones):
+    """Higher (and shorter) or lower (and longer), like a tape that runs faster or slower."""
+    f = np.fft.rfft(x, axis=0)
+    n = round(len(x) / 2 ** (semitones / 12))
+    new = np.zeros((n // 2 + 1, x.shape[1]), complex)
+    k = min(len(f), len(new))
+    new[:k] = f[:k]
+    return np.fft.irfft(new, n, axis=0) * n / len(x)
+
 def convolve(x, ir):
     n = len(x) + len(ir) - 1
     return np.fft.irfft(np.fft.rfft(x, n, axis=0) * np.fft.rfft(ir, n, axis=0), n, axis=0)
@@ -50,8 +59,10 @@ def make(raw, recipe, out):
     made, count = {}, {}
     for c in plan["clips"]:
         audio, rate = sf.read(raw / c["raw"], always_2d=True)
-        for start, end in c["cuts"]:
+        for (start, end), semitones in zip(c["cuts"], c.get("pitch", [0] * len(c["cuts"])), strict=True):
             x = audio[int(start * rate):int(end * rate)]
+            if semitones:
+                x = pitched(x, semitones)
             level = np.abs(x).max(1)
             x = x[max(0, int(np.argmax(level > level.max() * db(-30))) - int(.004 * rate)):].copy()
             for n, shape in (int(.002 * rate), slice(None)), (int(c.get("fade", .05) * rate), slice(None, None, -1)):

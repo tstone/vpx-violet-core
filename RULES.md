@@ -8,10 +8,11 @@ Parts marked **planned** are not in the table yet.
 ## The goal
 
 Collect gems and fill the three mine carts, one for each gem color. Ship full carts out of the mine for rewards.
-Once you have collected 6 gems, light and activate the three crystals, left to right: each one you activate makes the playfield multiplier 1X bigger for the rest of the game.
+Activate the three crystals: each one makes the playfield multiplier 1X bigger for the rest of the game. The center one has its own mode, **Resonance**.
+The outer two can be lit once you have collected 6 gems.
 Fill every cart and activate two crystals, and the Mana Well is ready for the finale: the **Mother Lode**. Whether you start it, and when, is up to you.
 
-**Planned:** a real mode for each crystal (the ones in the table now stand in for them), and an energy multiball from the High Voltage target.
+**Planned:** real modes for the left and the right crystal (the ones in the table now stand in for them), and an energy multiball from the High Voltage target.
 
 ## What the colors mean
 
@@ -19,16 +20,16 @@ Fill every cart and activate two crystals, and the Mana Well is ready for the fi
 |---|---|
 | **Lit** | Shoot here. What you have hit goes dark |
 | Red | Always bad: TOO DARK |
-| White arrows | Arrows to shoot for, to light a crystal |
+| White arrows | Arrows to shoot for, to light the left or the right crystal |
 | White circle and light | Your ball: Shoot Again and ball save. The light in the plunger lane blinks while a ball waits there, and fast after a ball save |
 | Warm white diamonds | In the outlanes: an outlane save is lit |
 | Cyan, flashing fast | The skill shots of a new ball |
-| Blue turning pink | The crystals: flashing arrows start one, lit arrows are its shots. 2X to 4X, the playfield multiplier |
+| Blue turning pink | The crystals: the center crystal's insert flashing starts a mode, lit arrows are its shots. 2X to 4X, the playfield multiplier |
 | The four bolts of the Mana Well, pulsing, and light trickling down the crack into the well | The Mother Lode is ready |
 | All three gem colors, flashing fast | The target under the center crystal: the Mother Lode starts here. In it: every shot that holds gems |
-| Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: a full cart waits there. In a cart run: its shot |
+| Teal, purple, cobalt | Gems and their carts. A gem insert behind a large arrow: a gem to collect. The hoist flashing in a cart's color: that full cart goes next. In a cart run: its shot |
 | Yellow and green arrows | The miner: hits on the captive ball, and the jackpots of the miner's multiball |
-| Orange gold | The lantern: how full it is, the arrows that flash when it needs light, and the flames under the spinners, which flash as they charge it |
+| Orange gold | The lantern: how full it is, the two spinner lanes when it is empty or the center crystal needs more light, and the flames under the spinners, which flash as they charge it |
 | Green | What brings gems: D-I-G. The left ramp flashing green: a switchback is on |
 
 An arrow that means more than one thing takes turns between the colors.
@@ -41,10 +42,31 @@ An arrow that means more than one thing takes turns between the colors.
   and game. A hit while a longer ball save is running does not use one up.
 - **Shoot Again lit steadily:** you have an extra ball.
 - **Extra balls:** one for the first cart you ship, and one for the second crystal you finish. Each comes once per game.
+- **The center crystal saves too:** when it lets go of the only ball in play, that ball is saved for 5 seconds, plus a hidden second.
 - **Outlane saves:** a lit diamond in an outlane saves the next ball that goes down that outlane, and then goes dark. It stays lit
-  from ball to ball until it is used, and a ball save that is on anyway goes first. The right one is lit by lighting all four
-  bolts of the Mana Well. The left one is lit by 3 hits on the striker. They count from ball to ball.
+  from ball to ball until it is used, and a ball save that is on anyway goes first. Each one takes a bit more every time you light it:
+
+  | | How to light it | 1st time | 2nd | 3rd | After that |
+  |---|---|---|---|---|---|
+  | Left | hits on the striker | 3 | 4 | 5 | one more each time |
+  | Right | all four bolts of the Mana Well | once | twice | 3 times | 3 times |
+
+  What you have carries over from ball to ball. Hits don't count while that save is lit.
 - **Tilt:** two warnings per ball, the next one tilts. A tilt loses the end-of-ball bonus.
+
+## What can run at the same time
+
+Gems, D-I-G, the lantern and the switchback go on through everything except a cart run and the Mother Lode.
+
+| While this runs | you can start |
+|---|---|
+| A crystal mode (left or right) | the miner's multiball, and then you play both |
+| A cart run | nothing |
+| A multiball: the miner's, the gem rush or Resonance | nothing |
+| The Mother Lode | nothing |
+| Nothing, but the lantern is empty | the miner's multiball, and the Mother Lode if it is ready |
+
+What has to wait is not lost: a full cart, a crystal mode that is ready and a charged center crystal are still there when the other thing is over.
 
 ## Skill shots
 
@@ -65,59 +87,75 @@ A new ball drops out of the helix right onto the upper flipper. Its three shots 
 
 **Start a mode**
 
-The crystals stay dark until you have collected 6 gems in the game. Then they go in a fixed order,
-left to right: you always start the left one first, then the center one, then the right one.
+This is about the modes of the left and the right crystal. The center one has its own rules, see [Resonance](#resonance), but it is where all of them start.
+
+Nothing about them is lit until you have collected 6 gems in the game. Then you always start the left one first, and the right one after it.
 
 1. Five large arrows are lit white: left orbit, left ramp, upper loop, right orbit and right lane. The hoist is not one of them.
    Hit any three different ones; each goes out when you hit it.
-2. The white arrows go off and the start of the next crystal flashes blue and pink. Shoot it:
+2. The white arrows go off, and the center crystal is ready to start the mode: light climbs it over and over, its insert flashes blue and pink, and the crystal
+   that is next swells with it. Hit the target under the center crystal.
 
-| Shot | Starts |
+| Next | Skill |
 |---|---|
-| Hoist (the mine head shaft) | the left crystal: flow |
-| The target under it, at the end of its lane | the center crystal: aim |
-| Right lane (into the helix) | the right crystal: combos |
+| Left crystal | flow |
+| Right crystal | combos |
 
-- Every crystal has one mode. A crystal that is done does not flash.
-- The score display does not explain any of this. The arrows and the spires show where you are.
+- Each of the two has one mode. A crystal that is done does not start again.
+- While a mode is ready to start, the center crystal is there for that only: hits don't charge it for Resonance, and Resonance can't start. It keeps the charge it has.
+- The score display does not explain any of this. The arrows and the crystals show where you are.
 - White arrows you have hit, and a start that is ready, carry over to your next ball.
-- White arrows count during a gem rush too. A start they make ready flashes when the rush is over.
-- When the lantern is empty, or a cart run or a multiball is on, the starts don't flash and nothing starts.
+- White arrows count during a gem rush too. A start they make ready lights up when the rush is over.
+- When the lantern is empty, or a cart run or a multiball is on, the start is not lit and nothing starts.
 
 **During a mode**
 
-A mode starts with a light show of about 2 seconds. The hoist holds the ball until it is over, the center crystal keeps it (see below); in the
-helix the ball goes on, so your first combo gets 2 extra seconds.
+Two pins come up and hold the ball under the center crystal, and the lantern waits. All light runs into that crystal, in blue, and from there over to the crystal of the
+mode, in pink. When the light show is over and the miner has finished talking, the ball comes out. It is saved for 5 seconds, plus a hidden second.
 
 The next X insert flashes (the one this crystal will light), and its spire goes dark and fills up again as you make progress. There is no time limit.
-The mode runs until you finish it or lose the ball. Losing the ball keeps your progress: light the starts
-again, shoot the same crystal, and you go on where you were. You can also do another crystal first.
+The mode runs until you finish it or lose the ball. Losing the ball keeps your progress: get the start ready
+again, shoot the same crystal, and you go on where you were.
 
 | Crystal | Skill | Mode | Each shot | Finished |
 |---|---|---|---|---|
 | **Left** | flow | Left orbit, hoist, right orbit and right lane are lit. Make each one once, in any order | 3,000,000 | 35,000,000 |
-| **Center** | aim | Two pins come up and hold the ball in front of the target, and you get another one. Shoot it at the held ball to knock that into the target, 3 times | 3,000,000 | 50,000,000 |
 | **Right** | combos | Make 3 combos. After a flowing shot you have 7 seconds for the next one | 3,000,000 for the second shot in a row, 6,000,000 for the third, 9,000,000 for the fourth and so on | 60,000,000 |
-
-The held ball of the center crystal:
-
-- The ball you play it with is saved for 10 seconds, plus a hidden 2 seconds.
-- The third hit activates the crystal and lets the held ball go: both balls are in play.
-- If you lose the ball in play, the held one is let go and you play on with it. The mode goes on, but now you hit the target with the ball itself.
-- When a ball ends the mode, the hits you made stay. The next time you start it, a ball is held again.
-- While two balls are out, no cart run or other multiball starts, no other crystal, and the captive ball doesn't count.
 
 These modes stand in until the real ones are designed.
 
 **Playfield multiplier.** Every crystal you finish adds 1X to everything you score for the rest of the game, the bonus included.
 The second crystal you finish also gives an extra ball.
 The 2X to 4X inserts on the plank above the flippers show it, and they are the crystals' progress too: a crystal is printed behind
-each. The left crystal lights 2X, the center one 3X and the right one 4X. While a crystal
+each. The first crystal you activate lights 2X, the second one 3X and the third one 4X, whichever they are. While a crystal
 mode runs, the X it will light flashes.
 
 The flowing shots of the combo mode are the left orbit, left ramp, upper loop, right orbit and right lane.
-Its arrows flash while the 7 seconds run, and faster at the end. The shot that starts the mode counts as the first one, the same
+Its arrows flash while the 7 seconds run, and faster at the end. The start counts as the first one, and its 7 seconds begin when the ball comes out. The same
 shot twice in a row counts as a combo, and the third shot in a row is the second combo.
+
+## Resonance
+
+The mode of the center crystal. You play it beside the gems: they stay lit, and you can go on collecting them. It needs no white arrows and no 6 gems.
+
+1. **Charge the crystal:** hit the target under it, at the end of its lane, 3 times. The crystal fills up with every hit, and keeps its charge from ball to ball.
+   Next time it takes 4 hits, then 5, and so on.
+2. **Start it:** with the lantern at 50% or more, a charged crystal pulses, and its insert flashes blue and pink. Hit the target once more. Two pins
+   come up and hold that ball, and you get another one, which is saved for 10 seconds, plus a hidden 2 seconds.
+3. **Play it:** shoot the new ball at the held one. Every second hit is a jackpot:
+
+| Jackpot | 1st | 2nd | 3rd | 4th | 5th |
+|---|---|---|---|---|---|
+| Hits | 2 | 4 | 6 | 8 | 10 |
+| Points | 3,000,000 | 6,000,000 | 9,000,000 | 12,000,000 | 30,000,000 |
+
+- **It needs light.** Below 50% the crystal goes dim, hits don't count, and the arrows at the two spinner lanes flash amber. Charge the lantern, and it goes on.
+- **A better lantern:** every jackpot makes a full lantern last 15 seconds longer for the rest of the game, from 90 up to 165 seconds.
+- **The crystal is activated** by your second jackpot of the game, also if you made the two in different tries.
+- **The end:** the fifth jackpot lets the held ball go, and you play on with both. If you lose the ball in play before that, the held one is let go,
+  it is saved for 5 seconds, you go on with it, and Resonance is over. The next time starts again at the first jackpot.
+- It doesn't start, and hits don't charge it, during a cart run or a multiball. During a mode of another crystal hits do charge it, but it waits.
+- While two balls are out, no cart run, crystal mode or other multiball starts, and the captive ball doesn't count.
 
 ## Miner's multiball
 
@@ -125,16 +163,20 @@ Hit the captive ball to start a multiball with three balls: **4 hits** the first
 
 - Three yellow dots behind the captive ball's gem insert show how far you are. The first time, every hit lights one. Later they need more hits, so each
   hit fills them a bit more. When all three are full, the arrow flashes: one more hit.
-- Hits don't count while a crystal mode, a multiball or a cart run is on, and the dots are dark. The hits you have carry over to your next ball.
+- Hits count during a crystal mode too. They don't during a multiball or a cart run, or while the Mana Well is awake, and the dots are dark. The hits you have carry over to your next ball.
 - The other two balls come by themselves. All balls are saved for 10 seconds, plus a hidden 2 seconds.
 - It ends when only one ball is left, and that ball plays on.
 
-All six large arrows are jackpots, as often as you make them:
+All six large arrows are jackpots. Each one pays once and goes dark:
 
 | Arrow | Shots | Jackpot |
 |---|---|---|
 | Green | the three with the miner's gear: left ramp, upper loop, right orbit | 5,000,000 |
 | Yellow | left orbit, hoist, right lane | 2,500,000 |
+
+Make all six and they light once more. After that second round there are no more jackpots until the next miner's multiball.
+
+**With a crystal mode:** a mode that is running goes on in the multiball. Its shots and the jackpots take turns on the arrows, and one shot pays for both.
 
 No crystal mode starts during the multiball. The shots still count towards one, although the white arrows make way for the jackpots,
 and its start lights up once the multiball is over.
@@ -150,13 +192,15 @@ The fuller it is, the sooner new gems come.
 |---|---|
 | Start of the game | 70%: a new gem every 8 switch hits |
 | Full | a new gem every 5 switch hits |
-| From full to empty | 90 seconds of play |
+| From full to empty | 90 seconds of play, and 15 more for every jackpot of Resonance, up to 165 |
 | One turn of a spinner | +2% |
 | Below 25% | the flame flickers |
-| Empty | **TOO DARK** flashes red: no new gems at all, and no mode can start |
-| Back to 10% | gems and modes come back, and if no gem is lit, one is there at once |
+| Empty | **TOO DARK** flashes red: no new gems at all, and no crystal mode, Resonance or cart run can start |
+| Every 8 seconds it stays empty | one gem on the playfield fades away, until only one is left |
+| Back to 10% | new gems, modes and cart runs come back, and if no gem is lit, one is there at once |
 
-- It does not burn at the plunger, or while the hoist or the center spire holds the ball.
+- It does not burn at the plunger, or while the hoist or the center crystal holds the only ball.
+- A gem that fades dims and flickers for its last 2.5 seconds. You can still collect it, and light saves it. Gems don't fade during a cart run or a gem rush.
 - When it is empty, the arrows at the two spinner lanes flash amber. A mode, cart run or gem rush that is running goes on.
 
 ## Gems
@@ -176,11 +220,12 @@ to collect it. Those inserts also light when a crystal's mode or a cart run want
 - Every few switch hits: slings, targets, lanes and shots. A spinner counts once each time the ball goes through its lane. How
   many hits depends on the lantern, see above.
 - There is always one: when you collect the last gem, a new one lights at once.
+- Not in the color of a full cart, see below. With all three carts full, no gems come until you ship one.
 - Not while the lantern is empty.
 
 A new gem goes to a random spot that has none. Each spot holds one gem; when every spot has one, the playfield is full and no
 more come until you collect some. A new gem flashes twice before it stays lit.
-Gems stay until you collect them, also on your next ball.
+Gems stay until you collect them or their cart is full, also on your next ball. Only a lantern that stays empty takes them away. Each color has its own sound.
 Your first gem of the game and your second each make the mine carts flash in their color.
 
 **Gem combo:** collect 3 gems within 8 seconds for 3,000,000. Then it counts from nothing again.
@@ -188,11 +233,12 @@ Your first gem of the game and your second each make the mine carts flash in the
 ## Mine carts
 
 The three carts above the flippers hold teal, purple and cobalt gems, 6 each, shown as a pyramid of 3, 2 and 1.
-Every gem you collect goes into the cart of its color and pays 1,000,000. A gem for a full cart pays a third.
+Every gem you collect goes into the cart of its color and pays 1,000,000.
 
-**A full cart** flashes fast. The hoist (the mine head) flashes in its color: shoot it to start the
-cart's **run**. With more than one full cart, the one that filled first goes first. The hoist waits while a multiball runs.
-If the left crystal is ready as well, the hoist flashes for both, and the crystal goes first: the next shot at the hoist starts the run.
+**A full cart** flashes fast, and all other gems of its color go away: ship the cart, and that color comes back. The hoist (the mine head) flashes in its color: shoot it to start the
+cart's **run**. The hoist is for carts only, and they leave like a train:
+with more than one full cart, the one that filled first goes first, and the hoist shows its color. If you lose the ball in its run, it is still first in line. The hoist waits while a crystal mode or
+a multiball runs, and while the lantern is empty.
 
 ## Cart run
 
@@ -218,8 +264,7 @@ cart has to make it up and out of the mine:
 
 ## Gem rush
 
-A multiball with two balls, won with a cart run. Everything comes back as it was before the run: your gems, and a crystal mode
-that was running. Three new gems light to start it.
+A multiball with two balls, won with a cart run. Your gems come back as they were before the run. Three new gems light to start it.
 
 - Every gem pays 2,000,000 instead of 1,000,000, and still goes into its cart.
 - The crystal in the mine cart at the back left flashes while it lasts.
@@ -227,7 +272,7 @@ that was running. Three new gems light to start it.
 
 ## Mana Well
 
-Four targets, one bolt each. Every hit makes the magnet throw the ball around, but never straight down between the flippers. With all four bolts lit, the throw is bigger, the mine lamps flash, and the right outlane save is lit. Then the bolts start again.
+Four targets, one bolt each. Every hit makes the magnet throw the ball around, but never straight down between the flippers. With all four bolts lit, the throw is bigger, the mine lamps flash, and it counts towards the right outlane save. Then the bolts start again.
 
 The swirl in the well glows brighter as your lantern burns down, and with every crystal you activate.
 
@@ -318,7 +363,7 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Shots, and each wheel of a loaded ore cart | 500,000 |
 | D-I-G completed | 1,000,000 |
 | Rubber behind D-I-G, while the bank is down | 1,000,000 |
-| Gem | 1,000,000, a third for a full cart |
+| Gem | 1,000,000 |
 | Shot of a cart run | 5,000,000 |
 | Shipping a cart (its last run shot) | 20,000,000 |
 | Gem in a gem rush | 2,000,000 |
@@ -326,7 +371,8 @@ After a tilt there is no bonus, and the next ball comes up right away.
 | Switchback, ramps 2 to 5 | 1,000,000, 2,000,000, 3,000,000, 5,000,000, and 5,000,000 for every one after that |
 | Skill shot | 5,000,000, and 10,000,000 for the upper loop |
 | Shot of a crystal mode | 3,000,000 and up, see above |
-| Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green |
+| Jackpots of Resonance | 3,000,000, 6,000,000, 9,000,000, 12,000,000 and 30,000,000 |
+| Jackpot of the miner's multiball | 2,500,000 yellow, 5,000,000 green, each up to twice in one multiball |
 | Gem of the Mother Lode | 5,000,000, with 2 to 4 at every shot |
 | Ball left after the Mother Lode | 50,000,000 |
 

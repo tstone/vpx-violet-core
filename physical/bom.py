@@ -46,7 +46,7 @@ def count(items, space, spec):
     block = 2 * sum(1 for i in items if i.part == "blocks/rebound-block")  # its two screws, each with a nut and washer
     small["6-32 x 1-3/4 in screw"], small["6-32 nut"], small["#6 washer"] = block, small["6-32 nut"] + block, block
     mine = sum(1 for i in items if i.part == "mechs/mine-shaft")  # four long bolts through entry, board and subway, and the screws that hold the layers of the prints together
-    small["6-32 x 2-1/2 in screw"], small["M3 x 60 screw"], small["M3 x 35 screw"], small["M3 insert"] = 4 * mine, 10 * mine, 2 * mine, 12 * mine
+    small["6-32 x 2-1/2 in screw"], small["M3 x 35 screw"], small["M3 insert"] = 4 * mine, 6 * mine, 6 * mine
     small["6-32 nut"] += 4 * mine
     small["#6 x 5/8 in wood screw"] = long
     small["wood screw, other mechs"] = screws["SCREWS_BELOW"] + screws["SCREWS_TOP"] - long

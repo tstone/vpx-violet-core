@@ -9,14 +9,14 @@ name = "Scoop"
 part = "mechs/PBL-100-0033-00" # its open side is where the ball comes from
 
 [[part]]
-name = "Entry hood" # printed upside down. A curved canopy that the ball hits, and both side walls of the lane, in one block. Four long 6-32 bolts clamp it, the board and the chute together
+name = "Entry hood" # printed upside down. A curved canopy that the ball hits, and both side walls of the lane, in one block, hollow behind the canopy. Four long 6-32 bolts clamp it, the board and the chute together
 file = "entry-hood.sc"
 
 [[part]]
-name = "Entry chute" # printed, open side up. Six M3 x 60 screws and two M3 x 35 from below, in heat-set inserts, hold its layers together. The nuts of the long bolts slide into its lugs
+name = "Entry chute" # printed, open side up. Four M3 x 35 screws from below, in heat-set inserts, hold the layers together where the ball lands. The nuts of the long bolts slide into its lugs
 file = "entry-chute.sc"
 
 [[part]]
-name = "Turn hood" # printed. In the direction of the wireform. Four M3 x 60 screws from above, in inserts at its foot, hold its layers together
+name = "Turn hood" # printed. In the direction of the wireform. Two M3 x 35 screws from above, in inserts at its foot, hold its layers together
 file = "turn-hood.sc"
 turn = -35.4

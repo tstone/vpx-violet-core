@@ -1,6 +1,8 @@
-' Lets the lantern burn down to nothing, and charges it again with both spinners: score bonus, TOO DARK, general illumination, modes.
+' Lets the lantern burn down to nothing, and charges it again with both spinners: score bonus, TOO DARK, general illumination, modes, and the gems that fade away
+' while it is dark.
 Dim PTstate, PTt, PTbad, PTb, PTpts, PTfrom, PTlamp, PTflameL, PTflameR
 PTflameL = False : PTflameR = False
+Dim PTdim, PTfade : PTdim = 1 : PTfade = -1
 PTstate = "lane" : PTt = 0 : PTbad = 0
 Sub PTCheck(ok, what)
 	If ok Then Debug.Print "PT ok " & what Else PTbad = PTbad + 1 : Debug.Print "PT FAIL " & what
@@ -23,6 +25,7 @@ Sub PT
 	If PTstate = "done" Then Exit Sub
 	If LampSpinL.State > 0 Then PTflameL = True
 	If LampSpinR.State > 0 Then PTflameR = True
+	If PTstate = "fade" And GemFading >= 0 Then If GemSpotLight(GemFading).State < PTdim Then PTdim = GemSpotLight(GemFading).State
 	If GameTime > 110000 Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
 	If Not PTReady Then Exit Sub
 	If PTstate <> "lane" And PTstate <> "plunger" And PTstate <> "left" And PTstate <> "right" Then PTHold
@@ -49,7 +52,26 @@ Sub PT
 		Case "out"
 			PTCheck LampLevel = 0 And LampOut And LampDark.State = 2 And PTNear(GIWarm.State, GI_DARKEST) And PTNear(Spot1.State, SPOT_DARKEST) And LampGlass.State = 0, "empty: too dark, light " & GIWarm.State
 			PTCheck Not ModeMayStart And ShotLeftOrbit.State = 2 And ShotRightOrbit.State = 2, "no modes, both spinner arrows flash"
-			PTTo "panel", 8000
+			PTCheck Not HoistOpen, "and no cart run"
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			For Each i In Array(1, 3, 6) : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, 0 : Next
+			SetPlayerState "dark_ms", 0 : GemsShow : PTfrom = GameTime : PTdim = 1 : PTTo "fade", 5000
+		Case "fade"
+			If GemsLit = 3 And GemFading < 0 And GameTime < PTfrom + 9000 Then Exit Sub
+			If GemFading >= 0 And PTfade < 0 Then PTfade = GemFading : PTCheck GameTime - PTfrom > 5200 And GameTime - PTfrom < 5900, "after " & (GameTime - PTfrom) & " ms of dark a gem starts to fade"
+			If GemsLit = 3 And GameTime < PTfrom + 9000 Then Exit Sub
+			PTCheck GemsLit = 2 And GemN(PTfade) = 0 And GameTime - PTfrom > 7700 And GameTime - PTfrom < 8400 And PTdim < 0.25 And GemSpotLight(PTfade).State = 0, "and is gone after " & (GameTime - PTfrom) & " ms; it had dimmed to " & Round(PTdim, 2)
+			SetPlayerState "dark_ms", 7000 : PTTo "fade2", 200
+		Case "fade2"
+			PTCheck GemFading >= 0, "the next one fades" : PTfade = GemFading : SetPlayerState "lamp_out", 0 : PTSet 0.05 : PTTo "fade3", 200
+		Case "fade3"
+			PTCheck GemFading = -1 And GemsLit = 2 And GemSpotLight(PTfade).State = 1 And CLng(GetPlayerState("dark_ms")) = 0, "light brings it back: " & GemSpotLight(PTfade).State
+			PTSet 0 : SetPlayerState "lamp_out", 1 : SetPlayerState "dark_ms", 7900 : PTTo "fade4", 500
+		Case "fade4"
+			PTCheck GemsLit = 1, "another one goes" : SetPlayerState "dark_ms", 7900 : PTTo "fade5", 500
+		Case "fade5"
+			PTCheck GemsLit = 1 And GemFading = -1, "but the last one stays"
+			PTTo "panel", 500
 		Case "panel"
 			PTCheck Not PanelMessage.Visible, "the panel says nothing about it, the red insert does"
 			For i = 1 To 4 : LampCharge : Next : PTCheck LampOut, "four turns are not enough"

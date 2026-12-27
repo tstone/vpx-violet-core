@@ -59,7 +59,7 @@ Sub PT
 	If PTstate = "done" Then Exit Sub
 	If SfxCount <> PTsound Then
 		PTsound = SfxCount
-		If SfxName = "SFX_Gem1" Then PTsounds = PTsounds + 1
+		If Left(SfxName, 7) = "SFX_Gem" And SfxName <> "SFX_GemSet1" Then PTsounds = PTsounds + 1
 		If SfxName = "SFX_GemSet1" Then PTfills = PTfills + 1
 	End If
 	If GameTime > PTdead Then PTCheck False, "stuck at " & PTstate : PTstate = "end" : PTt = 0
@@ -141,6 +141,9 @@ Sub PT
 			GemOneAt = 0 : GemTwoAt = 0 : PTpts = GetPlayerState("score") : PTGem 0, 1     'no gem combo in the way
 			PTCheck CartGems(0) = 1 And GetPlayerState("score") = PTpts + PTS_GEM And PTNum("gems_ball") >= 1, "a teal gem goes into the teal cart and pays " & PTS_GEM
 			PTCheck GemsLit = 1, "and with none left, a new one is there at once"
+			PTGem 0, 1 : PTwas = SfxName : PTGem 2, 1 : PTwas = PTwas & " " & SfxName : PTGem 1, 1 : PTwas = PTwas & " " & SfxName
+			PTCheck PTwas = "SFX_Gem1 SFX_Gem3 SFX_Gem2", "every color has its own sparkle, teal, cobalt and purple: " & PTwas
+			SetPlayerState "cart0", 1 : SetPlayerState "cart1", 0 : SetPlayerState "cart2", 0
 			PTGem 1, 1 : PTGem 1, 1 : PTCheck CartGems(1) = 2, "two purple gems put two in the purple cart"
 			PTCheck PTCarts = "120", "the pyramids show it: " & PTCarts
 			SetPlayerState "gem_n7", 1 : SetPlayerState "gem_color7", 2 : GemsShow
@@ -154,12 +157,29 @@ Sub PT
 			PTCheck InStr(CalloutQueue, "VO_CartFull|-1|") > 0, "with the teal cart's callout: " & CalloutQueue
 			CalloutQueue = "" : MinerOn = True : PTFill 1 : MinerOn = False
 			PTCheck CartFull(1) And InStr(CalloutQueue, "VO_CartFull") = 0 And CLng(GetPlayerState("cart_call")) = 1, "a cart that fills in a multiball waits with its callout: " & CalloutQueue
-			OnMinerEnded Null
+			MusicLive = True : OnMinerEnded Null : SetPlayerState "lamp_out", 1 : CartCallDue
+			PTCheck InStr(CalloutQueue, "VO_CartFull") = 0, "nor while the lantern is out" : SetPlayerState "lamp_out", 0 : ModeRunning = True : CartCallDue
+			PTCheck InStr(CalloutQueue, "VO_CartFull") = 0, "nor during a crystal mode" : ModeRunning = False : CartCallDue
 			PTCheck InStr(CalloutQueue, "VO_CartFull|-1|") > 0 And CLng(GetPlayerState("cart_call")) = 0, "and the cart that goes next is called out when it is over: " & CalloutQueue
 			SetPlayerState "cart1", 0 : SetPlayerState "order1", 0 : CalloutQueue = "" : CartsShow
 			PTCheck ShotHoist.State = 2 And ShotHoist.BlinkInterval = 90 And ArrowOne(1) = GemColors(0), "the hoist flashes teal, fast"
-			GemOneAt = 0 : GemTwoAt = 0 : PTpts = GetPlayerState("score") : PTGem 0, 1     'no gem combo in the way
-			PTCheck CartGems(0) = 6 And GetPlayerState("score") = PTpts + PTS_GEM \ 3, "a teal gem for a full cart pays a third"
+			PTClear : SetPlayerState "cart0", 5 : SetPlayerState "gem_hits", -1000
+			For Each i In Array(0, 3, 6) : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, 0 : Next
+			For Each i In Array(4, 8) : SetPlayerState "gem_n" & i, 1 : SetPlayerState "gem_color" & i, 1 : Next
+			GemsShow : PTGem 0, 1
+			PTCheck CartFull(0) And GemN(0) + GemN(3) + GemN(6) = 0 And ShotCaptive.State = 0, "a full teal cart takes the other teal gems off the playfield: " & GemN(0) & GemN(3) & GemN(6) & " " & ShotCaptive.State
+			PTCheck GemN(4) = 1 And GemN(8) = 1 And GemsLit = 2, "and leaves the purple ones: " & GemsLit
+			n = 0 : For k = 1 To 200
+				For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+				GemsDeal 1 : For i = 0 To GEM_SPOTS - 1 : If GemN(i) = 1 Then seen(GemColor(i)) = seen(GemColor(i)) + 1
+				Next
+			Next
+			PTCheck seen(0) = 0 And seen(1) > 60 And seen(2) > 60, "new gems only come for carts that are not full: " & seen(0) & ", " & seen(1) & ", " & seen(2)
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			SetPlayerState "cart1", 6 : SetPlayerState "cart2", 6 : GemsDeal 3 : PTCheck GemsLit = 0, "none when all three carts are full"
+			SetPlayerState "cart2", 0 : GemsDeal 1 : PTCheck GemsLit = 1, "and again when one has shipped"
+			For i = 0 To GEM_SPOTS - 1 : SetPlayerState "gem_n" & i, 0 : Next
+			SetPlayerState "cart1", 0 : SetPlayerState "gem_n4", 1 : SetPlayerState "gem_color4", 1 : CalloutQueue = "" : GemsShow : CartsShow
 			MinerOn = True : ArrowsShow : GemShot 1
 			PTCheck Not RunOn And ShotHoist.State <> 2, "the hoist waits while a multiball runs" : MinerOn = False
 			SetPlayerState "ship0", 1 : SetPlayerState "gem_n3", 1 : SetPlayerState "gem_color3", 1 : SetPlayerState "gem_n6", 1 : SetPlayerState "gem_color6", 2 : GemsShow
@@ -187,7 +207,7 @@ Sub PT
 			CartShip 0 : PTCheck PTNum("extra_balls") = 1, "and only the first one"
 			SetPlayerState "ship0", 1 : SetPlayerState "ships", 1 : SetPlayerState "ships_ball", 1 : SetPlayerState "extra_balls", 0 : ShootAgainRest
 			PTFill 2 : PTFill 1 : PTCheck HoistCart = 2, "of two full carts, the one that filled first goes first"
-			ArrowsShow : PTCheck ArrowOne(1) = GemColors(1) And ArrowTwo(1) = GemColors(2) And PTCarts = "06f6f", "the hoist takes turns between their colors: " & PTCarts
+			ArrowsShow : PTCheck ArrowOne(1) = GemColors(2) And ArrowTwo(1) = GemColors(2) And PTCarts = "06f6f", "and the hoist flashes only in its color: " & PTCarts
 			ShipGlow = 0
 			SetPlayerState "tier0", 1 : BonusShow
 			PTCheck PlayfieldX = 2 And Bonus2X.State = 1 And Bonus3X.State = 0, "a crystal that is done makes the playfield 2X"
