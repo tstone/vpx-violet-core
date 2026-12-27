@@ -16,6 +16,7 @@ Sub PT
 	If PTs = 0 Then Exit Sub
 	If BallAtPlunger Then PTseen = True
 	If PTn > 0 And GameTime > PTlog Then PTlog = GameTime + 100 : PTp = PTp & " " & Round(PTb.X) & "," & Round(PTb.Y) & "," & Round(PTb.Z)
+	If GateWanted Then GateForget : Debug.Print "PT ball " & PTn & " hit the target of the diverter: its flag stays down here"
 	If LastShot <> "" Then PTx = PTx & " " & LastShot : LastShot = ""
 	If GameTime < PTt Then Exit Sub
 	If PTn > 0 Then

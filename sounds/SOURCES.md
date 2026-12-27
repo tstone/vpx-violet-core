@@ -12,6 +12,7 @@ To find one, search Pixabay for the number at the end of its name, or its title.
 | `floraphonic-rocks-and-gravel-slide-1-204994.mp3` | floraphonic | Amb_Slide |
 | `floraphonic-rocks-and-gravel-slide-2-204997.mp3` | floraphonic | SFX_Rockslide |
 | `floraphonic-rocks-and-gravel-slide-4-204995.mp3` | floraphonic | SFX_Rockslide |
+| `freesound_community-086133_wood-creak-single-v1-41402.mp3` | freesound_community | SFX_Creak |
 | `freesound_community-deep-metal-clang-87901.mp3` | freesound_community | not used yet |
 | `freesound_community-droplets-in-a-cave-6785.mp3` | freesound_community | Amb_Drip |
 | `freesound_community-electricity-sound-6066.mp3` | freesound_community | SFX_Zap |

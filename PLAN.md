@@ -145,6 +145,9 @@ What to watch:
 - **Clear ramp.** No switch: it ends in the right inlane, which has one. The ball drops about 28 mm there, close to the wire of that switch.
   Check with the first printed ramp that it doesn't bounce over the wire or bend it. If the rules ever need this ramp, use optos beside it, low
   enough to clear the plunger lane.
+- **Diverter in the clear ramp: first version, on trial in the virtual table.** A target in the face of the rebound block swings a flag in the ramp for 15 s, and the ball goes to the left flipper instead.
+  To revise after playing it: down, the flag is a straight board across the bend of the ramp, which no real game would do. It should follow the curve of the right wall from where the bend begins, so the ramp
+  looks and rolls the same as without it. For the real one: a coil that swings strongly and holds weakly for 15 s, and room for it below the shaft (a star post is about 19 mm away, the plunger lane is next to it).
 - **Plunger lane.** The ball is on a ramp there, so no switch in the board. A roll-under switch (`515-6556-03`) goes over the
   track, inside the timber gantry, and does what `SwServed` does in the table. Its model was made from a real one. Its two screws are 26.4 mm
   beside the middle of the lane, right where the left posts of the gantry are, so it sits on a shelf between them, 52 mm above the board.

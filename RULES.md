@@ -276,6 +276,11 @@ Four targets, one bolt each. Every hit makes the magnet throw the ball around, b
 
 The swirl in the well glows brighter as your lantern burns down, and with every crystal you activate.
 
+## The creaking boards
+
+The clear ramp around the Mana Well normally brings the ball to the right flipper. The violet target beside the start of that ramp swings a few boards across it for 15 seconds: now the ball
+leaves the ramp early and crosses to the left flipper. Hit the target again and the 15 seconds start over. The mine creaks when the boards move.
+
 ## The Mother Lode
 
 The finale. It ends your game with a bang, so it only starts when you want it to.

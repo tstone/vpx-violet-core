@@ -341,7 +341,7 @@ parts = [
 
 [ramps]
 parts = [
-  "Ramp003", "Ramp004", "Ramp005", "Ramp006", "Ramp007", "Ramp008", "Ramp009", "Ramp010", "Ramp013", "Ramp015", "Ramp017", "AnvilRampFlap",
+  "Ramp003", "Ramp004", "Ramp005", "Ramp006", "Ramp007", "Ramp008", "Ramp008_Gate", "Ramp008_Top", "Ramp009", "Ramp010", "Ramp013", "Ramp015", "Ramp017", "AnvilRampFlap",
 ]
 
 # blocks that the ball can hit: walls, sculpts and Violet Core's own mechs. Printed blocks in stage 1
@@ -357,6 +357,10 @@ parts = [
 [[missing]]
 name = "Center crystal, fork: two pins on one coil, no mech yet"
 at = "ForkRings"
+
+[[missing]]
+name = "Clear ramp, flag diverter: shaft with its coil below, no mech yet"
+at = "GateFlag_Iron"
 
 # --- only in the simulation, or not on the playfield itself ---
 
@@ -376,5 +380,7 @@ at = "ForkRings"
   "swTrough1", "swTrough2", "swTrough3", "Drain", "Primitive52",
 ]
 # the ball lock at the center crystal: on trial in the virtual table. A stand-up target goes behind CrystalTarget
+# the diverter in the clear ramp: on trial in the virtual table. The target is a plain 1 in stand-up in the face of the rebound block
+"diverter in the clear ramp and its target, no mech yet" = ["GateUp", "GateDown", "GateTarget"]
 "ball lock of the center crystal, no mech yet" = ["CrystalTarget", "Fork1", "Fork2"]
 "covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]

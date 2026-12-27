@@ -371,7 +371,7 @@ End Function
 Function OnBallStarted(args) : PowerOn : If LodeOver Then LodeRestore
 	 CoilsOff 0 : Served = False : MusicRest = False : NewBall
 End Function
-Function OnBallWillEnd(args) : LaunchForget : MusicLive = False : SkillOn = False : SkillFlash = 0 : LodeStop : SaveOver : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ForkForget : ModeStop : CalloutQueue = "" : BallEnd : End Function
+Function OnBallWillEnd(args) : LaunchForget : MusicLive = False : SkillOn = False : SkillFlash = 0 : LodeStop : SaveOver : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ForkForget : GateForget : ModeStop : CalloutQueue = "" : BallEnd : End Function
 Function OnGameEnded(args) : SpireLevel "C", 1 : PowerOn : If LodeOver Then LodeRestore
 	GemsMixed : ArrowsRest : AttractTimer.Enabled = True : CoilsOff 0 : GameMessageNext "GAME OVER"
 End Function
@@ -382,7 +382,7 @@ Sub LaunchForget                'GLF can still have an order to launch a saved o
 	Next
 End Sub
 Function OnTiltWarning(args) : GameMessage "WARNING" : End Function
-Function OnTilt(args) : CoilsOff 1 : SkillOn = False : SkillFlash = 0 : LodeStop : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ForkForget : ModeStop : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
+Function OnTilt(args) : CoilsOff 1 : GateForget : SkillOn = False : SkillFlash = 0 : LodeStop : LoopN = 0 : GemOneAt = 0 : GemTwoAt = 0 : RunStop : RushOn = False : MinerOn = False : ForkForget : ModeStop : ShootAgain.State = 0 : MessageQueue = "" : GameMessage "TILT" : End Function
 ' Ball save begins when a new ball drops out of the helix (SwServed), or at the first points if it got onto the playfield some other way.
 ' The ball that it sends back does not get another one.
 Dim Served
@@ -767,6 +767,63 @@ Sub LeftSlingShot_Timer
     LStep = LStep + 1
 End Sub
 
+
+'*****************************************
+'   The diverter in the clear ramp
+'*****************************************
+' The clear ramp around the Mana Well ends in the right inlane. A flag of boards stands in it (GateFlag_*), on a shaft. Down, it lies along the right wall,
+' and the ball rolls past. Up, it stands across the ramp, and the ball leaves through the opening in the left wall and crosses to the left flipper.
+' The target beside the ramp's mouth (GateTarget) swings it up for GATE_MS. Another hit in that time starts the time again.
+' It never moves while a ball is in the ramp near it: it waits until that one is through.
+' In a real game: a flag diverter, with its coil below the board (strong to swing, weak to hold), and one standup target.
+' art/props/scripts/diverter.py makes its parts. GateUp and GateDown are what the ball hits.
+Const GATE_MS = 15000
+Const GATE_UP = 141              'which way the flag points, clockwise from the right
+Const GATE_DOWN = 102
+Const GATE_SWING_MS = 60
+Dim GateWanted, GateEnd, GateV    'GateV: 0 down, 1 up
+GateWanted = False : GateEnd = 0 : GateV = 0
+GateTarget.TimerInterval = 10 : GateTarget.TimerEnabled = False
+GateMove 0
+
+Sub GateMove(v)
+	GateV = v
+	GateFlag_Iron.RotZ = GATE_DOWN + (GATE_UP - GATE_DOWN) * v : GateFlag_Boards.RotZ = GateFlag_Iron.RotZ
+	GateDown.Collidable = (v = 0) : GateUp.Collidable = (v = 1)
+End Sub
+Function GateBusy                'a ball is in its way, or about to be
+	Dim b
+	GateBusy = False
+	For Each b In GetBalls
+		If b.Z > 40 And b.X > 755 And b.Y > 1060 And b.Y < 1345 Then GateBusy = True
+	Next
+End Function
+Sub GateTarget_Hit
+	PlaySoundAt "target", GateTarget_Face
+	HitScore PTS_TARGET
+	If Not BallLive Or PowerOff Then Exit Sub
+	GateEnd = GameTime + GATE_MS : GateWanted = True : GateTarget.TimerEnabled = True
+End Sub
+Sub GateTarget_Timer
+	Dim v
+	If GateWanted And GameTime > GateEnd Then GateWanted = False
+	If GateWanted Then v = 1 Else v = 0
+	If GateV = v Then
+		If v = 0 Then GateTarget.TimerEnabled = False
+		Exit Sub
+	End If
+	If GateV = 0 Or GateV = 1 Then
+		If GateBusy Then Exit Sub
+		PlayClip 13, "SFX_Creak", v - 2, CreakVolume, AudioPan(GateFlag_Iron)
+		If v = 1 Then PlaySound SoundFX("fx_Flipperup",DOFContactors), 0, 0.4, AudioPan(GateFlag_Iron), 0.05, 0, 0, 1, AudioFade(GateFlag_Iron)
+	End If
+	If v = 1 Then GateMove Min1(GateV + 10 / GATE_SWING_MS) Else GateMove Max0(GateV - 10 / GATE_SWING_MS)
+End Sub
+Sub GateForget : GateWanted = False : End Sub         'the ball is over, or tilted: it swings back
+Function Min1(v) : If v > 0.999 Then Min1 = 1 Else Min1 = v
+End Function
+Function Max0(v) : If v < 0.001 Then Max0 = 0 Else Max0 = v
+End Function
 
 '*****************************************
 '   The ball lock of the center crystal
@@ -1678,6 +1735,7 @@ Dim GemSoundEnd : GemSoundEnd = 0      'until when the sound of the last gem col
 
 Const SlamVolume = 1           'the ore cart dumps, a crystal is finished
 Const ChainVolume = 0.5        'the hoist kicks the ball up
+Const CreakVolume = 1          'the boards in the clear ramp swing
 
 Const DripVolume = 0.1         'cave ambience
 Const SlideVolume = 0.05
@@ -1689,7 +1747,7 @@ DripWait = Array(1200, 6000)
 SlideWait = Array(60000, 180000)
 FarPickaxeWait = Array(75000, 180000)
 
-Dim SfxLast(12), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
+Dim SfxLast(13), SfxName, SfxCount      'SfxName and SfxCount: the latest clip and how many so far, for the ball tests
 Dim ZapReady, DripNext, SlideNext, FarPickaxeNext, FarPickaxeLeft
 SfxCount = 0 : ZapReady = 0 : FarPickaxeLeft = 0
 DripNext = 2000 : SlideNext = 45000 : FarPickaxeNext = 45000
