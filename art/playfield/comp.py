@@ -162,8 +162,13 @@ def beam(x,y,l,rot,w=17):
     return f'<g transform="translate({x} {y}) rotate({rot})"><clipPath id="bm{x}"><rect x="{-k}" y="{-h}" width="{w}" height="{l}"/></clipPath><rect x="{-k}" y="{-h}" width="{w}" height="{l}" fill="#6f7889" stroke="{INK}" stroke-width="6"/><g clip-path="url(#bm{x})">{t}<rect x="{-k}" y="{-h}" width="{w}" height="{l}" fill="#7f8aa0" opacity=".45"/>{rust}<rect x="{-2.6}" y="{-h}" width="5.2" height="{l}" fill="#2b2f3a" opacity=".75"/><rect x="{-k}" y="{-h}" width="1.8" height="{l}" fill="#dbe2ee" opacity=".8"/></g>{riv}</g>'
 RB=random.Random(5)
 def marks():
-    o='<image href="../props/rope43.png" x="0" y="560" width="952" height="420" preserveAspectRatio="none" style="filter:brightness(1.15)"/>'
-    o=G('ds',o+img('props0_4',331,969,56,-30))
+    # two ropes beside the arrow of the hoist, parallel to it. The picture holds both, each leaning its own way
+    x,y,h=shots['ShotHoist'][2:]; a=math.radians(h); up=np.array((math.sin(a),-math.cos(a))); rt=np.array((-up[1],up[0])); o=''
+    for i,(cut,top,foot,side) in enumerate((('0,560 235,560 383,990 0,990',(216,626),(319,939),-44),('235,560 952,560 952,990 383,990',(296,616),(405,915),51))):
+        top,foot=np.array(top),np.array(foot); lean=math.degrees(math.atan2(*(foot-top))); to=np.array((x,y))-up*71+rt*side
+        o+=(f'<clipPath id="rope{i}"><polygon points="{cut}"/></clipPath><g transform="translate({to[0]:.1f} {to[1]:.1f}) rotate({h}) scale(1 1.1) rotate({lean:.1f}) translate({-foot[0]} {-foot[1]})">'
+            f'<image clip-path="url(#rope{i})" href="../props/rope43.png" x="0" y="560" width="952" height="420" preserveAspectRatio="none" style="filter:brightness(1.15)"/></g>')
+    o=G('ds',o+img('props0_4',*(np.array((x,y))-up*71-rt*44+(11,26)),52,-30))
     P=[]; Q=random.Random(9)
     for cx,n in((532,30),(634,24)):
         for k in range(n): t=Q.random()**1.5; P.append((cx+Q.uniform(-24,24)*(1-.4*t),352+t*165,Q.uniform(26,50)*(1-.62*t)))
