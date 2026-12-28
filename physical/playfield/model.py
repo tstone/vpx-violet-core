@@ -81,7 +81,7 @@ def board(space, thickness, lane):
     return steps + [("appearance.assign", {"bodies": ["Playfield"], "color": "#d8b98a"})]
 
 
-def assembly(items, hardware, fasteners, rubbers):
+def assembly(items, hardware, fasteners, rubbers, thickness):
     hw = make.Hardware(hardware)
     steps = [("component.insert_design", {"path": str(make.HERE / "playfield.sc"), "name": "Playfield"})]
     groups = defaultdict(list)
@@ -104,6 +104,8 @@ def assembly(items, hardware, fasteners, rubbers):
             size = math.hypot(c, s)
             c, s = c / size, s / size
             matrix = [c, -s, 0, o.x, s, c, 0, o.y, 0, 0, 1, -i.under["height"] if i.under else 0]
+            if i.turned_over:  # around its long side, and back up against the board
+                matrix = [-c, -s, 0, o.x, -s, c, 0, o.y, 0, 0, -1, -2 * thickness - i.turned_over]
             if k == 0 and hw.made.get(part):  # one of our own mechs: its file, with its parts as they are
                 steps.append(("component.insert_design", {"path": str(hw.made[part].sc), "name": name, "matrix": matrix, "structure": True}))
             elif k == 0:
@@ -144,6 +146,7 @@ def collisions(design):
     return [(part(p["a_part"]), part(p["b_part"]), p["volume_mm3"], p["center"]) for p in found["interferences"]
             if not ("Rubbers" in part(p["a_part"]) + part(p["b_part"]) and "Post" in part(p["a_part"]) + part(p["b_part"]))  # they are pressed on
             and not model(part(p["a_part"]), part(p["b_part"]), p["volume_mm3"])
+            and not ("T-nut" in part(p["a_part"]) + part(p["b_part"]) and " stud " in part(p["a_part"]) + part(p["b_part"]) and p["volume_mm3"] < 5)  # the thread
             and p["volume_mm3"] > (25 if "Playfield" in (p["a"], p["b"]) else 1)]
 
 
@@ -154,7 +157,7 @@ def main():
     print(f"\nplayfield.sc: {made['body_count']} body, {made['total']['volume_mm3'] / 1000:.1f} cm3")
     bands = make.ROOT / ".work/playfield/rubbers.step"
     _, long = make.rubbers(make.Table(spec["board"]["top_wall"]), spec, bands)
-    steps, names, count = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec, a.up), bands)
+    steps, names, count = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec, a.up), bands, spec["board"]["thickness"])
     design = make.ROOT / ".work/playfield/assembly-up.sc" if a.up else make.HERE / "assembly.sc"
     made = cli(write(steps, "assembly"), "--save", design, "--param-check", "strict")
     print(f"{design.name}: {len(names)} parts, {made['body_count']} bodies")

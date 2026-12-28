@@ -1,0 +1,79 @@
+# The helix ramp's first drawing, for ramp.py in .claude/skills/pinball-printed-ramps. After that helix-ramp.sc is the original
+name = "Helix ramp"
+color = "#8a5fa8"
+table = ["Ramp009"]
+from_below = [[110.8, 420.0]] # M3 inserts, for screws from below the board
+
+[path]
+start = [159.8, 482.4]
+heading = 190.7
+moves = [["line", 6.8], ["arc", 50.0, 72.6], ["line", 13.2], ["arc", 62.2, 50.0]]
+
+[walls]
+half = 16.2
+left = 2.4
+right = 3.0
+above_floor = true # the walls of the sketches are measured from the floor
+
+[climb]
+from = 0.2
+to = 34.8
+foot = 70.0
+crest = 70.0
+end = 1.0
+
+# left and right: tops of the walls above the floor. The ball stays within 5 mm of the floor on the climb, so they only have to be a bit higher than its middle. At the exit they are
+# as high as those of the ball path that goes on from here
+[[section]]
+name = "Entrance"
+half = 20.2
+left = 27.0
+right = 24.8
+
+[[section]]
+name = "Foot"
+at = 28.0
+half = 19.4
+left = 24.5
+right = 22.0
+
+[[section]]
+name = "Climb"
+at = 52.0
+half = 18.6
+left = 21.5
+right = 18.6 # the end of the left ball path is above the ramp up to here
+
+[[section]]
+name = "Bend"
+at = 84.0
+half = 17.6
+left = 19.5
+right = 18.8
+
+[[section]]
+name = "Crest"
+at = 112.0
+half = 16.8
+left = 18.5
+right = 19.5
+
+[[section]]
+name = "Exit"
+left = 16.37
+right = 21.63
+
+[ledge]
+long = 12.0
+top = 31.75
+inserts = [-6.5, 6.5]
+
+[[tab]]
+name = "Tab front"
+at = [140.6, 438.3]
+root = [131.1, 441.0]
+
+[[tab]]
+name = "Tab back"
+at = [137.5, 409.7]
+root = [127.9, 407.6]

@@ -1,0 +1,38 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that left-orbit-outside.sc is the original
+name = "Left orbit outside"
+color = "#7a6bb0"
+table = ["Ramp001"]
+
+[path] # of the side that the ball rolls on
+ball = "right"
+start = [-201.15, 82.7] # right behind the upright of the spinner
+heading = 103.83
+moves = [["line", 113.3], ["arc", 471.0, -11.7], ["arc", 68.4, -63.4], ["arc", 60.3, -61.2], ["line", 22.0]]
+
+[[strip]]
+name = "Strip 1"
+from = 2.0
+to = 130.0
+
+[[strip]]
+name = "Strip 2"
+from = 255.0
+to = 345.0
+
+[[foot]]
+name = "Foot 1"
+at = 22.0
+
+[[foot]]
+name = "Foot 2"
+at = 90.0
+
+# from here to foot 3 the side rail is right behind it, 1 mm away at the closest
+
+[[block_foot]] # the loop ball path is above it
+name = "Foot 3"
+at = 280.0
+
+[[foot]]
+name = "Foot 4"
+at = 325.0

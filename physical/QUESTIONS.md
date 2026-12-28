@@ -35,13 +35,16 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
 
 ## To talk about
 
-- **Center crystal, ball lock:** replaces the scoop. Tried in the virtual table (`art/props/scripts/fork.py`): two pins with a point on top, 8 mm thick, 28 mm from middle to middle, that
-  come up 29 mm out of the board, 23 mm without the point, and a target 31 x 25 mm whose face is 59 mm behind the line of the pins. The held ball rolls about 35 mm between the pins and the target.
-  In the simulation 80 of 80 shots are caught when the pins are up 30 ms after the hit on the target.
-  - A real one: Stern Foo Fighters, "Overlord ball lock" `500-2616-00`. Two posts on one plunger (`511-6003-00`) slide in a plastic block (`545-6816-01`). As the manual reads, one coil (26-1200) pushes them
-    up, a latch holds them there without power, and a second small coil (`515-1936-00`) lets them down. So it needs two coil outputs, and the posts stay up when the machine is switched off.
-  - To find out: how far apart its posts are and how high they come up (we have 28 and 29 mm), and how much room it needs below the board. There the upper loop's
-    and the kicking target's parts are close.
+- **Center crystal, ball lock:** a first version is drawn, `parts/mechs/crystal-lock`, and is on the board with its target (`PBL-100-0215-00-71`). An up post (`PBL-100-0201-00`) pushes a printed crossbar with
+  two steel pins, 28 mm from middle to middle as in the virtual table. A printed guide holds it all below the board.
+  - **Decided: two pins,** not just the up post. One post holds the ball as well, but it also keeps the ball in play away from it. In the virtual table 0 of 40 shots got through to the held ball, with a post on either side of the lane, and
+    40 of 40 with two pins. Resonance pays for those hits, so with one post the mode would have to change.
+  - The pins come up 23 mm, not 29 as in the table: 17 straight and a point. The ball touches them at 13.5. So the up post has 6 mm less to go. Its stop has to be set 4.3 mm lower than in its model: can it go that far?
+  - Its top screw then holds the crossbar instead of the sleeve. Which thread is it? The hole in the model is 3.3 mm, which fits 8-32.
+  - It has one coil. Resonance can hold a ball for minutes, so the coil needs a weak holding current that it can take without getting hot. To try on the bench. Stern's own (Foo Fighters, `500-2616-00`) has a latch instead: one coil (26-1200)
+    pushes the posts up, and a second small one (`515-1936-00`) lets them down.
+  - It has to be up 30 ms after the hit on the target, as in the virtual table, with two pins and a crossbar to lift. Also to try on the bench.
+  - It reaches 182 mm below the top of the board, a few mm more than the scoop. Is there room for that in the cabinet?
   - A switch that sees the ball between the pins and the target: an opto across the lane, or a roll-under.
 - **Center crystal, light (stage 2):** no lamp above the lane any more. Three small RGB LEDs under the foot of the crystal, about 26 mm above the board, light the lane and the target.
 - **Mine head shaft:** first version drawn, `parts/mechs/mine-shaft`. The ball hits a hood under the shed, drops through a hole, rolls down a chute into the open back

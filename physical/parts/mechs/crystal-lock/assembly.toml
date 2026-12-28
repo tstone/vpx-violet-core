@@ -1,0 +1,31 @@
+# The ball lock in front of the center crystal: two pins on one up post. They come up behind a ball that has hit the target, and hold it there. The gap
+# between them is smaller than a ball, but a ball in play still reaches the held one through it.
+#
+# One post alone doesn't do: it holds the ball too, but in the virtual table none of 40 shots got past it to the held ball. With two pins all 40 did.
+#
+# Zero point: the middle between the pins, at the top of a 12 mm board. The pins are along X. Drawn with the pins up, 23 mm above the board: straight for 17,
+# then a point. They go down 23.5 mm. The stop of the up post has to be set 4.3 mm lower than its model for that.
+# The sleeve of the up post comes off, and the crossbar goes in its place, held by the same screw from above.
+
+[[part]]
+name = "Lock guide" # printed. The plate and its collars guide the pins, and the tower carries the up post. Four wood screws from below. The notch is for the nut of the metal post beside it (28): no wide washer there
+file = "lock-guide.sc"
+
+[[part]]
+name = "Up post" # PBL-100-0201-00 without its sleeve, 43.4 mm lower than it hangs normally. make_parts.py makes this file from the one in pinball-hardware
+file = "up-post.step"
+real = "mechs/PBL-100-0201-00"
+
+[[part]]
+name = "Lock crossbar" # printed. An M3 screw from the side holds each pin
+file = "lock-crossbar.sc"
+
+[[part]]
+name = "Lock pin left" # 5/16 in steel rod, 59 mm long, with a point
+file = "lock-pin.sc"
+at = [-14.035, 0, 0]
+
+[[part]]
+name = "Lock pin right"
+file = "lock-pin.sc"
+at = [14.035, 0, 0]

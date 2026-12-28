@@ -1,0 +1,23 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that loop-entry.sc is the original
+name = "Loop entry"
+color = "#5f8f8a"
+table = ["Ramp020"]
+
+[path] # of the side that the ball rolls on
+ball = "right"
+start = [23.6, 380.0]
+heading = 74.4
+moves = [["line", 34.0], ["arc", 12.0, 30.0], ["line", 1.5]]
+
+[[strip]]
+name = "Strip"
+from = 2
+to = 40
+
+[[foot]]
+name = "Foot 1"
+at = 9
+
+[[foot]]
+name = "Foot 2"
+at = 28

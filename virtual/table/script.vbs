@@ -397,14 +397,27 @@ Function OnTroughEject(args)
 	PlaySound SoundFX("ballrelease",DOFContactors), 0,1,AudioPan(swTrough1),0.25,0,0,1,AudioFade(swTrough1)
 End Function
 Function OnDrain(args)
-	PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
+	If Not TiltDrain Then PlaySound "drain",0,1,AudioPan(Drain),0.25,0,0,1,AudioFade(Drain)
 	If glf_gameStarted And Not glf_gameTilted Then ToyHit 137
 	OnDrain = DrainChecked(args(1))
 End Function
 ' GLF ends the ball when its count of balls in play (glf_BIP) reaches 0. Every drain checks that count against the balls that are
 ' really out there, and a drain while no ball is in play is not passed on. DrainFixes: how often the count was put right.
 Dim DrainFixes, CountStuck : DrainFixes = 0 : CountStuck = 0
+' A tilt waits until as many balls have drained as GLF had in play. At the start of a multiball that includes balls that the tilt keeps in the
+' trough. So when all are back there, it gets the missing ones without a ball, one at a time, until it is over.
+Dim TiltStuck, TiltDrain : TiltStuck = 0 : TiltDrain = False
+Const TILT_STUCK_MS = 2000
+Sub TiltWatch
+	If swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver < tnob Then TiltStuck = 0 : Exit Sub
+	If TiltStuck = 0 Then TiltStuck = GameTime + TILT_STUCK_MS
+	If GameTime < TiltStuck Then Exit Sub
+	Debug.Print "VC tilt: all balls are in the trough, but GLF waits for more"
+	TiltDrain = True : DispatchRelayPinEvent "ball_drain", 1 : TiltDrain = False
+End Sub
 Sub CountWatch                  'ten times a second. GLF waits for a ball, but all are in the trough and none comes: the count is too high, and the ball is over
+	If glf_gameStarted And glf_gameTilted Then CountStuck = 0 : TiltWatch : Exit Sub
+	TiltStuck = 0
 	If Not glf_gameStarted Or glf_gameTilted Or glf_BIP <= 0 Or swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver < tnob Then CountStuck = 0 : Exit Sub
 	If CountStuck = 0 Then CountStuck = GameTime + COUNT_STUCK_MS : Exit Sub
 	If GameTime < CountStuck Then Exit Sub

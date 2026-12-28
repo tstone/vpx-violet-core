@@ -1,0 +1,90 @@
+# The first drawing of the return ramp to the right flipper, for ramp.py in .claude/skills/pinball-printed-ramps. After that return-ramp.sc is the original
+name = "Return ramp"
+color = "#4f8f6a"
+table = ["AnvilRampFlap", "Ramp007", "Ramp008_Top"]
+from_below = [[197.0, -5.0]] # M3 inserts, for screws from below the board
+
+[path]
+start = [130.2, 119.6]
+heading = -24.0
+moves = [["line", 26.2], ["arc", 60.0, -66.0], ["line", 100.6]]
+
+[walls]
+half = 15.0 # 3 mm of play: the right wall is 1 mm from the plunge ramp, and the left one passes behind the targets of the Mana Well
+left = 2.4
+right = 2.2
+above_floor = true # the walls of the sketches are measured from the floor
+
+[climb]
+from = 0.2
+to = 41.0 # so that the ball path passes over the studs of two posts
+foot = 100.0
+crest = 100.0
+end = 0.0
+
+# left and right: tops of the walls above the floor. The ball stays within 5 mm of the floor on the climb, so they only have to be a bit higher than its middle. At the exit they are
+# as high as those of the ball path that goes on from here
+[[section]]
+name = "Flap" # only a floor, like the flap of the table. So the walls start in line with the front of the rebound block, and don't stick out into the shot at the helix
+flap = true
+half = 22.6
+
+[[section]]
+name = "Entrance"
+at = 16.4
+half = 21.9
+left = 28.0
+right = 28.0
+
+[[section]]
+name = "Foot"
+at = 40.0
+half = 20.1
+left = 24.0
+right = 24.0
+
+[[section]]
+name = "Bend"
+at = 75.0
+half = 17.0
+left = 21.0
+right = 21.0
+
+[[section]]
+name = "Climb"
+at = 115.0
+half = 15.0
+left = 20.0
+right = 20.0
+
+[[section]]
+name = "Exit"
+left = 20.0
+right = 20.0
+
+[[pocket]] # the switches of two targets of the Mana Well stick out behind them, 14 mm high
+name = "Room for a switch"
+corners = [[160.0, -47.0], [179.5, -47.0], [179.5, -33.0], [160.0, -33.0]]
+top = 15.5
+
+[[pocket]]
+name = "Room for the other switch"
+corners = [[160.0, -16.5], [174.5, -16.5], [174.5, -1.0], [160.0, -1.0]]
+top = 15.5
+
+[ledge]
+long = 12.0
+top = 37.9
+left = 14.0
+right = -14.0
+inserts = [-6.5, 6.5]
+
+[[tab]]
+name = "Tab inside"
+at = [156.5, 73.3]
+root = [164.3, 78.9]
+
+[[tab]]
+name = "Tab outside"
+at = [187.9, 121.0]
+root = [181.4, 113.6]

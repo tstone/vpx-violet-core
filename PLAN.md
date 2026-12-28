@@ -100,8 +100,8 @@ A script checks every folder, and makes the previews and an index. We start with
 | b | Parts list `physical/parts.toml`: every post, guide, target and mech in the table with its real part, and which walls only exist in the simulation. **Draft is there, needs your corrections**. What to buy, and the status of each part, is in `physical/BOM.md` | Claude drafts, you correct |
 | c | Script that reads the table and the list, and makes the playfield DXF and a full-size PDF. **First draft is there**, also in 3D with the real parts, see [physical/README.md](physical/README.md). Board edge and auto launch holes come from LotKO's CAD | Claude |
 | d | Cutouts for mechs that have none, and a check that nothing collides, above or below | both |
-| e | One guide and one ramp, to try out how they are made and fixed to the playfield | Claude draws, you print |
-| f | The other 12 guides, and the ramps, split to fit the printers | Claude draws, you print |
+| e | The ramps. **All drawn**, not printed yet. Print the corner ramp first, to see whether the way they are made works | Claude draws, you print |
+| f | The guides and the blocks, see [what is left](#what-is-left-before-stage-1-can-be-built) | Claude draws, you print |
 | g | Paper print on plywood with the printed parts and mechs laid on it, as with LotKO | you |
 | h | Cut the playfield and put it together | you |
 | i | Small control program for the coils and switches: flippers, slings, trough, VUK, scoop, magnet | Claude writes, you wire and test |
@@ -117,7 +117,7 @@ What to watch:
 - **Lower third.** Only LotKO's board edge, apron holes and auto launch holes are used. Its slings and lanes are in other places than
   ours, so those come from the table. The shooter lane is a carved groove as on Stern's boards, not LotKO's flat inset, which is for a
   metal strip. Two of the auto launch's four screws are below the groove. They are short wood screws from below, so nothing cuts into the edge that
-  the ball rolls on. The lane is 3 mm further right than in the table, so the ramp of the plunged ball has to follow.
+  the ball rolls on. The lane is 3 mm further right than in the table, and the printed ramp follows it.
 - **Trough.** Decided: the Williams type (`A-19963-1`, 6 balls), as FAST has an opto board for it. It is as far from the shooter lane as
   on a Stern board with this trough, and its drain opening is where the table's drain is. The opening for the ball exit is
   a plain rectangle, 58.5 x 41.5 mm, after a first test print on a real trough. `WPC-trough` is the model that matches the real one. Still
@@ -130,19 +130,20 @@ What to watch:
   is beside the right crystal, 10 cm further up than in the table, as the lane next to the ore cart is 56 mm wide. A weak shot that rolls back before
   it doesn't count on the real machine. `make.py` checks the room.
 - **Spinners.** Jersey Jack's opto spinners (`18-7002-0X`, two on hand). The left one is 9 mm lower than in the table and the center one 7 mm
-  further up, see [PROBLEMS.md](PROBLEMS.md). The left return ramp hangs over the optos of the left one: the ramp has to pass 3 mm further to
+  more to the left. The center one stands square to its lane, turned 13° from before, in the table too. See [PROBLEMS.md](PROBLEMS.md). The left return ramp hangs over the optos of the left one: the ramp has to pass 3 mm further to
   the left there. Decide that with the design of the ramp.
 - **Lanes.** The posts are LotKO's, with three holes for the ones that guard the outlanes. The lane guides are our own, as the
   standard plastic one is too long to leave room for the post above the inlane: metal between two printed spacers, with a plastic on top
   (`physical/parts/lane-guides`, `spacers` and `plastics`). The same guide serves both sides, flipped over. Stage 1 prints all of it, later the metal comes from SendCutSend. The lamps between
   the studs come in stage 2. The end of the left return ramp hangs over the top 16 mm of the left guide, where a stud and its nut reach 37 mm:
-  the real ramp has to end about 4.5 mm further right there, or higher.
+  it passes 1 mm above them.
 - **Flippers** hang on 5 mm printed spacers, so that their bearings are flush with the thin plywood (`physical/parts/spacers/flipper-spacer`, one
   per flipper). They need wood screws of #6 x 5/8 in. Not needed any more, or thinner, when the final board is thicker.
 - **Slings** are held by twist screws from above, two of the three heads in front of the rubber. Their
   recess is 1.3 mm deep: the thickness of the head (1 mm, measure it) and 0.3 mm.
-- **The left orbit gets very narrow** behind the spire: 28.5 mm for a ball of 27 mm. Fine in the table, too tight for printed guides.
-- **Clear ramp.** No switch: it ends in the right inlane, which has one. The ball drops about 28 mm there, close to the wire of that switch.
+- **The left orbit** is 32 mm wide at its narrowest, behind the spire, for a ball of 27 mm. Measured between the two printed guides.
+- **Clear ramp.** No switch: it ends in the right inlane, which has one. The ball drops about 41 mm there, 44 on the left. On the real board both inlane switches are 34 mm nearer the player than in the table, and both ball paths
+  end 5 mm sooner, so the ball lands about 16 mm before the wire.
   Check with the first printed ramp that it doesn't bounce over the wire or bend it. If the rules ever need this ramp, use optos beside it, low
   enough to clear the plunger lane.
 - **Diverter in the clear ramp: first version, on trial in the virtual table.** A target in the face of the rebound block swings a flag in the ramp for 15 s, and the ball goes to the left flipper instead.
@@ -152,36 +153,102 @@ What to watch:
   track, inside the timber gantry, and does what `SwServed` does in the table. Its model was made from a real one. Its two screws are 26.4 mm
   beside the middle of the lane, right where the left posts of the gantry are, so it sits on a shelf between them, 52 mm above the board.
   Then the wire ends 2 mm below the middle of the ball. The switch is 25 mm tall above the shelf, so the gantry is 17 mm taller
-  now, in the virtual table too, with its spotlight. The ramp has to start at the end of the carved groove, 162 mm later than now, and gets
-  steeper: about 4.2° instead of 2.7°.
+  now, in the virtual table too, with its spotlight. The printed ramp starts at the end of the carved groove, 162 mm later than in the table, and is
+  5.8° at its steepest instead of 2.7°.
 - **The Mana Well's magnet and the four targets around it.** Solved with 1 in targets that have their bracket behind them. They are 6.5 mm
   further back than in the table, for enough wood between their slots and to the coil. The table has to follow, see
   [PROBLEMS.md](PROBLEMS.md). The part is in `physical/parts`, from measurements.
 - **The waiting ball** in the plunger lane needs no switch of its own. The auto launch has one: its wire comes up through the plunger slot,
   right under the ball. The groove is deeper than LotKO's lane, so the wire may need a bend.
 - **Two kinds of auto launch.** Some have two mounting tabs on the side, with other holes. The board is for the kind without, as on LotKO.
-- **D-I-G.** A real bank (`PBL-100-0078-00`) is wider than the table's, so on the drawing it is 8 mm more to the middle and 4 mm further
-  up, clear of the posts around it. Its inserts are about 50 mm more to the middle, just past its bracket, and `GemLeftOrbit` is beside
+- **D-I-G.** A real bank (`PBL-100-0078-00`) is wider than the table's, so on the drawing it is 5 mm further up. Its targets stand 1 mm behind the line of the left
+  orbit's wall. For that, posts 15 and 16 and the rubber behind it moved 8 mm to the left, here and in the table. Two twist screws hold the ends of its front row, so it sits right at once. Its inserts are about 42 mm more to the middle, just past its bracket, and `GemLeftOrbit` is beside
   its arrow. The table still has to follow, see [PROBLEMS.md](PROBLEMS.md).
 - **Posts.** All clear of each other now. 07 went 4 mm to the left and 15 went 2 mm down. Below the Mana Well, one star post with a rubber
   ring replaces two posts with a band around them. The virtual table has the same.
-- **Skills.** What we learn goes into a skill for Claude Code, so it isn't lost. The playfield has one. Printed ramps get their own, once
-  the first ramp (step e) has been printed and shot at.
+- **Skills.** What we learn goes into a skill for Claude Code, so it isn't lost. The playfield has one, and so
+  do the printed ramps. The one for ramps gets corrected when the first one has been printed and shot at.
 - **Reference drawings** in `pinball-hardware` have no known license. Use them to measure and compare. What gets cut and published here
   comes from LotKO's CAD or is drawn new.
-- **Room under the ramps.** Ramps in VPX have no thickness. With a 3 mm floor, `Ramp003`, `Ramp008`, `Ramp015`, `Ramp017` and
-  `Ramp010` leave 19 to 27 mm below their lowest point, and a ball is 27 mm. Where a ball goes under them they must go up.
+- **The ramps** are all drawn, in `physical/parts/ramps`. Not printed yet. Plain shapes for the test: each is a solid ramp and a ball path that goes on from it. The return of the mine is a ball path only.
+  How they are made is in the skill [pinball-printed-ramps](.claude/skills/pinball-printed-ramps/SKILL.md). They are in the drawing, the parts list and the assembly with their screws, and nothing runs into anything.
+
+  | | Parts | Steepest | Ball path above the board | In the virtual table |
+  |---|---|---|---|---|
+  | Corner, over the upper loop | `corner-ramp`, `loop-ball-path` | 16° | floor from 37.7 to 34.8 mm | has the same shape |
+  | Left, along the back | `left-ramp`, `left-ball-path` | 18° | floor from 40.5 to 34 mm | the same shape, but the real one ends 15 mm further back |
+  | Helix, behind the right spire | `helix-ramp`, `helix-ball-path` | 18° | 34.8 mm, so 31.75 is free below it | as high, its path keeps its old shape |
+  | Clear ramp, around the Mana Well | `return-ramp`, `return-ball-path` | 15° | 41.0 mm, 15 higher, for the studs of two posts below | keeps its old shape |
+  | Plunger lane | `plunge-ramp`, `plunge-top` | 6° | 21.6 mm | keeps its old shape |
+  | Return of the mine (`Ramp017`) | `mine-ball-path-top`, `mine-ball-path` | only down, with the machine's slope | floor from 40.5 to 41.0 mm, 3 higher at the mine and 13 at the inlane | keeps its old shape |
+
+  - **Why three keep their old shape.** Both shapes were tried in the table with 14 speeds each. The clear ramp needs a bit more speed now (20 instead of 13, a flipper gives 40 and more), the plunge as well (50 instead
+    of 47). The balls land in the same places. A change in the table would also mean new clear plastics and a new diverter, for nothing that a player feels.
+  - **The walls of the ball paths** are 16 mm high, a bit over the middle of the ball, and 4 mm on a side that it never touches. They are higher (20 to 34 mm) only for the first 5 to 14 cm after a ramp, where a fast ball
+    flies. The ramps go down to the same heights at their exit, and have 20 to 25 mm on the climb. The printed shapes were put in a copy of the table: 216 shots at all speeds, and none left a path.
+  - **They print flat.** Each ball path has one flat underside, arms included. Loose spacers fill the room down to the posts.
+  - **They end in a round hole of 28 mm,** at both inlanes and at the upper flipper, so the ball drops straight down. The one at the upper flipper stands 15.7 mm from the right orbit's guide, or a ball stays on top of it.
+  - **`CornerLid` and `LeftLid`** are invisible lids in the table, from when the walls of the printed ramps leaned in at the top. The printed ramps work without them.
+  - **The return of the mine** needed a drop right at the start, as the way out of the mine goes a little uphill there. After that its floor is level from side to side, and almost along the way: the machine's slope does the rest. The halves meet on a ledge, with one screw through both.
+    The hood of the mine is 5.5 mm higher for it. With these heights in the table, the test of the mine gave the same result. The upper half comes off before the hood does.
+  - **The left ball path** ends in line with the right orbit's wall, over the mouth of the helix ramp. That leaves 17 mm beside the plate of the center spinner, which had 3. In the table it still ends 15 mm nearer the player:
+    moving it there means a new cave wall and new supports. The table's cave block isn't needed on the board: guides stand in front of it everywhere. A sculpt there in stage 3 has to leave room for this path and its ear.
+  - **The helix path** runs right above the wall of the right lane, and is held there by a spacer on a foot of that wall. So the room for a tipping ore cart is free. The rubber post at the left end of the right crystal's guide
+    is gone, here and in the table.
+  - **Guides that have to make room** when they are drawn: the ends of `ShooterGuard` and `SpireGuardR`, a corner of the ore cart block, the ends of `Ramp012` and `Ramp020` at the corner ramp, and `Ramp002` beside the plunger lane.
+  - **Studs.** Every star post and narrow post has its stud `530-5012-02`, which ends 37 mm above the board. That is why the clear ramp and the return of the mine have their underside at 38 mm. Posts 01, 04, 10 and 14 carry them,
+    with an arm that comes out beside the path, on the taller stud `530-5008-00` with an 8-32 nut.
+  - **The clear ramp's walls** start 16 mm behind the front of its flap, in line with the front of the rebound block, so they don't stick out into the shot at the helix.
+  - **The diverter is not in the printed clear ramp.** That waits until its place is final, see below.
+  - **The lane at the foot of the corner ramp** (`Ramp012`, `Ramp020`) is almost level: 0.3° over 7 cm. A ball that dies right there could stay. Turn it to 1° or more when those guides get drawn.
+  - **Sculpts have to make room.** The left crystal, one leg of the big trestle and a few of its timbers go through the walls of the corner ramp. In the table that is only visible, the ball doesn't feel it.
 - **Room under the playfield.** VPX does not know about it, `make.py` checks it. The three flippers, the scoop, the slings and the
   trough fit beside each other, and so do the kicking target and the mine head shaft, without the coil of the scoop. A mech for the ore cart is
-  not in that check. One complaint stays: the thick front of the mine's subway is below the insert in front of it (`ShotHoist`), but 25 mm below the board,
-  and a light needs about 3.
-- **Not on the drawing yet:** screw holes for the side rails (first compare the model with a real rail), and how the guides and ramps are fixed.
-- **Mechs nobody sells:** the kicking target, the mine head shaft and the tipping ore cart. The first two have a first version in `physical/parts/mechs`, each as an assembly
-  of its own. In stage 1 plain stand-up targets stand in for the kicking target and, with a printed block, for each wheel of the cart. The kicking target has to feel a hit and
+  not in that check. One complaint stays: the crossbar of the ball lock comes up to 8 mm below the board, under the tip of the insert in front of it (`ShotScoop`).
+  A light needs about 3.
+- **Side rails.** They lie on the board, flush with its sides and back, 11.65 mm wide and 29.2 high, as on LotKO. No lane gets narrower by them, but `make.py` says that three parts of the table are in
+  the way of the left one: `LeftLedge_High` and `LeftOrbit_Corner` get cut short when they are drawn, as the rail is the wall there. The return of the mine
+  passes 2.5 mm above the rail.
+- **The ore cart stays where it is.** Its left corner stands up to 10 mm inside the line of the center spinner's wall, but shots from both flippers pass to the left of it: with the full cart the spinner can be hit over 24.5 mm, without it over 25. Further to the
+  right it takes room from the right lane instead: from 26 mm down to 19 when it moves 8 mm. The mech has to stay inside the table's block (`OreCartBlock`) up to 28 mm high, and make room at the back for the helix ramp.
+  A stand-in of that size is in the assembly (`physical/parts/mechs/ore-cart`): a base with a tapered tub on top, behind two real stand-up targets. It leaves both shots as wide as the table does.
+- **The real tub can tip the way the table's does.** It is a hopper: 60 mm wide at the bottom, 80 at the rim. The stand-in has that shape. Tipped 16°, 32° and 48° around the table's axis it stays 1.2 mm above the real
+  targets, which are 2 mm taller than the table's wheels. That is little: raise it a bit in the real mech. The bottom must not get wider or longer to the front: a straight box of 80 mm went into the targets, and took half of the center
+  spinner's shot from a ball that hops. Checked without the load in the tub. Its motor or coil still has no place: below the board the brackets of both targets take the front, behind them is room.
+- **Rear slides, support pins and backboard.** Placed as on LotKO. The slides (18 mm wide) take the under side of the board at both edges, from 222 mm before the back edge on, and the
+  pins stick out 2.7 mm on both sides, 263 mm before the back edge. No nut or screw head can go there: the left spacer of the ball path had to move for it. The backboard is 12 mm plywood without holes, 179 mm
+  higher than the top of the playfield. How it is fixed to the board is still open.
+- **Not on the drawing yet:** screw holes for the side rails (first compare the model with a real rail). The guides are printed walls with slotted feet behind them, as on LotKO: see [guides.md](.claude/skills/pinball-playfield/guides.md).
+- **Mechs nobody sells:** the kicking target, the mine head shaft, the ball lock of the center crystal and the tipping ore cart. The first three have a first version in `physical/parts/mechs`, each as an assembly
+  of its own. In stage 1 plain stand-up targets stand in for the kicking target and, in front of the stand-in, for each wheel of the cart. The kicking target has to feel a hit and
   throw the ball back at once, 6° toward the right flipper, somewhat like a slingshot.
 - **Flippers:** the length is right: 81.1 mm in the table and 80.4 mm for the real bat `515-5133-06-06`, both end to end with the rubber.
   In the assembly the two tips are 50.6 mm apart at rest, 1.6 more than in the table. The upper flipper rests 1.7 mm from the rubber behind it.
   LotKO's go up to 25° and the table's to 20°. That changes every shot, so it comes first in step b.
+
+#### Where the board and the table differ
+
+The board is drawn from the table, so what moves in the table moves on the board too. `make.py` ends with what doesn't: what is in the table but not on the board yet, and which parts of the table have
+changed since we drew their real part by hand. On purpose different, until the table follows ([PROBLEMS.md](PROBLEMS.md)): the D-I-G bank and its inserts, both spinners, three rollovers, the Mana Well's targets, the entry of the mine, how high the pins of the ball lock come, and three ramps.
+
+Only in the table: the **diverter with its target**, on trial. The target would be a 1 in stand-up in the face of the rebound block, which needs a pocket for it then.
+
+#### What is left before stage 1 can be built
+
+**To draw**
+
+1. **Guides.** All drawn, in `physical/parts/guides`, not printed yet. `HoistGuideR` is the outside of the mine's entry hood, so it needs no part. `loop-entry` is new: the table has a block there. `UpperGuide` moved 2.4 mm in the table, to clear the hood of the mine.
+   The ramps are now the wall in some places, so a few get shorter.
+2. **Blocks that a ball hits:** the center crystal, the frame around the captive ball, and the ledge at the left side.
+
+**To decide or confirm**
+
+1. Holes for the side rails, from a real rail, and how the backboard is fixed.
+2. Two roll-under switches (`515-6556-03`) with something to hold them: over the left ramp's ball path (`SwLeftRamp`) and over the plunger lane.
+3. The sizes of the wood screws, and which ones come with the mechs.
+4. The ball lock on the bench: does it come up in 30 ms, and can its coil hold for minutes?
+5. The measurements that are still open in [QUESTIONS.md](physical/QUESTIONS.md).
+6. A first print of the corner ramp, with a real ball: does the lip hold, does the ball roll freely, are the inserts right?
 
 ### 6. Later
 

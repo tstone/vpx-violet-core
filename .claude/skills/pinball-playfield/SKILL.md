@@ -1,6 +1,6 @@
 ---
 name: pinball-playfield
-description: How to turn a virtual pinball table into a real wooden playfield - board, cutouts, mechs, posts, shooter lane, insert places, 3D check and CNC drawing. Use for any work in physical/ on the board, parts.toml, make.py or model.py, for choosing or placing real pinball parts, for planning inserts, and before a paper print or a cut. Not for printed ramps and guides, those get their own skill.
+description: How to turn a virtual pinball table into a real wooden playfield - board, cutouts, mechs, posts, shooter lane, insert places, 3D check and CNC drawing. Use for any work in physical/ on the board, parts.toml, make.py or model.py, for choosing or placing real pinball parts, for planning inserts, and before a paper print or a cut. Not for printed ramps, those have the skill pinball-printed-ramps.
 ---
 
 # Real pinball playfield
@@ -9,6 +9,7 @@ The virtual table says where things are. The parts list says which real part tha
 drawing by hand, so a change in the table is one command away from a new drawing.
 
 - [inserts.md](inserts.md): the strategy for inserts and their lights. Read it before moving a mech or placing an insert.
+- [guides.md](guides.md): the walls that a ball rolls along, printed with slotted feet, and the script that draws them.
 - [lessons.md](lessons.md): mistakes that were made, and what to do instead. Read it before you start, and add to it when something
   has to be corrected.
 
@@ -29,7 +30,8 @@ Every change found on the real board goes back into the virtual table, not into 
 
 What can't move goes first. Each step only moves things from the steps after it.
 
-1. **Board.** Outline, cabinet width, apron, shooter lane.
+1. **Board.** Outline, cabinet width, side rails, apron, shooter lane. The rails take 11.65 mm on both sides, 29.2 mm high: no screws, tabs or posts there.
+   Below the board, the rear slides and the support pins take the same edges: 18 and 21 mm wide, over the last 290 mm at the back. No nuts or screw heads there. The backboard stands behind the back edge.
 2. **Flippers.** Length, rest and up angle. They decide every shot.
 3. **What a shot ends in or passes:** switches in the lanes, scoops, targets, drop targets, magnets, spinners, trough and drain.
 4. **Inserts,** as reserved places with their light boards. See [inserts.md](inserts.md).
@@ -48,7 +50,8 @@ What can't move goes first. Each step only moves things from the steps after it.
 | `physical/QUESTIONS.md` | What has to be measured or decided by a person |
 | `pinball-hardware` repo, next to this one | A folder for each real part: `info.txt`, STEP, cutout DXF. Only read it from here |
 
-Both scripts end with their complaints. Zero new complaints is the test for every change. Explain the ones that stay in `PLAN.md`.
+Both scripts end with their complaints. They also list what is in the table but not on the board yet, and the table parts that have changed since we drew their real part by hand: compare those, change the
+part if needed, and run `make.py --seen`. Never put a new mech of the table under `[not_on_playfield]` or `[[missing]]` and leave it there without telling the owner. Zero new complaints is the test for every change. Explain the ones that stay in `PLAN.md`.
 
 Coordinates: mm, 0,0 is the middle of the board, seen from above, up is away from the player, Z 0 is the top of the board. One VPX
 unit is 0.53975 mm.
@@ -64,6 +67,12 @@ The flange of a T-nut is 15 mm wide, so two T-nuts need 15 mm between their post
 head-on, and a plain nut for the other one. Two plain nuts are fine where a ball only touches indirectly, like the top of a slingshot or an
 inlane. First see what the ball does there, then choose. Often one star post with a rubber ring can replace two thin posts with a
 short band around them.
+
+### Line up the rubber, not the holes
+
+Posts of different widths with one rubber around them: line up the edge of the rubber, not the holes of the posts. The rubber is what you see and what the ball rolls along. A star post
+holds it 9.9 mm from its middle, the slim `550-5059-XX` 8.2 mm, so on the side where they have to line up, the star post's hole goes 1.7 mm further in. Beside a side rail, leave about 6 mm between
+rubber and rail: enough to put the rubber on, and far too narrow for a ball. Move the post and its band in the table too.
 
 ## Inlanes and outlanes
 
@@ -112,6 +121,8 @@ holes of a part (`holes`) or in the circles of a layer (`layer`). When you use a
 
 - Plastic posts and star posts have a bore of about 3.9 mm: a 6-32 stud `530-5012-02` goes through, its hex on top of the post. It ends only 1.5 mm below a 12 mm board: right for a T-nut, too short
   for a plain nut. Where a T-nut has no room, choose a longer stud.
+- The taller stud `530-5008-00` (8-32 on top) goes in a post that carries something, like the arm of a ball path: spacer, arm, nut. It ends 45 mm above the board, `530-5012-02` at 37. **Put the stud in every post of the assembly,**
+  also below a ramp or ball path: a post without one hides that there is no room.
 - `530-5332-01` has its own 10-32 stud and takes the sleeve `23-6556`. Metal mini-posts `530-5005-00` need only a nut.
 - T-nuts are in the assembly, as their 15 mm flange takes room below the board. Other nuts are not: 4.93 mm is a 10-32 nut with a washer. Each twist screw has a 6-32 nut. Exceptions are the posts that are too close together for two T-nuts, see above.
 
@@ -226,7 +237,7 @@ A trigger in VPX covers the whole lane, a real switch doesn't. For every switch 
   script tests, as the lane may run another way there.
 - **The bracket** needs about 30 mm past one end of the slot, and goes to one side. Both ends are possible, so let the script choose.
 - **Spinner.** First choice is Jersey Jack's opto spinner `18-7002-0X`, where there is room. It is 48.1 mm wide inside and has one upright, with the
-  optos, which stands outside the lane and needs 27 mm there. The other side hangs above the ball. Check what hangs over it: it is 57 mm tall. Bring
+  optos, which stands outside the lane and needs 27 mm there. The other side hangs above the ball. Check what hangs over it: it is 57 mm tall. Its plate swings all the way around, so keep 10 mm free of that whole circle, also from a ramp above it. Bring
   the guide in to the upright, so the ball can't hit its edge.
 - **None at all.** First ask what the rules use it for, and whether the next switch on the ball's way already tells the same.
 - **Roll-under switch** (a wire gate with a switch) for ramps, or where the board has no room. It hangs over the ball, so it needs a
@@ -252,7 +263,7 @@ A carved groove, not a flat pocket. A flat pocket belongs to a design with a met
 
 A twist screw `237-5957-00` goes in from above, its head in a recess of 7.62 mm, with a nut below. The CNC drills the holes, so the mech sits right
 at once, and it can come off without wearing out the wood. It fits brackets with holes of 4.3 mm: auto launch, pop bumpers, slings. In `parts.toml`:
-`screws = "top"`. 
+`screws = "top"`. For the drop targets only the outer two of the front row: `screws_top`. That is enough to line them up.
 
 How deep the recess is: the thickness of the head plus 0.3 mm. A head that sticks up kicks the ball, so stay below the surface, but the ball dips up to 0.55 mm into a
 hole this wide, so not much deeper either. That is 1.3 mm for the slings (`CBORE_1.3`). LotKO's 1.65 mm is fine for the auto launch, where no ball comes. Don't fill

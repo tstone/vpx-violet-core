@@ -1,0 +1,71 @@
+# The first drawing of the ramp in the plunger lane, for ramp.py in .claude/skills/pinball-printed-ramps. After that plunge-ramp.sc is the original
+name = "Plunge ramp"
+color = "#a8843f"
+table = ["Ramp004"]
+from_below = [[226.6, 20.0], [226.4, 80.0]] # M3 inserts, for screws from below the board
+
+[path]
+start = [228.4, -190.6] # where the carved groove ends
+heading = 90.45
+moves = [["line", 297.0]]
+
+[walls]
+half = 14.8
+left = 2.4
+right = 1.6 # the side rail is right behind it
+lean = 0.3
+
+[climb]
+from = 0.2
+to = 21.6
+foot = 700.0
+crest = 700.0
+end = 0.0
+
+[[section]]
+name = "Entrance"
+left = 1.0 # both walls rise from the floor, so a ball that comes in off the middle meets no edge
+right = 1.0
+
+[[section]]
+name = "Low"
+at = 45.0
+left = 13.0
+right = 13.0
+
+[[section]]
+name = "Full"
+at = 110.0
+left = 32.0
+right = 32.0
+
+[[section]]
+name = "High"
+at = 237.0
+left = 45.0
+right = 45.0
+
+[[section]]
+name = "Exit"
+left = 48.0
+right = 48.0
+
+[[down]] # beside where the ball rolls. The board has the lane's groove in front of the ramp, and no room for tabs beside it
+name = "Front screw left"
+at = 72.0 # the floor is only just thick enough for the head here
+off = 9.5
+
+[[down]]
+name = "Front screw right"
+at = 72.0
+off = -9.5
+
+[[down]]
+name = "Middle screw left"
+at = 135.0
+off = 9.5
+
+[[down]]
+name = "Middle screw right"
+at = 135.0
+off = -9.5

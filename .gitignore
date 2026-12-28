@@ -35,6 +35,8 @@ physical/playfield/assembly.sc*
 .~*.lock
 physical/parts/mechs/mine-shaft/mine-shaft.s*
 physical/parts/mechs/rubber-switch/rubber-switch.s*
+physical/parts/mechs/crystal-lock/crystal-lock.s*
+physical/parts/mechs/crystal-lock/up-post.step
 
 # SolidCraft keeps the last version next to a file
 *.sc.bak

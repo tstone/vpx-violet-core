@@ -1,0 +1,85 @@
+# The left ramp's first drawing, for ramp.py in .claude/skills/pinball-printed-ramps. After that left-ramp.sc is the original
+name = "Left ramp"
+color = "#5f8f8a"
+table = ["Ramp006"]
+
+[path]
+start = [-96.0, 362.1]
+heading = 137.39
+moves = [["line", 79.0], ["arc", 91.2, -50.39]]
+
+[walls]
+half = 16.2
+left = 3.0  # the outside of the bend, where the ball pushes
+right = 1.8 # a metal post stands beside the entrance
+above_floor = true # the walls of the sketches are measured from the floor
+
+[climb]
+from = 0.2
+to = 40.5
+foot = 100.0
+crest = 80.0
+end = 0.0
+
+# left and right: tops of the walls above the floor. The ball stays within 5 mm of the floor on the climb, so they only have to be a bit higher than its middle. At the exit they are
+# as high as those of the ball path that goes on from here
+# half: the entrance is wide, as in the table
+[[section]]
+name = "Entrance"
+half = 32.4
+left = 30.0
+right = 6.8 # it starts low, below the rubber ring of the post beside it
+
+[[section]]
+name = "Foot"
+at = 20.0
+half = 30.4
+left = 27.5
+right = 19.0
+
+[[section]]
+name = "Climb"
+at = 65.0
+half = 25.8
+left = 25.0
+right = 24.0
+
+[[section]]
+name = "Bend"
+at = 105.0
+half = 21.8
+left = 26.5
+right = 24.0
+
+[[section]]
+name = "Crest"
+at = 142.0
+half = 18.1
+left = 31.5
+right = 26.0
+
+[[section]]
+name = "Exit"
+left = 34.33
+right = 26.67
+
+[ledge]
+long = 12.0
+top = 35.65 # the lowest spot of the ball path's underside here
+left = 14.0 # the corner ramp's inner wall is on that side
+inserts = [-6.5, 6.5]
+
+[[tab]]
+name = "Tab right front"
+at = [-116.0, 428.4]
+root = [-122.6, 421.1]
+
+[[tab]]
+name = "Tab right back"
+at = [-150.7, 460.5]
+root = [-159.8, 457.0]
+
+[[tab]]
+name = "Tab left"
+at = [-177.2, 391.0]
+root = [-170.2, 398.6]

@@ -1,0 +1,33 @@
+# A stand-in for the ore cart, as big as the cart in the virtual table. It keeps its room free, and in stage 1 it makes the shots beside it as narrow as they will be.
+# The real mech comes later: a tub that tips 48 degrees forward, around an axis at Y 0, 30.8 above the board, as in the virtual table. It passes 1.2 mm above the targets.
+#
+# Zero point: the middle of the front edge, on the board. X along the front, Y to the back. The two wheels are real targets of their own, in parts.toml
+
+[[part]]
+name = "Ore cart base" # printed. All that a ball can hit. Two long 6-32 screws from above, with a nut and washer below the board
+file = "ore-cart-base.sc"
+
+[[part]]
+name = "Ore cart tub" # printed. Above the ball. Two M3 x 10 screws through its floor, in inserts in the base
+file = "ore-cart-tub.sc"
+at = [0, 0, 28.8]
+
+[[part]]
+name = "Long screw 1"
+file = "../../bolts/6-32x1-3-4-base/6-32x1-3-4-base.step"
+at = [-21, 25, 25.2]
+
+[[part]]
+name = "Long screw 2"
+file = "../../bolts/6-32x1-3-4-base/6-32x1-3-4-base.step"
+at = [18, 40, 25.2]
+
+[[part]]
+name = "Tub screw 1"
+file = "../../bolts/m3x10-tub/m3x10-tub.step"
+at = [0, 14, 31.8]
+
+[[part]]
+name = "Tub screw 2"
+file = "../../bolts/m3x10-tub/m3x10-tub.step"
+at = [24, 22, 31.8]

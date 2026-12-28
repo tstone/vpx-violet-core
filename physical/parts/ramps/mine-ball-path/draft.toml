@@ -1,0 +1,55 @@
+# The first drawing of the lower half of the ball path from the mine to the left inlane, for ramp.py in .claude/skills/pinball-printed-ramps. After that mine-ball-path.sc is the original
+name = "Mine ball path"
+color = "#9fc3da"
+table = ["Ramp017"]
+
+[path]
+start = [-230.81, 65.7] # where the upper half ends
+heading = -90.0
+moves = [["line", 111.6], ["arc", 100.0, 26.0], ["line", 59.06], ["arc", 100.0, -26.0], ["line", 31.0]] # it ends as early as the ear at the slingshot allows, to drop the ball away from the wire of the inlane
+
+[walls]
+half = 15.0
+left = 2.4
+right = 2.4
+
+[flat]
+floor = 41.0 # level. The machine leans 6.5 degrees
+thick = 6.0 # drawn deeper than needed, then cut flat at under
+under = 38.1 # as high as a hex spacer of 1 1/2 in. Its flat underside, just above the studs of the posts below it: those end at 37.0 and 37.5
+wall = 16.0
+left = [[0, 4.0], [206, 4.0], [231, 16.0], [292.4, 16.0]] # the ball goes along the right wall until the last bend
+
+[[boss]] # on the ledge of the upper half: its screw goes through both, into the spacer
+name = "Joint screw"
+at = 5.9
+off = -7.0
+
+[[boss]] # behind the rubbers of the left targets, where no ball comes
+name = "Leg targets"
+at = 150.0
+off = -7.0
+
+[stop]
+long = 34.0
+
+# the ears are as low as the floor, so the part prints flat. A loose spacer of 8.1 mm fills the room down to the hex of a long stud 530-5008-00 in a post beside the path. An 8-32 nut goes on top
+[[ear]] # on the star post in front of the left outlane
+name = "Ear outlane"
+at = 209.4
+side = -1
+reach = 35.3
+wide = 20.0
+thick = 3.0
+hole = 4.6
+on_post = true
+
+[[ear]] # on the top star post of the left slingshot
+name = "Ear slingshot"
+at = 285.9
+side = 1
+reach = 24.8
+wide = 10.0 # no wider, as the hole that the ball drops through is right behind it
+thick = 3.0
+hole = 4.6
+on_post = true

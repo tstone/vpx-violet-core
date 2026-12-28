@@ -3,6 +3,7 @@
 '   - Glf_Init no longer writes cached-functions.vbs into the current folder
 '   - Glf_Options leaves out the developer options (debug log, monitor, frame dispatch)
 '   - ball saves during a multiball give back every ball they owe, and the count of balls in play stays right: see the lines marked VC
+'   - the plunger lane goes on counting its balls during a tilt, or no multiball or ball save could send a ball after it (also marked VC)
 '
 ' MIT License
 '
@@ -502,8 +503,8 @@ Public Sub Glf_Init(ByRef table)
 
 	Dim switch
 	For Each switch In Glf_Switches
-		Glf_AddTablePart "Sub " & switch.Name & "_Hit() : If Not glf_gameTilted Then : DispatchPinEvent """ & switch.Name & "_active"", ActiveBall : glf_last_switch_hit_time = gametime : glf_last_switch_hit = """ & switch.Name & """: End If : End Sub"
-		Glf_AddTablePart "Sub " & switch.Name & "_UnHit() : If Not glf_gameTilted Then : DispatchPinEvent """ & switch.Name & "_inactive"", ActiveBall : End If : End Sub"
+		Glf_AddTablePart "Sub " & switch.Name & "_Hit() : If Not glf_gameTilted Then : DispatchPinEvent """ & switch.Name & "_active"", ActiveBall : glf_last_switch_hit_time = gametime : glf_last_switch_hit = """ & switch.Name & """: Else : DispatchRawPinEvent """ & switch.Name & "_active"", ActiveBall : End If : End Sub"     ' VC: ball devices see their switches in a tilt too
+		Glf_AddTablePart "Sub " & switch.Name & "_UnHit() : If Not glf_gameTilted Then : DispatchPinEvent """ & switch.Name & "_inactive"", ActiveBall : Else : DispatchRawPinEvent """ & switch.Name & "_inactive"", ActiveBall : End If : End Sub"     ' VC
 	Next
 
 	Glf_AddTablePart ""
@@ -18052,14 +18053,18 @@ Sub DispatchPinEvent(e, kwargs)
     ' rapid re-hit that the ordinary scoring-event debounce below suppresses.
     ' Queue raw listeners in order; synchronous delivery could overtake an
     ' earlier inactive event still waiting in the dispatch queue.
-    Dim raw_event : raw_event = e & "__raw"
-    If glf_pinEvents.Exists(raw_event) Then
-        If glf_pinEvents(raw_event).Count > 0 Then AddToDispatchEvents raw_event, kwargs, 1
-    End If
+    DispatchRawPinEvent e, kwargs
     If e = glf_last_switch_hit & "_active" and (gametime - glf_last_switch_hit_time) < 50 Then
         Exit Sub
     End If
     AddToDispatchEvents e, kwargs, 1
+End Sub
+
+Sub DispatchRawPinEvent(e, kwargs)      ' VC: on its own, as a tilt sends only this one. Without it a ball that enters or leaves the plunger lane in a tilt is never counted
+    Dim raw_event : raw_event = e & "__raw"
+    If glf_pinEvents.Exists(raw_event) Then
+        If glf_pinEvents(raw_event).Count > 0 Then AddToDispatchEvents raw_event, kwargs, 1
+    End If
 End Sub
 
 Sub AddToDispatchEvents(e, kwargs, event_type)

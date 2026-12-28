@@ -1,0 +1,27 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that right-crystal.sc is the original
+name = "Right crystal"
+color = "#5f8f8a"
+table = ["SpireGuardR"]
+
+[path] # of the side that the ball rolls on
+ball = "right"
+start = [158.05, 377.31]
+heading = 33.52
+moves = [["line", 23.94], ["arc", 49.55, 28.89], ["arc", 37.21, 111.0]]
+
+[[strip]]
+name = "Strip"
+from = 3
+to = 115
+
+[[foot]]
+name = "Foot 1"
+at = 14
+
+[[foot]]
+name = "Foot 2"
+at = 60
+
+[[foot]]
+name = "Foot 3"
+at = 100

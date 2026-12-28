@@ -12,6 +12,7 @@ one. Run it again whenever the table or the parts list changes. Everything it dr
 of the board, up is away from the player.
 """
 import argparse
+import hashlib
 import json
 import math
 import struct
@@ -47,13 +48,14 @@ BALL = 13.494        # radius
 PUSH = 4.0           # how far the ball has to push the wire of a rollover down, out of the 9.3 that it sticks out
 WIRE = 9.3
 TWIST = 5.05, 7.62   # hole and recess of a twist screw 237-5957-00, as LotKO has for its auto launch
+RAMP_FLOOR = 3.0  # of a printed ramp, below what the ball rolls on
 NUT_DEPTH = 4.0      # how far a T-nut and the end of its screw reach below the board
 
 # layer in a part's cutout -> layer here
 LAYERS = {
     "CUTOUT": "THROUGH", "SHAFT_HOLE": "THROUGH", "KICKER_SLOT": "THROUGH", "SWITCH_POCKETS": "THROUGH", "SCOOP_OPENING": "THROUGH",
     "TARGET_OPENING": "THROUGH", "TARGET_SLOT": "THROUGH", "WIRE_SLOT": "THROUGH", "CORE_HOLE": "THROUGH",
-    "POST_HOLE": "THROUGH", "BALL_HOLE": "THROUGH", "EXIT_OPENING": "THROUGH", "DRAIN_OPENING": "THROUGH",
+    "POST_HOLE": "THROUGH", "POST_HOLE_STOCK": "THROUGH", "POST_HOLE_5_16": "THROUGH", "BALL_HOLE": "THROUGH", "EXIT_OPENING": "THROUGH", "DRAIN_OPENING": "THROUGH",
     "COIL_POCKET_BELOW": "POCKET_BELOW_7.5", "BRACKET_SCREWS_BELOW": "SCREWS_BELOW", "SCREWS_TOP": "SCREWS_TOP",
 }
 # layer: (color in the DXF, color on paper, line width on paper in mm, what it is)
@@ -69,6 +71,7 @@ STYLE = {
     "MARK_GUIDES": (5, "#2050d0", .8, "ball guides: do not cut"),
     "MARK_BLOCKS": (8, "#707070", .3, "blocks and sculpts: do not cut"),
     "MARK_RAMPS": (3, "#30a060", .3, "ramps: do not cut"),
+    "MARK_RAILS": (9, "#909090", .4, "side rails on the board: do not cut"),
     "MARK_MECHS": (30, "#e0a030", .2, "room taken by mechs below: do not cut"),
     "MARK_INSERTS": (2, "#c0a000", .3, "inserts, for stage 2: do not cut"),
     "MARK_LIGHTS": (52, "#a0b040", .2, "light boards below the inserts: do not cut"),
@@ -220,24 +223,28 @@ class Item:
         self.passes = ()  # mechs that go over or under it
         self.part, self.at, self.mirror = "", Matrix44(), False  # the real part, and how its model is placed
         self.under = None  # the spacer between it and the board
+        self.turned_over, self.sticks_out = 0.0, False  # see parts.toml
         self.screws = [shape(e) for layer, e in self.curves if layer.startswith("SCREWS")]
 
     def __str__(self):
         return self.name
 
 
-def place(hardware, thickness, name, part, x, y, turn, move=(0, 0), mirror=False, note="", screws="", under=None):
+def place(hardware, thickness, name, part, x, y, turn, move=(0, 0), mirror=False, note="", screws="", under=None, leave=(), screws_top=()):
     m = Matrix44.translate(*move, 0) @ (Matrix44.scale(-1, 1, 1) if mirror else Matrix44()) @ turned(turn, x, y)
     curves = []
     for e in hardware.cutout(part):
+        if e.dxf.layer in leave:
+            continue
         if e.dxf.layer not in LAYERS:
             sys.exit(f"{part}: don't know what to do with layer {e.dxf.layer}")
+        above = screws == "top" or e.dxftype() == "CIRCLE" and any(math.dist((e.dxf.center.x, e.dxf.center.y), p) < .3 for p in screws_top)
         e = e.copy()
         e.transform(m)
         if mirror and e.dxftype() == "CIRCLE":  # a mirrored circle is seen from below, with its center at -x
             e.dxf.center = e.ocs().to_wcs(e.dxf.center)
             e.dxf.discard("extrusion")
-        if screws == "top" and LAYERS[e.dxf.layer] == "SCREWS_BELOW":  # twist screws through the board, their heads in a recess
+        if above and LAYERS[e.dxf.layer] == "SCREWS_BELOW":  # twist screws through the board, their heads in a recess
             for layer, size in zip(("THROUGH", "CBORE_1.3"), TWIST):
                 hole = e.copy()
                 hole.dxf.radius = size / 2
@@ -295,12 +302,13 @@ def build(table, hardware, spec, inserts, fixed):
             x, y, turn = table.spot(at) if at else (*s["spot"], 0)
             name = s["name"] if at is None or len(s["at"]) == 1 else f"{s['name']} {at}"
             x, y = (a + b for a, b in zip((x, y), s.get("shift", (0, 0))))
-            args = dict(name=name, part=s["part"], x=x, y=y, move=s.get("move", (0, 0)), note=s.get("note", ""), screws=s.get("screws", ""), mirror=s.get("mirror", False), under=s.get("under"))
+            args = dict(name=name, part=s["part"], x=x, y=y, move=s.get("move", (0, 0)), note=s.get("note", ""), screws=s.get("screws", ""), mirror=s.get("mirror", False), under=s.get("under"), leave=s.get("leave", ()), screws_top=s.get("screws_top", ()))
             if s.get("free"):
                 free.append((args, turn + s.get("turn", 0), s["free"]))
             else:
                 items.append(place(hardware, thickness, turn=turn + s.get("turn", 0), **args))
                 items[-1].passes = s.get("passes", ())
+                items[-1].turned_over, items[-1].sticks_out = s.get("turned_over", 0.0), s.get("sticks_out", False)
     gone = {n for s in spec["mech"] for n in s.get("replaces", ())}
     posts = {p["size"]: p["part"] for p in spec["post"] if "size" in p}
     named = {n: p for p in spec["post"] for n in p.get("at", ())}
@@ -338,7 +346,7 @@ def build(table, hardware, spec, inserts, fixed):
 
 
 def hardware_on(items, space, spec, up=False):
-    """Flipper bats, at rest or up, and studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over)]"""
+    """Flipper bats, at rest or up, the side rails, the backboard, and studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over)]"""
     out, used = [], set()
     for i in items:
         if i.under:
@@ -348,15 +356,19 @@ def hardware_on(items, space, spec, up=False):
     for s in spec["mech"]:
         for n in s["at"] if "bat" in s else ():  # the table's angles start at the back and go around to the right
             out.append(("Bat", s["bat"]["part"], *table.spot(n)[:2], s["bat"]["height"], math.radians(90 - table.parts[n]["end_angle" if up else "start_angle"]), False))
+    x, y = spec["side_rails"]["middle"]
+    out += [("Side rail", spec["side_rails"]["part"], x, y, 0.0, 0.0, False), ("Side rail", spec["side_rails"]["part"], -x, y, 0.0, math.pi, False)]
+    out.append(("Backboard", spec["backboard"]["part"], 0.0, LENGTH / 2, -spec["board"]["thickness"], 0.0, False))
     for s in spec["hardware"]:
         for i in items:
-            if i.part in s.get("with", {}):
+            if i.part in s.get("with", {}) and i.name not in s.get("but_not", ()) and i.name in s.get("only", [i.name]):
                 o = i.at.transform((0, 0, 0))
                 out.append((s["name"], s["part"], o.x, o.y, s["with"][i.part], math.pi if i.mirror else 0.0, i.mirror))  # a mirrored flat part is one flipped over
                 used.add(i.part)
-            if i.part in s.get("holes", ()):
+            if i.part in s.get("holes", ()) or i.part.startswith(tuple(s.get("holes_in_all", ["-"]))):
                 heights = s["height"] if isinstance(s["height"], list) else [s["height"]]
-                out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, z, 0.0, False) for layer, e in i.curves if layer == "THROUGH" for z in heights]
+                out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, z, 0.0, False) for layer, e in i.curves if layer == "THROUGH" for z in heights
+                        if ("size" not in s or abs(2 * e.dxf.radius - s["size"]) < .05) and ("near" not in s or math.dist((e.dxf.center.x, e.dxf.center.y), s["near"]) < 3)]
                 used.add(i.part)
         out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, s["height"], 0.0, False) for e in space if e.dxf.layer == s.get("layer")]
     for n in sorted({n for s in spec["hardware"] for k in ("with", "holes") for n in s.get(k, ())} - used):
@@ -412,6 +424,39 @@ def rows(m):
     return [i.x - o.x, j.x - o.x, i.y - o.y, j.y - o.y, o.x, o.y]
 
 
+def rails(spec):
+    """The side rails, seen from above."""
+    (x, y), (wide, long, _) = spec["side_rails"]["middle"], spec["side_rails"]["size"]
+    return [box(m - wide / 2, y - long / 2, m + wide / 2, y + long / 2) for m in (-x, x)]
+
+
+def under_rails(table, spec):
+    """Guides, blocks and ramps of the table that go more than 1 mm into a side rail, or that pass less than a ramp's floor above it:
+    [(name, mm, from y, to y, height above the rail or None)]"""
+    out, gone, high = [], {n for s in spec["mech"] for n in s.get("replaces", ())}, spec["side_rails"]["size"][2]
+    for n in [n for k in ("guides", "blocks", "ramps") for n in spec[k]["parts"] if n not in gone]:
+        j, ramp = table.parts[n], table.parts[n]["$type"] == "ramp"
+        line = table.line(n, not ramp)
+        if len(line) < 2:
+            continue
+        wide = [max(j.get(k, 1), 1) * UNIT / 2 for k in ("width_bottom", "width_top")]
+        area = Polygon(tapered(line, *wide) if ramp else line).buffer(0)
+        for rail in rails(spec):
+            part = area.intersection(rail)
+            if part.area < 1 or (deep := part.bounds[2] - part.bounds[0]) < 1:
+                continue
+            room = None
+            if ramp:  # its floor climbs evenly along its middle
+                way = LineString(line)
+                along = [way.project(Point(p), normalized=True) for g in getattr(part, "geoms", [part]) for p in g.exterior.coords]
+                room = min(j["height_bottom"] + (j["height_top"] - j["height_bottom"]) * t for t in along) * UNIT - high
+            elif j["height_bottom"] * UNIT > high:
+                continue
+            if room is None or room < RAMP_FLOOR:
+                out.append((n, deep, part.bounds[1], part.bounds[3], room))
+    return out
+
+
 def forgotten(table, spec):
     """Parts of the table that the ball can touch, or that do something, and that parts.toml doesn't mention."""
     known = {n for s in spec["mech"] for k in ("at", "replaces") for n in s.get(k, ())} | {n for s in spec["mech"] for f in s.get("fit", ()) for n in f}
@@ -421,6 +466,19 @@ def forgotten(table, spec):
     acts = {"flipper", "kicker", "spinner", "bumper", "gate", "plunger", "trigger"}
     return [n for n, j in sorted(table.parts.items()) if n not in known and not n.startswith("zCol_Rubber_")
             and n not in {m["at"] for m in spec.get("missing", [])} and (j.get("collidable") or j["$type"] in acts)]
+
+
+def changed(table, spec, seen):
+    """Parts of the table that we have drawn a real part for by hand, and that have changed since: the drawing doesn't follow by itself. Also what
+    is new or gone. With seen: the table is right as it is now, from here on."""
+    names = sorted({n for s in spec["mech"] for n in s.get("replaces", ())} | set(spec["ramps"]["parts"]))
+    keys = ("center", "position", "dragpoints", "height_bottom", "height_top", "width_bottom", "width_top", "size")
+    digest = lambda j: hashlib.sha1(json.dumps({k: [(p["center"], p["position_z"], p["smooth"]) for p in j[k]] if k == "dragpoints" else j[k] for k in keys if k in j}, sort_keys=True).encode()).hexdigest()[:10]
+    now, file = {n: digest(table.parts[n]) for n in names}, HERE / "table-seen.json"
+    if seen or not file.exists():
+        file.write_text(json.dumps(now, indent=1) + "\n", encoding="utf-8", newline="\n")
+    was = json.loads(file.read_text(encoding="utf-8"))
+    return [n for n in sorted(set(now) | set(was)) if now.get(n) != was.get(n)]
 
 
 def groove(lane, board):
@@ -437,13 +495,14 @@ def groove(lane, board):
 
 def missed(items, table, spec, hardware):
     """Rollovers that a ball can pass without pushing the wire down far enough: (name, room left and right for the middle of the ball)."""
-    walls = [LineString(table.line(n, False)).buffer(max(table.parts[n].get("width_bottom", 0) * UNIT / 2, .1)) for n in spec["guides"]["parts"]]
+    replaced = {n for s in spec["mech"] for n in s.get("replaces", ())}
+    walls = [LineString(table.line(n, False)).buffer(max(table.parts[n].get("width_bottom", 0) * UNIT / 2, .1)) for n in spec["guides"]["parts"] if n not in replaced] + rails(spec)
     for name, j in table.parts.items():
         if name.startswith("zCol_Rubber_Post"):
             walls.append(Point(table.spot(name)[:2]).buffer(j["size"]["x"] * UNIT / 2))
         elif j["$type"] == "surface" and j.get("collidable") and j["height_bottom"] < 25 and j["height_top"] > 10:
             walls.append(Polygon(table.line(name, True)).buffer(0))
-    walls += [affine_transform(hardware.above(i.part), rows(i.at)) for i in items if i.part.startswith("lane-guides/")]
+    walls += [affine_transform(hardware.above(i.part), rows(i.at)) for i in items if i.part.startswith(("lane-guides/", "guides/"))]
     walls = unary_union(walls)
     reach = math.sqrt(BALL ** 2 - (BALL - WIRE + PUSH) ** 2)  # how far beside the wire the middle of the ball may be
     out = []
@@ -473,7 +532,9 @@ def problems(items, board, fixed, ours_not, inserts):
                 if not other.is_empty and (shape_.distance(other) < room or shape_.intersection(other).area > 1):
                     if kind == "insert and mech":
                         height = next((d for d in HEIGHTS if shape_.intersection(i.slab(d)).area > 1), None)
-                        kind += f", with {f'less than {height}' if height else f'more than {HEIGHTS[-1]}'} mm of height for the light"
+                        if not height:  # far enough below it
+                            continue
+                        kind += f", with less than {height} mm of height for the light"
                     out.append((kind, name, i, shape_.distance(other) or -min_width(shape_.intersection(other))))
     for k, a in enumerate(items):
         if not a.cuts.is_empty:
@@ -486,7 +547,7 @@ def problems(items, board, fixed, ours_not, inserts):
                     out.append(("cuts", a, "LotKO's cuts or the shooter lane", a.cuts.distance(f)))
         if a.name not in ours_not:
             left, _, right, _ = a.below.bounds if not a.below.is_empty else (0, 0, 0, 0)
-            if max(-left, right) > board.bounds[2]:
+            if max(-left, right) > board.bounds[2] and not a.sticks_out:
                 out.append(("mechs", a, "the side of the cabinet", board.bounds[2] - max(-left, right)))
             for f in fixed:
                 if not a.below.is_empty and a.below.distance(f) < ROOM:
@@ -501,7 +562,7 @@ def problems(items, board, fixed, ours_not, inserts):
                 if not p.is_empty and not q.is_empty and (p.distance(q) < room or p.intersection(q).area > 1):
                     out.append((kind, a, b, p.distance(q) or -min_width(p.intersection(q))))
             for p, q in ((a, b), (b, a)):
-                if q.cuts.intersection(p.below).area > 1 and a.below.distance(b.below) >= ROOM and q.nuts.is_empty:
+                if q.cuts.intersection(p.below).area > 1 and (q.below.is_empty or a.below.distance(b.below) >= ROOM) and q.nuts.is_empty:
                     out.append(("mechs", p, f"the cut of {q}", -min_width(q.cuts.intersection(p.below))))
                 if any(s.distance(q.cuts) < 1 for s in p.screws if not q.cuts.is_empty):
                     out.append(("screw in a cut", p, q, 0))
@@ -510,7 +571,7 @@ def problems(items, board, fixed, ours_not, inserts):
 
 def lights(items, inserts):
     """Every insert gets a light board that touches nothing: {name: board}, and those that can't: [(name, why)]."""
-    busy = unary_union([g for i in items for g in (i.below, i.cuts, i.nuts) if not g.is_empty])
+    busy = unary_union([g for i in items for g in (i.slab(HEIGHTS[-1]), i.cuts, i.nuts) if not g.is_empty])
     free = {}
     for name, area in inserts.items():
         c = area.centroid
@@ -554,6 +615,7 @@ def min_width(area):
 def options(doc, more=()):
     ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hardware", type=Path, default=ROOT.parent / "pinball-hardware", help="the pinball-hardware repo")
+    ap.add_argument("--seen", action="store_true", help="the parts drawn by hand match the table as it is now: remember that")
     for name, text in more:
         ap.add_argument(name, action="store_true", help=text)
     a = ap.parse_args()
@@ -587,9 +649,10 @@ def draw(a):
     mark = lambda layer, points, close: space.add_lwpolyline(points, close=close, dxfattribs={"layer": layer})
     mark("CARVE_SHOOTER_LANE", lane, True)
     mark("CARVE_SHOOTER_LANE", [(spec["shooter_lane"]["middle"], y) for y in (lane[0][1], lane[40][1])], False)
-    for n in spec["guides"]["parts"]:
+    gone = {n for m in spec["mech"] for n in m.get("replaces", [])}  # a real part is there now
+    for n in [n for n in spec["guides"]["parts"] if n not in gone]:
         mark("MARK_GUIDES", table.line(n, False), False)
-    for n in spec["blocks"]["parts"]:
+    for n in [n for n in spec["blocks"]["parts"] if n not in gone]:
         area = Polygon(table.line(n, True)).buffer(0).intersection(box(*outline.bounds))
         for g in getattr(area, "geoms", [area]):
             mark("MARK_BLOCKS", list(g.exterior.coords), True)
@@ -600,6 +663,8 @@ def draw(a):
             over = max(y for x, y in tapered(line, j["width_bottom"] * UNIT / 2, j["width_top"] * UNIT / 2)) - LENGTH / 2
             if over > 0:
                 print(f"{n} sticks {over:.1f} mm over the top of the board")
+    for rail in rails(spec):
+        mark("MARK_RAILS", list(rail.exterior.coords), True)
     text = lambda s, x, y, h=2.5: space.add_text(s, height=h, dxfattribs={"layer": "TEXT"}).set_placement((x + 4, y + 2))
     for i in items:
         for layer, e in i.curves:
@@ -633,6 +698,13 @@ def draw(a):
     print("\nDoesn't fit yet, in mm. Negative: that much overlap")
     for kind, lines in groups.items():
         print(f"{kind}:", *lines, sep="\n")
+    if low := under_rails(table, spec):
+        print("in the way of a side rail:", *(f"  {n}: {deep:.1f}, from y {a:.0f} to {b:.0f}" + (f", {room:.1f} above it" if room and room > 0 else "") for n, deep, a, b, room in low), sep="\n")
+    waiting = [m["name"] for m in spec.get("missing", [])] + [f"{', '.join(names)}: {why}" for why, names in spec["not_on_playfield"].items() if "no mech yet" in why]
+    if waiting:
+        print("\nIN THE TABLE, BUT NOT ON THE REAL BOARD YET:", *(f"  {w}" for w in waiting), sep="\n")
+    if moved_since := changed(table, spec, a.seen):
+        print("\nCHANGED IN THE TABLE since its real part was drawn by hand. Compare them, then run make.py --seen:", *(f"  {n}" for n in moved_since), sep="\n")
     if dark:
         print("no room for a light board:", *(f"  {name}: {why}" for name, why in dark), sep="\n")
     print("\nRoom beside the wire of a rollover, for the middle of the ball, in mm:")

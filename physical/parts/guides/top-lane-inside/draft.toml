@@ -1,0 +1,31 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that top-lane-inside.sc is the original
+name = "Top lane inside"
+color = "#5f8f8a"
+table = ["Ramp020"]
+
+[path] # of the side that the ball rolls on
+ball = "right"
+start = [28.81, 437.28] # right behind the upright of the spinner
+heading = 102.56
+moves = [["line", 10.0], ["arc", 71.77, 37.21], ["arc", 121.56, 36.71], ["line", 80.0]]
+
+[[strip]]
+name = "Strip"
+from = 3
+to = 211
+
+[[foot]]
+name = "Foot 1"
+at = 22
+
+[[foot]]
+name = "Foot 2"
+at = 102
+
+[[foot]]
+name = "Foot 3"
+at = 160
+
+[[foot]]
+name = "Foot 4"
+at = 204

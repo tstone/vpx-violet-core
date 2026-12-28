@@ -1,0 +1,49 @@
+# The first drawing of the ball path from the return ramp to the right inlane, for ramp.py in .claude/skills/pinball-printed-ramps. After that return-ball-path.sc is the original
+name = "Return ball path"
+color = "#8cc0a0"
+table = ["Ramp008_Gate", "Ramp008"]
+
+[path]
+start = [189.7, -46.5] # where the return ramp ends
+heading = -90.0
+moves = [["line", 31.5], ["arc", 100.0, -25.25], ["line", 71.29], ["arc", 76.4, 25.25]] # the last bend is tighter, to drop the ball away from the wire of the inlane
+
+[walls]
+half = 15.0
+left = 2.4
+right = 2.4
+
+[flat]
+floor = 41.0 # its underside is 1 mm above the studs of posts 11 and 12, which end at 37
+lean = [0.0, 0.0] # level: the machine leans 6.5 degrees
+thick = 6.0 # drawn deeper than needed, then cut flat at under
+under = 38.0 # its flat underside
+wall = 16.0
+left = [[0, 20.0], [60, 20.0], [85, 16.0], [180.5, 16.0]] # a fast ball still hops here
+right = [[0, 20.0], [60, 20.0], [85, 16.0], [180.5, 16.0]]
+
+[joint]
+long = 12.0
+screws = [-6.5, 6.5] # inside the lean of the walls, so a driver reaches them
+
+[stop]
+long = 34.0
+
+# the ears are as low as the floor, so the part prints flat. A loose spacer of 8.1 mm fills the room down to the hex of a long stud 530-5008-00 in a star post. An 8-32 nut goes on top
+[[ear]] # on the star post beside the right outlane
+name = "Ear right"
+at = 106.6
+side = 1
+reach = 27.3
+thick = 3.0
+hole = 4.6
+on_post = true
+
+[[ear]] # on the top star post of the right slingshot
+name = "Ear left"
+at = 175.5
+side = -1
+reach = 24.0
+thick = 3.0
+hole = 4.6
+on_post = true

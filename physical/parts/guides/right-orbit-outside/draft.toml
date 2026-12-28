@@ -1,0 +1,70 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that right-orbit-outside.sc is the original
+name = "Right orbit outside"
+color = "#7a6bb0"
+table = ["Ramp002"]
+high = 50.0 # a plunged ball comes over the ramp at 21 and flies along this wall
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [173.09, 220.52]
+heading = 64.08
+moves = [["arc", 684.36, 6.25], ["line", 76.12], ["arc", 308.89, 12.82], ["arc", 65.87, 63.53], ["arc", 63.58, 33.31], ["line", 20.24]]
+
+[[strip]]
+name = "Strip 1"
+from = 4
+to = 60
+
+[[strip]]
+name = "Strip 2"
+from = 262
+to = 346
+
+[[foot]]
+name = "Foot 1"
+at = 11
+
+[[seat]] # under the spacer of the helix ramp's ball path, which hangs over this guide. The screw from below holds both
+name = "Seat"
+at = 50.6
+out = 8.2
+
+[[foot]]
+name = "Foot 3"
+at = 278
+rib = 44.0
+
+[[foot]]
+name = "Foot 4"
+at = 335
+rib = 44.0
+
+[[cut]] # as high as the other guides, where no ball comes from above
+name = "Low part"
+corners = [[150.0, 200.0], [240.0, 200.0], [240.0, 285.0], [150.0, 285.0]]
+bottom = 27.9
+top = 60.0
+
+[[cut]] # the plunged ball rolls over it here, from the wedge of the plunge ramp into the lane
+name = "Below the plunged ball"
+corners = [[150.0, 285.0], [250.0, 285.0], [250.0, 395.5], [150.0, 395.5]]
+bottom = 20.0
+top = 60.0
+
+[[cut]] # the tall part starts a little behind the right wall of the plunge ramp, so the plunged ball never meets an edge
+name = "Behind the ramp's wall"
+corners = [[220.0, 395.0], [241.1, 395.0], [241.1, 412.6], [220.0, 412.6]]
+bottom = 20.0
+top = 60.0
+
+[[solid]] # where that cut leaves too little of the wall
+name = "Shoulder"
+corners = [[238.6, 395.5], [244.4, 395.5], [244.4, 430.0], [243.6, 430.0], [242.4, 415.0]]
+
+[[cut]] # the side rail is behind it. Above the rail it has its full thickness
+name = "Side rail"
+corners = [[244.7, 380.0], [265.0, 380.0], [265.0, 500.0], [244.7, 500.0]]
+bottom = -1.0
+top = 29.6
+
+

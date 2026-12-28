@@ -1,0 +1,40 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that top-lane-outside.sc is the original
+name = "Top lane outside"
+color = "#7a6bb0"
+table = ["Ramp012"]
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [89.74, 343.26]
+heading = 88.68
+moves = [["arc", 536.57, 6.67], ["line", 28.26], ["arc", 229.47, 12.75], ["arc", 68.01, 45.35], ["arc", 246.0, 26.19], ["line", 80.5]]
+
+[[strip]]
+name = "Strip 1"
+from = 2
+to = 18
+
+[[strip]]
+name = "Strip 2"
+from = 120
+to = 345
+
+[[foot]]
+name = "Foot 1"
+at = 9
+
+[[foot]]
+name = "Foot 2"
+at = 183
+
+[[foot]]
+name = "Foot 3"
+at = 238
+
+[[block_foot]] # a ball path is above it
+name = "Foot 4"
+at = 300
+
+[[block_foot]] # a ball path is above it
+name = "Foot 5"
+at = 372

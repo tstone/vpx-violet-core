@@ -16,7 +16,10 @@ thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the s
 # move   [x, y] from the spot in the table to the zero point of the part, before turning
 # shift  how far the real part is from where the table has it, in mm on the board. The table should follow
 # screws "top": twist screws 237-5957-00 through the board from above, with a nut below the bracket, instead of wood screws from below
+# screws_top  the same, only for these holes of the part: [x, y] in its own drawing
 # passes other mechs that it may overlap with on the drawing, as they are not at the same depth. model.py checks that they don't touch
+# turned_over  the model is upside down: it is turned over below the board. The number is how thick its plate is
+# sticks_out     it is meant to go past the side of the board
 # free   the mech may point other ways too: the script tries one every so many degrees, and takes the one with the most room for
 #        the other mechs and the inserts
 
@@ -60,7 +63,7 @@ name = "Mine head shaft"
 part = "mechs/mine-shaft" # an assembly of its own, in physical/parts: the hole under the shed, the chute below the board, the scoop, and both hoods
 at = ["LiftKicker"]
 turn = 16.86 # along the lane
-replaces = ["MineKicker", "MineHood", "MineBlock"]
+replaces = ["MineKicker", "MineHood", "MineBlock", "HoistGuideR", "CapTubeBackR"] # the last two: the outsides of its entry hood are those walls
 
 [[mech]]
 name = "Mana Well magnet"
@@ -75,7 +78,8 @@ at = ["Target006"]
 replaces = ["Target005", "Target006", "Target007"]
 # the faces look to -Y in the drawing, and are 6.1 mm in front of the zero point at the height where the ball hits
 move = [0.0, 6.1]
-shift = [8.0, 4.0] # the real bank is wider than the table's, and here its bracket is clear of the posts around it
+shift = [0.0, 5.3] # up, as its bracket is longer than the table's bank: clear of the T-nut of post 08
+screws_top = [[-47.9, -20.1], [46.9, -20.1]] # the outer two of the front row: twist screws, so the bank sits right at once. The other six are wood screws
 
 [[mech]]
 name = "Standup target"
@@ -113,6 +117,21 @@ move = [-10.0, 0.0] # its face is this far in front of its zero point
 # later: part = "mechs/kicking-target", an assembly of its own in physical/parts, from the maker's diagram. Then without the move
 replaces = ["KickTargetBlock"]
 
+# Below the center crystal: a target, and in front of it two pins that come up and hold the ball
+[[mech]]
+name = "Center crystal target"
+part = "switches/PBL-100-0215-00-71" # 25 mm wide in a lane of 36, so a ball can't pass it. The table's is 31
+at = ["CrystalTarget"]
+turn = -90
+move = [-1.9, 0.0] # its face is 10 mm in front of its zero point, and the table's 8.1 in front of the middle of its block
+
+[[mech]]
+name = "Center crystal lock"
+part = "mechs/crystal-lock" # an assembly of its own, in physical/parts: an up post with a crossbar and two pins
+at = ["ForkRings"]
+free = 180          # the pins stay side by side
+replaces = ["Fork1", "Fork2"]
+
 # The end of the machine beside the clear ramp, that balls come back from. Printed. spot is its front corner
 [[mech]]
 name = "Rebound block"
@@ -120,7 +139,212 @@ part = "blocks/rebound-block"
 spot = [116.05, 46.32]
 replaces = ["AnvilBlock"]
 
-# a stand-in for a mech that we still have to design: just targets, with a printed block around them
+# The rails lie on the board, flush with its sides and its back edge, with their flat back towards the ball. Placed as in the 3D model of LotKO. Their
+# screw holes are not on the drawing yet
+[side_rails]
+part = "rails/535-1362-00"
+middle = [251.227, 44.45] # of the right one. The left one is the same rail, turned around
+size = [11.65, 1054.1, 29.21]
+
+# Stands behind the board, from its under side up, as high and wide as on LotKO. That leaves room beside it for the rolled ends of the rear slides
+[backboard]
+part = "boards/backboard"
+
+# What the board rests on when it slides out of the cabinet and tilts up. Placed as in the 3D model of LotKO, like the rails.
+# The slides protect the wood: their rolled ends go up around the back edge of the board. In pinball-hardware they roll down
+[[mech]]
+name = "Rear slide left"
+part = "brackets/535-5988-01"
+spot = [-248.0, 571.7]
+turned_over = 1.6
+
+[[mech]]
+name = "Rear slide right"
+part = "brackets/535-5988-01"
+spot = [248.0, 571.7]
+turned_over = 1.6
+
+[[mech]]
+name = "Support pin left"
+part = "brackets/500-5329-03"
+spot = [-247.5, 308.2]
+turn = 180
+sticks_out = true # the pin rests in a bracket on the side of the cabinet
+
+[[mech]]
+name = "Support pin right"
+part = "brackets/500-5329-03"
+spot = [247.5, 308.2]
+sticks_out = true
+
+# The ramps, and the ball paths that go on from them. All printed for stage 1. They are drawn where they stand on the board, so move takes them back from
+# spot, which is only where the drawing has their name. Their shapes are in physical/parts/ramps, see the skill pinball-printed-ramps
+[[mech]]
+name = "Corner ramp"
+part = "ramps/corner-ramp"
+spot = [-215.0, 520.0]
+move = [215.0, -520.0]
+
+[[mech]]
+name = "Loop ball path"
+part = "ramps/loop-ball-path"
+spot = [-190.0, 350.0]
+move = [190.0, -350.0]
+
+[[mech]]
+name = "Left ramp"
+part = "ramps/left-ramp"
+spot = [-150.0, 415.0]
+move = [150.0, -415.0]
+
+[[mech]]
+name = "Left ball path"
+part = "ramps/left-ball-path"
+spot = [-40.0, 535.0]
+move = [40.0, -535.0]
+
+[[mech]]
+name = "Helix ramp"
+part = "ramps/helix-ramp"
+spot = [112.0, 430.0]
+move = [-112.0, -430.0]
+
+[[mech]]
+name = "Helix ball path"
+part = "ramps/helix-ball-path"
+spot = [185.0, 325.0]
+move = [-185.0, -325.0]
+
+[[mech]]
+name = "Return ramp"
+part = "ramps/return-ramp"
+spot = [188.0, 50.0]
+move = [-188.0, -50.0]
+
+[[mech]]
+name = "Return ball path"
+part = "ramps/return-ball-path"
+spot = [165.0, -150.0]
+move = [-165.0, 150.0]
+
+[[mech]]
+name = "Plunge ramp"
+part = "ramps/plunge-ramp"
+spot = [227.0, -40.0]
+move = [-227.0, 40.0]
+
+[[mech]]
+name = "Plunge top"
+part = "ramps/plunge-top"
+spot = [226.0, 200.0]
+move = [-226.0, -200.0]
+
+[[mech]]
+name = "Mine ball path top"
+part = "ramps/mine-ball-path-top"
+spot = [-215.0, 150.0]
+move = [215.0, -150.0]
+replaces = ["Ramp017"]
+
+[[mech]]
+name = "Mine ball path"
+part = "ramps/mine-ball-path"
+spot = [-210.0, -100.0]
+move = [210.0, 100.0]
+
+# The guides that a ball rolls along: printed walls, with slotted feet behind them so they can be moved about 3 mm. Drawn where they stand on the board,
+# like the ramps. See guides.md in the skill pinball-playfield
+[[mech]]
+name = "Left orbit outside"
+part = "guides/left-orbit-outside"
+spot = [-228.0, 200.0]
+move = [228.0, -200.0]
+replaces = ["Ramp001", "LeftOrbit_Stop"] # the second only fills the room behind it
+
+[[mech]]
+name = "Left orbit inside"
+part = "guides/left-orbit-inside"
+spot = [-180.0, 220.0]
+move = [180.0, -220.0]
+replaces = ["Ramp023", "CapTubeFrontL"] # its lower end is the captive ball's wall too
+
+[[mech]]
+name = "Right orbit outside"
+part = "guides/right-orbit-outside"
+spot = [231.0, 470.0]
+move = [-231.0, -470.0]
+replaces = ["Ramp002", "ShooterGuard"]
+
+[[mech]]
+name = "Top lane outside"
+part = "guides/top-lane-outside"
+spot = [60.0, 520.0]
+move = [-60.0, -520.0]
+replaces = ["Ramp012"]
+
+[[mech]]
+name = "Top lane inside"
+part = "guides/top-lane-inside"
+spot = [-20.0, 495.0]
+move = [20.0, -495.0]
+replaces = ["Ramp020"]
+
+[[mech]]
+name = "Loop entry" # not in the table: a wall from the kicking target to the upright of the spinner. There, a block was in the way
+part = "guides/loop-entry"
+spot = [20.0, 400.0]
+move = [-20.0, -400.0]
+
+[[mech]]
+name = "Center crystal left"
+part = "guides/center-crystal-left"
+spot = [-82.0, 435.0]
+move = [82.0, -435.0]
+replaces = ["SpireGuardC1"]
+
+[[mech]]
+name = "Center crystal right"
+part = "guides/center-crystal-right"
+spot = [-15.0, 430.0]
+move = [15.0, -430.0]
+replaces = ["SpireScoopWall", "SpireGuardC2"] # the last one only closed a gap in the table
+
+[[mech]]
+name = "Right crystal"
+part = "guides/right-crystal"
+spot = [180.0, 425.0]
+move = [-180.0, -425.0]
+replaces = ["SpireGuardR"]
+
+[[mech]]
+name = "Mine back"
+part = "guides/mine-back"
+spot = [-105.0, 248.0]
+move = [105.0, -248.0]
+replaces = ["UpperGuide"]
+
+[[mech]]
+name = "Mine left"
+part = "guides/mine-left"
+spot = [-109.0, 105.0]
+move = [109.0, -105.0]
+replaces = ["HoistGuide", "CapTubeFrontR"] # its other side is the captive ball's wall too
+
+[[mech]]
+name = "Plunger lane divider"
+part = "guides/plunger-lane-divider"
+spot = [207.0, -240.0]
+move = [-207.0, 240.0]
+replaces = ["Ramp024"]
+
+# a stand-in for a mech that we still have to design: two real targets, and behind them a printed base and tub as big as the cart in the table
+[[mech]]
+name = "Ore cart"
+part = "mechs/ore-cart"
+spot = [108.95, 294.2]
+turn = -20
+replaces = ["OreCartBlock"]
+
 [[mech]]
 name = "Ore cart wheel"
 part = "switches/A-18530"
@@ -141,13 +365,28 @@ name = "Spinner center"
 part = "switches/18-7002-0X"
 at = ["Spinner002"]
 turn = 180
-shift = [-3.5, 6.0] # its upright against the left guide, and clear of the block of the kicking target
+shift = [-6.4, 2.8] # square to the lane, its upright just behind the ends of both left guides, so a ball never meets its edge
 
 [[mech]]
 name = "Rollover"
 part = "switches/SP-SW-002"
 free = 180         # its bracket can be at either end of the slot
-at = ["LeftInlane", "RightInlane", "SwLeftOutlane", "SwRightOutlane", "SwUpperLoop"]
+at = ["SwLeftOutlane", "SwRightOutlane", "SwUpperLoop"]
+
+# These two are nearer the player than in the table: both ball paths drop the ball where the table has them, and it would land on the wire
+[[mech]]
+name = "Rollover LeftInlane"
+part = "switches/SP-SW-002"
+at = ["LeftInlane"]
+free = 180
+shift = [3.2, -34.0] # to the side for a T-nut of the lane guide
+
+[[mech]]
+name = "Rollover RightInlane"
+part = "switches/SP-SW-002"
+at = ["RightInlane"]
+free = 180
+shift = [0.0, -34.0]
 
 # These three are further along their lane than in the table, where it is narrow enough: elsewhere a ball can pass beside the wire
 [[mech]]
@@ -249,6 +488,9 @@ more_holes = [[0.0, -6.35], [0.0, 6.35]]
 # --- hardware: what holds the parts above. It is only in the 3D assembly, and makes no cuts of its own ---
 # with   one for each of these parts, on its axis: { part = height of the zero point of the hardware above the board }
 # holes  or one in each hole of these parts, or one at each of a list of heights
+# holes_in_all  the same for every part whose folder starts with this
+# size, near  only the holes that are this wide, or within 3 mm of this place on the board
+# only, but_not  only at these items, or not at these
 # layer  or one in each circle on this layer of the drawing
 # T-nuts are here, as they take room below the board. Other nuts follow from the hole in the board: 4.93 mm is a 10-32 nut with a washer,
 # and each twist screw has a 6-32 nut. Wood screws are the circles on SCREWS_BELOW and SCREWS_TOP
@@ -257,6 +499,32 @@ more_holes = [[0.0, -6.35], [0.0, 6.35]]
 name = "Post stud"
 part = "posts/530-5012-02"
 with = { "posts/03-8319-13" = 0.44, "posts/550-5059-XX" = 0.0 } # its hex lies on top of the post
+# these five carry a ball path, on the taller stud below. No ball path rolls over a post that carries it: a stud ends 37 mm above the board, and one that carries something 45
+but_not = ["Post 01", "Post 04", "Post 10", "Post 14"]
+
+[[hardware]]
+name = "Tall post stud"
+part = "posts/530-5008-00" # 8-32 above its hex, long enough for a spacer, the ear of a ball path and a nut
+with = { "posts/03-8319-13" = 0.44, "posts/550-5059-XX" = 0.0 }
+only = ["Post 01", "Post 04", "Post 10", "Post 14"]
+
+[[hardware]]
+name = "Post spacer star" # printed, loose: from the hex up to the flat underside of the ball path, at 38.0
+part = "spacers/post-spacer-star"
+with = { "posts/03-8319-13" = 29.9 }
+only = ["Post 01", "Post 04", "Post 10", "Post 14"]
+
+[[hardware]]
+name = "Nut 8-32"
+part = "bolts/nut-8-32"
+with = { "posts/03-8319-13" = 41.1 } # on the arms of the return of the mine
+only = ["Post 01", "Post 10"]
+
+[[hardware]]
+name = "Nut 8-32"
+part = "bolts/nut-8-32"
+with = { "posts/03-8319-13" = 41.0 } # on those of the clear ramp
+only = ["Post 04", "Post 14"]
 
 [[hardware]]
 name = "T-nut"
@@ -300,6 +568,120 @@ name = "Lane guide plastic"
 part = "plastics/lane-plastic"
 with = { "lane-guides/lane-guide" = 31.04 } # its middle: on the hex of the stud, and half its own 3 mm
 
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.25in"
+holes = ["ramps/loop-ball-path"]
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.25in"
+holes = ["ramps/left-ball-path"]
+near = [108.9, 512.3] # its other end
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.375in"
+holes = ["ramps/left-ball-path"]
+near = [-114.8, 556.2]
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.375in"
+holes = ["ramps/mine-ball-path-top"]
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.375in"
+holes = ["ramps/mine-ball-path"]
+near = [-237.8, 59.8] # below the joint: its screw goes through both halves
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.5in"
+holes = ["ramps/mine-ball-path"]
+near = [-230.0, -86.0] # behind the rubbers of the left targets
+height = 0.0
+
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-1.125in"
+holes = ["ramps/helix-ball-path"]
+height = 3.175 # it stands on a foot of the right orbit's guide
+
+# The screws of those spacers: one from below through the board, one from above through the arm or the floor of the ball path. Heights from above: the top of the arm (37.75), or the floor there
+[[hardware]]
+name = "Screw 6-32 from below"
+part = "bolts/6-32x3-4-below"
+holes = ["ramps/loop-ball-path", "ramps/left-ball-path", "ramps/mine-ball-path-top", "ramps/mine-ball-path"]
+height = 0.0
+
+[[hardware]]
+name = "Screw 6-32 from below"
+part = "bolts/6-32x1-below"
+holes = ["ramps/helix-ball-path"]
+height = 0.0 # an inch long: it goes through the foot of the guide too
+
+[[hardware]]
+name = "Screw 6-32 from above"
+part = "bolts/6-32x1-2-above"
+holes = ["ramps/loop-ball-path", "ramps/helix-ball-path"]
+height = 37.75
+
+[[hardware]]
+name = "Screw 6-32 from above"
+part = "bolts/6-32x1-2-above"
+holes = ["ramps/left-ball-path"]
+near = [108.9, 512.3]
+height = 37.75
+
+[[hardware]]
+name = "Screw 6-32 countersunk"
+part = "bolts/6-32x1-2-sunk"
+holes = ["ramps/left-ball-path"]
+near = [-114.8, 556.2]
+height = 39.17
+
+[[hardware]]
+name = "Screw 6-32 countersunk"
+part = "bolts/6-32x1-2-sunk"
+holes = ["ramps/mine-ball-path-top"]
+near = [-170.9, 229.5]
+height = 38.9
+
+[[hardware]]
+name = "Screw 6-32 countersunk"
+part = "bolts/6-32x1-2-sunk"
+holes = ["ramps/mine-ball-path-top"]
+near = [-237.8, 138.0]
+height = 39.66
+
+[[hardware]]
+name = "Screw 6-32 countersunk"
+part = "bolts/6-32x1-2-sunk"
+holes = ["ramps/mine-ball-path"]
+height = 41.0
+
+# What holds a printed ramp or guide from below: an M3 socket screw of 20 mm with a washer, through the board into a heat-set insert in the print
+[[hardware]]
+name = "Screw M3 from below"
+part = "bolts/m3x20"
+holes_in_all = ["ramps/", "guides/"]
+size = 3.4
+height = 0.0
+
+[[hardware]]
+name = "Screw M3 from below, wide washer"
+part = "bolts/m3x20-wide" # where the hole is 5.5 mm, so that the guide can move about 1 mm
+holes_in_all = ["guides/"]
+size = 5.5
+height = 0.0
+
 # --- rubbers: only in the 3D assembly ---
 
 [rubbers]
@@ -324,9 +706,9 @@ rounding = 3.175   # 1/8" on both edges
 
 # Inserts that are in another place than in the table, in mm on the board, as a mech is below them. The table should follow
 [inserts.shift]
-DigD = [49.0, -6.8] # the three of the drop targets: just past the bracket of the bank
-DigI = [49.8, -0.8]
-DigG = [51.1, 5.7]
+DigD = [41.0, -5.3] # the three of the drop targets: just past the bracket of the bank
+DigI = [41.8, 0.7]
+DigG = [43.1, 7.2]
 ShotHoist = [0.5, -1.6] # in front of the hole of the mine, which is deeper than the table's
 GemLeftOrbit = [20.0, 16.0] # beside its arrow
 ShotRightLane = [-2.0, 8.0] # both clear of the upper flipper's plate
@@ -341,7 +723,7 @@ parts = [
 
 [ramps]
 parts = [
-  "Ramp003", "Ramp004", "Ramp005", "Ramp006", "Ramp007", "Ramp008", "Ramp008_Gate", "Ramp008_Top", "Ramp009", "Ramp010", "Ramp013", "Ramp015", "Ramp017", "AnvilRampFlap",
+  "Ramp003", "Ramp004", "Ramp005", "Ramp005_Top", "Ramp006", "Ramp007", "Ramp008", "Ramp008_Gate", "Ramp008_Top", "Ramp009", "Ramp010", "Ramp013", "Ramp015", "Ramp017", "AnvilRampFlap",
 ]
 
 # blocks that the ball can hit: walls, sculpts and Violet Core's own mechs. Printed blocks in stage 1
@@ -354,10 +736,6 @@ parts = [
 
 # real parts that have no folder with a cutout yet: marked on the drawing, not cut
 # at is a part of the table with a middle
-[[missing]]
-name = "Center crystal, fork: two pins on one coil, no mech yet"
-at = "ForkRings"
-
 [[missing]]
 name = "Clear ramp, flag diverter: shaft with its coil below, no mech yet"
 at = "GateFlag_Iron"
@@ -372,15 +750,13 @@ at = "GateFlag_Iron"
 "part of the auto launch" = ["SwShooterLane"]
 "only in the simulation" = ["StartBallControl", "StopBallControl", "TriggerLF", "TriggerRF"]
 "above the playfield" = [
-  "LeftLedge_Low", "CapTubeRoof", "HoistBoards_Stop", "OrbitLid", "UpperFlipperCover", "BallDropL_Stop", "BallDropR_Stop", "BallDropU_Stop",
+  "LeftLedge_Low", "CapTubeRoof", "HoistBoards_Stop", "OrbitLid", "CornerLid", "LeftLid", "UpperFlipperCover", "BallDropL_Stop", "BallDropR_Stop", "BallDropU_Stop",
   "Wall002", "Wall12", "Wall228", "Wall5", "Wall7", "Wall30", "Wall31", "LoopRamp_Flange",
 ]
 "apron, trough and cabinet" = [
   "ApronBlock", "TroughDoor", "TroughWallHigh", "TroughWallLow", "Wall5bottom", "Wall15", "Wall17", "Wall22", "Wall3", "Wall350", "Wall4",
   "swTrough1", "swTrough2", "swTrough3", "Drain", "Primitive52",
 ]
-# the ball lock at the center crystal: on trial in the virtual table. A stand-up target goes behind CrystalTarget
 # the diverter in the clear ramp: on trial in the virtual table. The target is a plain 1 in stand-up in the face of the rebound block
 "diverter in the clear ramp and its target, no mech yet" = ["GateUp", "GateDown", "GateTarget"]
-"ball lock of the center crystal, no mech yet" = ["CrystalTarget", "Fork1", "Fork2"]
 "covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]

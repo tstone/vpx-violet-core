@@ -1,0 +1,15 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that mine-left.sc is the original
+name = "Mine left"
+color = "#7a6bb0"
+table = ["HoistGuide"]
+from_below = [[-106.6, 93.0], [-111.9, 117.0]] # M3 inserts
+
+[path] # of the side that the ball rolls on
+ball = "right"
+start = [-100.9, 85.5]
+heading = 92.0
+moves = [["line", 8.5], ["arc", 30.0, 15.0], ["line", 24.9]]
+
+[[solid]] # its other side is the wall of the captive ball's lane
+name = "Captive ball wall"
+corners = [[-102.4, 84.2], [-106.0, 82.6], [-119.2, 125.6], [-111.0, 125.6], [-104.5, 102.0], [-102.8, 94.0]]

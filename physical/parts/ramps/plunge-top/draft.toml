@@ -1,0 +1,42 @@
+# The first drawing of the end of the plunger lane, for ramp.py in .claude/skills/pinball-printed-ramps. After that plunge-top.sc is the original
+name = "Plunge top"
+color = "#a8843f"
+table = ["Ramp003", "Wall001"]
+from_below = [[231.5, 113.5], [226.0, 245.0], [226.0, 290.0], [230.0, 335.0]] # M3 inserts, for screws from below the board
+
+[path]
+start = [226.0, 106.8]
+heading = 90.0
+moves = [["line", 190.0]]
+
+[walls]
+half = 14.8
+left = 2.4
+right = 2.4
+
+[climb]
+from = 21.4 # a little lower than the end of the plunge ramp, so a ball that comes up meets no edge
+to = 21.4
+foot = 100.0
+crest = 100.0
+end = 0.0
+
+[[section]]
+name = "Start"
+left = 48.0
+right = 48.0
+
+[[section]]
+name = "End"
+left = 48.0
+right = 48.0
+
+[[block]] # the ball leaves to the left over its edge, and drops over the guide into the right lane
+name = "Wedge"
+corners = [[208.8, 295.9], [243.2, 295.9], [243.2, 392.0], [227.2, 348.8]]
+top = 21.4
+
+[[block]] # the plunged ball is higher than the side rail, so this wall goes on until the right orbit's outside guide takes over
+name = "Right wall"
+corners = [[240.8, 295.9], [243.2, 295.9], [243.2, 392.0], [240.8, 385.5]]
+top = 48.0

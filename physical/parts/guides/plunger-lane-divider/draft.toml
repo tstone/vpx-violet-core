@@ -1,0 +1,16 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that plunger-lane-divider.sc is the original
+name = "Plunger lane divider"
+color = "#7a6bb0"
+table = ["Ramp024"]
+loose = true # wide holes in the board, so it can move about 1 mm
+from_below = [[207.4, -315.0], [207.4, -255.0], [207.2, -200.0], [206.7, -140.0]] # M3 inserts
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [203.77, -349.0]
+heading = 90.21
+moves = [["line", 221.0]]
+
+[[solid]] # a ball on both sides, so no room for feet. It is thicker on the side of the plunger, where the lane is wide
+name = "Body"
+corners = [[205.5, -349.0], [208.8, -348.0], [211.2, -344.0], [211.2, -193.0], [210.2, -191.0], [210.2, -132.0], [208.2, -129.0], [205.0, -128.0]]

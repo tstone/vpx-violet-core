@@ -1,0 +1,38 @@
+# The first drawing of the upper half of the ball path from the mine to the left inlane, for ramp.py in .claude/skills/pinball-printed-ramps. After that mine-ball-path-top.sc is the original
+name = "Mine ball path top"
+color = "#7fa7c4"
+table = ["Ramp017"]
+
+[path]
+start = [-140.11, 216.67] # against the front of the turn hood, below its lip. 0.7 mm from it
+heading = 162.05
+moves = [["arc", 69.33, 107.95], ["line", 84.54]]
+
+[walls]
+half = 15.0 # the optos of the left spinner are right beside it
+left = 2.4
+right = 2.4
+
+[flat]
+# mm above the board along the way, level from side to side. The way out of the mine goes a little to the back at first, so the floor has to drop there. After the bend it rises 1.2 degrees towards the
+# player, where the machine drops 6.5: that keeps the lower half above the studs of the posts
+along = [[0, 40.45], [22, 39.0], [45, 38.7], [95, 38.7], [215.1, 41.1]]
+thick = 8.0 # drawn deeper than needed, then cut flat at under
+under = 34.92 # its flat underside: spacers of 1 3/8 in
+wall = 16.0
+left = [[0, 16.0], [70, 16.0], [95, 4.0], [215.1, 4.0]] # the ball goes along the right wall from the bend on, so the left only gets an edge
+
+[ledge] # the lower half lies on it. One screw goes through both, into the spacer below
+long = 13.0
+top = 38.0
+screws = [[6.4, -7.0]]
+
+[[boss]] # between the left orbit's inside guide and the hood
+name = "Leg mine"
+at = 30.0
+off = -10.0
+
+[[boss]] # behind the left orbit's outside guide
+name = "Leg rail"
+at = 143.3
+off = -7.0

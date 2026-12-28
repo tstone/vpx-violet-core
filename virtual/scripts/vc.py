@@ -37,7 +37,7 @@ VPX_WEB_SHA256 = "dd98fda576588831999d4242f48d9f6cd33e0f6094ba36c2fa0993f32c7097
 VPX_WEB_SOURCE = "https://github.com/vpinball/vpinball/tree/53174468b7eeef3379f481c8f95400d735660e51"
 
 # Highest ball position (maxZ) each ball test should reach, in order
-EXPECTED = {"plunge": [65, 80, 80], "reverse-ramp": [80, 80]}
+EXPECTED = {"plunge": [65, 90, 90], "reverse-ramp": [80, 80]}
 
 
 class Stop(Exception):

@@ -1,0 +1,32 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that left-orbit-inside.sc is the original
+name = "Left orbit inside"
+color = "#5f8f8a"
+table = ["Ramp023"]
+from_below = [[-146.0, 95.0], [-160.4, 140.0]] # M3 inserts in the solid part. This end stays where it is
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [-146.5, 84.8]
+heading = 109.55
+moves = [["line", 144.5], ["arc", 292.0, -12.0], ["arc", 27.3, -127.9], ["line", 38.0]]
+
+[[solid]] # between the orbit and the captive ball: its other side is the wall of the captive ball's lane
+name = "Captive ball wall"
+corners = [[-135.3, 75.0], [-139.0, 73.2], [-141.2, 74.2], [-146.3, 84.6], [-173.8, 168.0], [-163.8, 168.0]]
+
+[[strip]]
+name = "Strip"
+from = 86.0
+to = 302.0
+
+[[foot]]
+name = "Foot 1"
+at = 140.0
+
+[[foot]]
+name = "Foot 2"
+at = 192.0
+
+[[foot]]
+name = "Foot 3"
+at = 290.0

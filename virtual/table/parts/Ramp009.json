@@ -170,7 +170,7 @@
   "elasticity": 0.3,
   "height_bottom": 0.0,
   "hitEvent": false,
-  "height_top": 55.0,
+  "height_top": 64.5,
   "image": "",
   "image_walls": true,
   "physics_material": "zCol_Ramp",

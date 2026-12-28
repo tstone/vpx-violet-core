@@ -1,0 +1,36 @@
+# The first drawing of the ball path from the helix ramp to the upper flipper, for ramp.py in .claude/skills/pinball-printed-ramps. After that helix-ball-path.sc is the original
+name = "Helix ball path"
+color = "#b48ad0"
+table = ["Ramp010"]
+
+[path]
+start = [128.4, 374.0] # where the helix ramp ends
+heading = 313.3
+moves = [["arc", 62.2, 15.0], ["line", 17.47], ["arc", 62.0, -79.7], ["line", 7.54]] # it ends in the direction of the right lane, with its left wall above the right orbit's guide. The middle of the hole is then 16 mm from that guide: nearer than 15, and a ball stays on its top
+
+[walls]
+half = 16.2
+left = 2.4
+right = 2.4
+
+[flat]
+floor = 34.8 # level. The machine leans 6.5 degrees
+thick = 7.0 # drawn deeper than needed, then cut flat at under
+under = 31.75 # its flat underside. A ball in the right lane passes below it
+wall = 16.0
+right = [[0, 22.0], [45, 22.0], [70, 16.0], [127.6, 16.0]] # a fast ball still hops here
+
+[joint]
+long = 12.0
+screws = [-6.5, 6.5] # inside the lean of the walls, so a driver reaches them
+
+[stop]
+long = 34.0
+
+[[ear]] # out over the right orbit's guide. Its spacer stands on a foot of that guide, and one screw from below holds both. The ore cart's side stays free
+name = "Ear lane"
+at = 127.0
+side = 1
+reach = 24.4
+wide = 11.0
+seat = true

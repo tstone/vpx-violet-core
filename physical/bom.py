@@ -35,7 +35,9 @@ def count(items, space, spec):
     for part in [p for p in mechs if (HERE / "parts" / p / "assembly.toml").exists()]:  # a mech of our own: what is in it
         inside, n = tomllib.loads((HERE / "parts" / part / "assembly.toml").read_text(encoding="utf-8")), mechs.pop(part)
         for p in inside["part"] if inside.get("count", True) else []:
-            mechs[p.get("part") or "mechs/" + Path(p["file"]).stem] += n
+            mechs[p.get("real") or p.get("part") or "mechs/" + Path(p["file"]).stem] += n
+    for part in [p for p in mechs if "6-32x" in p or "m3x" in p]:  # the ore cart's screws: counted below
+        del mechs[part]
     mechs.update(s["part"] for s in spec.get("from_lotko", []) if s["part"] not in mechs)
     for part in [p for p in mechs if p.startswith("posts/")]:
         small[part] += mechs.pop(part)
@@ -43,12 +45,31 @@ def count(items, space, spec):
     long = sum(1 for i in items if i.part.startswith(FLIPPER) for layer, _ in i.curves if layer == "SCREWS_BELOW")
     small["10-32 nut and washer"] = sum(small[p] for p in NUT_10_32)
     small["6-32 nut"] = small["bolts/237-5957-00"] + sum(n for name, n in Counter(f[0] for f in fasteners).items() if name == "Lane guide stud")
-    block = 2 * sum(1 for i in items if i.part == "blocks/rebound-block")  # its two screws, each with a nut and washer
+    block = 2 * sum(1 for i in items if i.part in ("blocks/rebound-block", "mechs/ore-cart"))  # two screws each, with a nut and washer
     small["6-32 x 1-3/4 in screw"], small["6-32 nut"], small["#6 washer"] = block, small["6-32 nut"] + block, block
     mine = sum(1 for i in items if i.part == "mechs/mine-shaft")  # four long bolts through entry, board and subway, and the screws that hold the layers of the prints together
     small["6-32 x 2-1/2 in screw"], small["M3 x 35 screw"], small["M3 insert"] = 4 * mine, 6 * mine, 6 * mine
     small["6-32 nut"] += 4 * mine
+    lock = sum(1 for i in items if i.part == "mechs/crystal-lock")  # three screws hold its up post, two press on the pins
+    small["M3 x 10 screw"], small["M3 insert"], small["plunger screw"] = 5 * lock, small["M3 insert"] + 5 * lock, lock
+    tub = 2 * sum(1 for i in items if i.part == "mechs/ore-cart")
+    small["M3 x 10 screw"], small["M3 insert"] = small["M3 x 10 screw"] + tub, small["M3 insert"] + tub
+    drafts = [tomllib.loads((HERE / "parts" / i.part / "draft.toml").read_text(encoding="utf-8")) for i in items if i.part.startswith(("ramps/", "guides/"))]
+    each = lambda key, only=lambda q: True: sum(1 for d in drafts for q in d.get(key, []) if only(q))
+    ears, sunk = each("ear", lambda e: not e.get("on_post")), each("boss", lambda b: not b.get("on_post"))
+    seats = each("ear", lambda e: e.get("seat"))  # their spacer stands on the foot of a guide, so the screw from below is longer
+    small["6-32 x 3/4 in screw, ramp"], small["6-32 x 1 in screw, ramp"] = ears + sunk - seats, seats
+    small["6-32 x 1/2 in screw"], small["6-32 x 1/2 in countersunk screw"] = ears, sunk
+    small["#6 washer"] += 2 * ears + sunk
+    joints, up = sum(len(d["ledge"].get("inserts", [])) for d in drafts if "ledge" in d), sum(len(d.get("from_below", [])) for d in drafts)
+    small["M3 x 10 countersunk screw"], small["M3 x 20 screw"], small["M3 insert"] = joints, up, small["M3 insert"] + joints + up
+    small["#6 washer"] += each("foot") + each("slot")  # on the slots of the guides
+    small["M3 x 20 screw"], small["M3 insert"] = up + each("block_foot"), small["M3 insert"] + each("block_foot")
+    small["M3 wide washer"] = each("block_foot") + sum(len(d.get("from_below", [])) for d in drafts if d.get("loose"))
+    small["M3 washer"] = small["M3 x 20 screw"] - small["M3 wide washer"] + 3 * lock  # and below the screws of the up post
     small["#6 x 5/8 in wood screw"] = long
+    for part in [p for p in small if p.startswith(("bolts/m3x20", "bolts/6-32x"))]:  # only there to be seen in the assembly: counted above
+        del small[part]
     small["wood screw, other mechs"] = screws["SCREWS_BELOW"] + screws["SCREWS_TOP"] - long
     short = lambda c: {k.split("/", 1)[1] if re.match(r"[a-z-]+/", k) else k: n for k, n in c.items()}
     return short(mechs), short(small)

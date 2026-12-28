@@ -1,0 +1,39 @@
+# The first drawing of the ball path from the corner ramp to the upper loop, for ramp.py in .claude/skills/pinball-printed-ramps. After that loop-ball-path.sc is the original
+name = "Loop ball path"
+color = "#9d8fd0"
+table = ["Ramp015"]
+
+[path]
+start = [-224.6, 422.8] # 0.2 after the end of the corner ramp, as this end stands square to its leaning floor
+heading = 270
+moves = [["line", 12.3], ["arc", 80.0, 58], ["line", 75.0]]
+
+[walls]
+half = 16.2
+left = 2.4
+right = 2.4
+
+[flat]
+floor = 37.69
+lean = [-0.0083, 0.0175] # mm up per mm to the right, and per mm up the board
+thick = 7.0
+under = 31.75 # cut level there: it lies on the ledge of the corner ramp and on spacers of 1 1/4 in, and is about 3 mm thick at the exit
+wall = 16.0
+left = [[0, 16.0], [15, 16.0], [40, 4.0], [168.3, 4.0]] # the ball always goes along the right
+right = [[0, 29.0], [95, 29.0], [145, 16.0], [168.3, 16.0]] # a fast ball flies up to 10 mm high along this wall
+
+[joint]
+long = 11.6 # so the screws are above the inserts of the ramp
+screws = [-7.5, 7.5]
+
+[[ear]]
+name = "Ear left"
+at = 58.8
+side = -1
+reach = 24.5
+
+[[ear]]
+name = "Ear right"
+at = 48.3
+side = 1
+reach = 24.5
