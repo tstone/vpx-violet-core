@@ -1,4 +1,4 @@
-# The first drawing of the ball path from the helix ramp to the upper flipper, for ramp.py in .claude/skills/pinball-printed-ramps. After that helix-ball-path.sc is the original
+# The first drawing of the ball path from the helix ramp to the upper flipper, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that helix-ball-path.sc is the original
 name = "Helix ball path"
 color = "#b48ad0"
 table = ["Ramp010"]

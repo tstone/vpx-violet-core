@@ -1,4 +1,4 @@
-# The helix ramp's first drawing, for ramp.py in .claude/skills/pinball-printed-ramps. After that helix-ramp.sc is the original
+# The helix ramp's first drawing, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that helix-ramp.sc is the original
 name = "Helix ramp"
 color = "#8a5fa8"
 table = ["Ramp009"]

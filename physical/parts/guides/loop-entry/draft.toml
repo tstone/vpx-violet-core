@@ -1,4 +1,4 @@
-# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that loop-entry.sc is the original
+# The first drawing of this guide, for guide.py of the skill pinball-playfield in pinball-hardware. After that loop-entry.sc is the original
 name = "Loop entry"
 color = "#5f8f8a"
 table = ["Ramp020"]

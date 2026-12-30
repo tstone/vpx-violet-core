@@ -1,4 +1,4 @@
-# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that plunger-lane-divider.sc is the original
+# The first drawing of this guide, for guide.py of the skill pinball-playfield in pinball-hardware. After that plunger-lane-divider.sc is the original
 name = "Plunger lane divider"
 color = "#7a6bb0"
 table = ["Ramp024"]

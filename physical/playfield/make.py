@@ -439,7 +439,7 @@ def hardware_on(items, space, spec, up=False):
 
 def joints(part):
     """Where screws hold a ball path to the ramp before it, on its floor."""
-    sys.path.insert(0, str(ROOT / ".claude/skills/pinball-printed-ramps"))
+    mechs.skill("pinball-printed-ramps")
     from ramp import Ramp
     r = Ramp(Path(part).name)
     j = r.spec.get("joint", {})
@@ -689,13 +689,14 @@ def min_width(area):
 
 def options(doc, more=()):
     ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--hardware", type=Path, default=ROOT.parent / "pinball-hardware", help="the pinball-hardware repo")
+    ap.add_argument("--hardware", type=Path, default=mechs.HARDWARE, help="the pinball-hardware repo")
     ap.add_argument("--seen", action="store_true", help="the parts drawn by hand match the table as it is now: remember that")
     for name, text in more:
         ap.add_argument(name, action="store_true", help=text)
     a = ap.parse_args()
     if not a.hardware.is_dir():
         sys.exit(f"{a.hardware} not found: get the pinball-hardware repo, or say where it is with --hardware")
+    mechs.HARDWARE = a.hardware.resolve()
     return a
 
 

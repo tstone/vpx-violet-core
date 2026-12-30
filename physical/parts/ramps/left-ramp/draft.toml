@@ -1,4 +1,4 @@
-# The left ramp's first drawing, for ramp.py in .claude/skills/pinball-printed-ramps. After that left-ramp.sc is the original
+# The left ramp's first drawing, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that left-ramp.sc is the original
 name = "Left ramp"
 color = "#5f8f8a"
 table = ["Ramp006"]

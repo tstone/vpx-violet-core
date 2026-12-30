@@ -377,14 +377,14 @@ printed("mechs/mine-shaft/entry-hood")
 printed("mechs/mine-shaft/entry-chute")
 printed("mechs/mine-shaft/turn-hood")
 # the ramps are drawn where they stand on the board. The places of the screws are those in the parts
-sys.path.insert(0, str(HERE.parents[1] / ".claude/skills/pinball-printed-ramps"))
+own.skill("pinball-printed-ramps")
 from ramp import Ramp  # noqa: E402
 for r in map(Ramp, sorted(f.parent.name for f in (HERE / "ramps").glob("*/draft.toml"))):
     printed(f"ramps/{r.name}/{r.name}", step=True)
     if not r.spec.get("by_hand"):
         dxf(f"ramps/{r.name}", [(layer, "hole", *q) for layer, *q in r.holes()])
 # the guides, the same way
-sys.path.insert(0, str(HERE.parents[1] / ".claude/skills/pinball-playfield"))
+own.skill("pinball-playfield")
 from guide import Guide  # noqa: E402
 for g in map(Guide, sorted(f.parent.name for f in (HERE / "guides").glob("*/draft.toml"))):
     printed(f"guides/{g.name}/{g.name}", step=True)

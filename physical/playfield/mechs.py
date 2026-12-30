@@ -15,6 +15,7 @@ in its own .sc file: change them there. The assembly is made again from them, so
 import argparse
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -25,7 +26,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PARTS = HERE.parent / "parts"
+HARDWARE = ROOT.parent / "pinball-hardware"  # the repo with the real parts, and with the skills that ramp.py and guide.py are in
 DRAWN = 12.0  # every model of a part below the board, here and in pinball-hardware, is drawn for a board this thick. For another one it moves up or down
+
+
+def skill(name):
+    """The scripts of a skill in pinball-hardware can be imported after this, and work on this project."""
+    folder = HARDWARE / ".claude/skills" / name
+    if not folder.is_dir():
+        sys.exit(f"{folder} not found: get the newest version of the pinball-hardware repo")
+    os.environ["PINBALL_PROJECT"] = str(ROOT)
+    sys.path.insert(0, str(folder))
 
 
 def thickness():
@@ -131,7 +142,7 @@ def fresh(part, hardware):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mech", nargs="*", help="names of folders in physical/parts/mechs. All of them if none is given")
-    ap.add_argument("--hardware", type=Path, default=ROOT.parent / "pinball-hardware", help="the pinball-hardware repo")
+    ap.add_argument("--hardware", type=Path, default=HARDWARE, help="the pinball-hardware repo")
     ap.add_argument("--check", action="store_true", help="also look for parts that run into each other")
     a = ap.parse_args()
     for name in a.mech or sorted(f.parent.name for f in PARTS.glob("mechs/*/assembly.toml")):

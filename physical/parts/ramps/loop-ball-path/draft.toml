@@ -1,4 +1,4 @@
-# The first drawing of the ball path from the corner ramp to the upper loop, for ramp.py in .claude/skills/pinball-printed-ramps. After that loop-ball-path.sc is the original
+# The first drawing of the ball path from the corner ramp to the upper loop, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that loop-ball-path.sc is the original
 name = "Loop ball path"
 color = "#9d8fd0"
 table = ["Ramp015"]

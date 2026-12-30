@@ -129,7 +129,7 @@ What to watch:
   a plain rectangle, 58.5 x 41.5 mm, after a first test print on a real trough. `WPC-trough` is the model that matches the real one. Still
   try the second test print before cutting.
 - **Inserts** come in stage 2, but their places are kept free now, with room for a light board below each. The strategy is in
-  [the playfield skill](.claude/skills/pinball-playfield/inserts.md). `make.py` turns the mechs away from them. The gems, 2X to 4X and
+  `inserts.md` of the skill `pinball-playfield`, in the `pinball-hardware` repo. `make.py` turns the mechs away from them. The gems, 2X to 4X and
   Shoot Again are clear, and so are all others now that `GemRightLane` and `ShotRightLane` moved 14 and 8 mm. They will be printed in PCTG.
 - **Switches that a ball can't miss.** A wire reaches about 10.7 mm to both sides, and in the center orbit a ball could pass 17 mm beside it.
   The switches of both orbits and the right lane are now where their lane is narrower. The one of the right lane
@@ -177,7 +177,7 @@ What to watch:
 - **Reference drawings** in `pinball-hardware` have no known license. Use them to measure and compare. What gets cut and published here
   comes from LotKO's CAD or is drawn new.
 - **The ramps** are all drawn, in `physical/parts/ramps`. Not printed yet. Plain shapes for the test: each is a solid ramp and a ball path that goes on from it. The return of the mine is a ball path only.
-  How they are made is in the skill [pinball-printed-ramps](.claude/skills/pinball-printed-ramps/SKILL.md). They are in the drawing, the parts list and the assembly with their screws, and nothing runs into anything.
+  How they are made is in the skill `pinball-printed-ramps`, in the `pinball-hardware` repo. They are in the drawing, the parts list and the assembly with their screws, and nothing runs into anything.
 
   | | Parts | Steepest | Ball path above the board | In the virtual table |
   |---|---|---|---|---|
@@ -225,7 +225,7 @@ What to watch:
 - **Rear slides, support pins and backboard.** Placed as on LotKO. The slides (18 mm wide) take the under side of the board at both edges, from 222 mm before the back edge on, and the
   pins stick out 2.7 mm on both sides, 263 mm before the back edge. No nut or screw head can go there: the left spacer of the ball path had to move for it. The backboard is 12 mm plywood without holes, 179 mm
   higher than the top of the playfield. How it is fixed to the board is still open.
-- **Guides** are printed walls with slotted feet behind them, as on LotKO: see [guides.md](.claude/skills/pinball-playfield/guides.md).
+- **Guides** are printed walls with slotted feet behind them, as on LotKO: see `guides.md` in the skill `pinball-playfield`.
 - **Mechs nobody sells:** the kicking target, the mine head shaft, the ball lock of the center crystal and the tipping ore cart. The first three have a first version in `physical/parts/mechs`, each as an assembly
   of its own. In stage 1 plain stand-up targets stand in for the kicking target and, in front of the stand-in, for each wheel of the cart. The kicking target has to feel a hit and
   throw the ball back at once, 6° toward the right flipper, somewhat like a slingshot.

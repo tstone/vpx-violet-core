@@ -1,4 +1,4 @@
-# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that drain-left.sc is the original
+# The first drawing of this guide, for guide.py of the skill pinball-playfield in pinball-hardware. After that drain-left.sc is the original
 # From the left side rail down to the trough, along the wall below the table's apron
 name = "Drain left"
 color = "#7a6bb0"

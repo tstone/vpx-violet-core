@@ -1,4 +1,4 @@
-# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that drain-right.sc is the original
+# The first drawing of this guide, for guide.py of the skill pinball-playfield in pinball-hardware. After that drain-right.sc is the original
 # One wall around the right side of the trough: below its drain opening, around the right end of that, and up to the divider of the plunger lane. So a ball that drains
 # can't roll on to the ball exit, and one that comes out there can't roll back
 name = "Drain right"

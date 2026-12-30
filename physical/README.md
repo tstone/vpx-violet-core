@@ -13,8 +13,8 @@ what comes when.
 | `parts/make_parts.py` | Parts and openings from measurements, which `pinball-hardware` doesn't have yet, with test prints. Also exports the parts below |
 | `parts/*/*/*.sc` | Our own flat parts, drawn in SolidCraft: lane guide, its plastic, flipper spacer. Change these by hand, then run `make_parts.py` and `model.py`. `-flat.dxf` is for SendCutSend |
 | `parts/mechs/*/assembly.toml` | What is in a mech of our own: kicking target, mine head shaft, switch behind D-I-G, loose pins for the ball lock. Each of their parts is a `.sc` file next to it, drawn where it sits in the mech. Change those by hand |
-| `parts/ramps/*` | The printed ramps and their ball paths: `draft.toml` has the numbers of the first drawing, the `.sc` file is the original. How they are made is in the skill [pinball-printed-ramps](../.claude/skills/pinball-printed-ramps/SKILL.md) |
-| `parts/guides/*` | The printed walls that a ball rolls along, made the same way. See [guides.md](../.claude/skills/pinball-playfield/guides.md) |
+| `parts/ramps/*` | The printed ramps and their ball paths: `draft.toml` has the numbers of the first drawing, the `.sc` file is the original. How they are made is in the skill `pinball-printed-ramps`, see below |
+| `parts/guides/*` | The printed walls that a ball rolls along, made the same way. See `guides.md` in the skill `pinball-playfield` |
 | `playfield/mechs.py` | Puts each mech together from its parts, as a `.sc` and a STEP file. `make.py` and `model.py` do that by themselves after a change. `--check` also lists what runs into each other, at rest and moving |
 | `prints.py` | Puts everything that has to be printed in one folder, `dist/prints`, turned the way it lies on the printer. The name of each file says how many |
 | [BOM.md](BOM.md) | The master list: every part of the machine, and how many. `bom.py` counts them from the drawing |
@@ -35,12 +35,12 @@ After every change of the table or the parts list:
 
     uv run physical/playfield/make.py
 
-It needs the `pinball-hardware` repo, with the cutouts and models of the real parts, next to this one. It stops when the table has a
+It needs the `pinball-hardware` repo, with the cutouts and models of the real parts and the scripts for ramps and guides, next to this one. It stops when the table has a
 part that the ball can touch and `parts.toml` doesn't mention, and it lists everything that doesn't fit yet,
 and every rollover switch that a ball could miss.
 
-How the playfield is designed, and what went wrong before, is in the skill for Claude Code:
-[.claude/skills/pinball-playfield](../.claude/skills/pinball-playfield/SKILL.md).
+How the playfield is designed, and what went wrong before, is in two skills for Claude Code: `pinball-playfield` and `pinball-printed-ramps`. They are in `.claude/skills` of the
+`pinball-hardware` repo, as they are for every table. To use them here, link both folders into `~/.claude/skills`.
 
 ## The 3D files
 

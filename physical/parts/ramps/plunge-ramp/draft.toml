@@ -1,4 +1,4 @@
-# The first drawing of the ramp in the plunger lane, for ramp.py in .claude/skills/pinball-printed-ramps. After that plunge-ramp.sc is the original
+# The first drawing of the ramp in the plunger lane, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that plunge-ramp.sc is the original
 name = "Plunge ramp"
 color = "#a8843f"
 table = ["Ramp004"]

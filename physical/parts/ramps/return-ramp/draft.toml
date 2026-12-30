@@ -1,4 +1,4 @@
-# The first drawing of the return ramp to the right flipper, for ramp.py in .claude/skills/pinball-printed-ramps. After that return-ramp.sc is the original
+# The first drawing of the return ramp to the right flipper, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that return-ramp.sc is the original
 name = "Return ramp"
 color = "#4f8f6a"
 table = ["AnvilRampFlap", "Ramp007", "Ramp008_Top"]

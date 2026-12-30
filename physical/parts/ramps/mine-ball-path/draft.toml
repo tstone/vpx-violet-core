@@ -1,4 +1,4 @@
-# The first drawing of the lower half of the ball path from the mine to the left inlane, for ramp.py in .claude/skills/pinball-printed-ramps. After that mine-ball-path.sc is the original
+# The first drawing of the lower half of the ball path from the mine to the left inlane, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that mine-ball-path.sc is the original
 name = "Mine ball path"
 color = "#9fc3da"
 table = ["Ramp017"]

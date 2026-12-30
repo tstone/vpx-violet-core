@@ -1,4 +1,4 @@
-# The corner ramp's first drawing, for ramp.py in .claude/skills/pinball-printed-ramps. After that corner-ramp.sc is the original
+# The corner ramp's first drawing, for ramp.py of the skill pinball-printed-ramps in pinball-hardware. After that corner-ramp.sc is the original
 name = "Corner ramp"
 color = "#7a6bb0"
 table = ["Ramp005", "Ramp005_Top"]
