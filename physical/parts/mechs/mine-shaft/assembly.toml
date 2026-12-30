@@ -27,54 +27,61 @@ turn = -35.4
 
 [[part]]
 name = "Long bolt 1"
-file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+part = "bolts/6-32x2-1-2-mine"
 at = [-21, -66, 42]
 
 [[part]]
 name = "Long bolt 2"
-file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+part = "bolts/6-32x2-1-2-mine"
 at = [-21, -32, 42]
 
 [[part]]
 name = "Long bolt 3"
-file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+part = "bolts/6-32x2-1-2-mine"
 at = [36.4, -60, 42]
 
 [[part]]
 name = "Long bolt 4"
-file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+part = "bolts/6-32x2-1-2-mine"
 at = [33, -32.5, 42]
 
 [[part]]
 name = "Chute spine screw 1"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 below = true
 at = [-20.8, -49, -73.5]
 
 [[part]]
 name = "Chute spine screw 2"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 below = true
 at = [35.0, -46, -73.5]
 
 [[part]]
 name = "Chute spine screw 3"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 below = true
 at = [-1, -78.95, -73.5]
 
 [[part]]
 name = "Chute spine screw 4"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 below = true
 at = [15, -78.95, -73.5]
 
 [[part]]
 name = "Hood spine screw 1"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 matrix = [1, 0, 0, -17.983, 0, -1, 0, -14.946, 0, 0, -1, 36]
 
 [[part]]
 name = "Hood spine screw 2"
-file = "../../bolts/m3x35/m3x35.step"
+part = "bolts/m3x35"
 matrix = [1, 0, 0, 8.201, 0, -1, 0, 21.898, 0, 0, -1, 36]
+
+# to put it together, for the parts list
+[screws]
+"6-32 x 2-1/2 in screw" = 4 # through entry, board and subway
+"6-32 nut" = 4
+"M3 x 35 screw" = 6 # hold the layers of the prints together
+"M3 insert" = 6

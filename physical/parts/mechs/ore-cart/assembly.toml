@@ -14,20 +14,28 @@ at = [0, 0, 28.8]
 
 [[part]]
 name = "Long screw 1"
-file = "../../bolts/6-32x1-3-4-base/6-32x1-3-4-base.step"
+part = "bolts/6-32x1-3-4-base"
 at = [-21, 25, 25.2]
 
 [[part]]
 name = "Long screw 2"
-file = "../../bolts/6-32x1-3-4-base/6-32x1-3-4-base.step"
+part = "bolts/6-32x1-3-4-base"
 at = [18, 40, 25.2]
 
 [[part]]
 name = "Tub screw 1"
-file = "../../bolts/m3x10-tub/m3x10-tub.step"
+part = "bolts/m3x10-tub"
 at = [0, 14, 31.8]
 
 [[part]]
 name = "Tub screw 2"
-file = "../../bolts/m3x10-tub/m3x10-tub.step"
+part = "bolts/m3x10-tub"
 at = [24, 22, 31.8]
+
+# to put it together, for the parts list
+[screws]
+"6-32 x 1-3/4 in screw" = 2 # the base on the board
+"6-32 nut" = 2
+"#6 washer" = 2
+"M3 x 10 screw" = 2 # the tub on the base
+"M3 insert" = 2

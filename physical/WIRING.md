@@ -1,6 +1,6 @@
 # Wiring below the playfield
 
-Written by `uv run physical/playfield/wiring.py` from [wiring.toml](wiring.toml) and the drawing: don't change it by hand. Pictures, seen from below:
+Written by `uv run ../pinball-hardware/tools/playfield/wiring.py` from [wiring.toml](wiring.toml) and the drawing: don't change it by hand. Pictures, seen from below:
 [stage 1](playfield/wiring-stage-1.pdf) and [the whole game](playfield/wiring.pdf), both at full size. Where each circuit board is screwed on and what goes in which plug, on normal paper: [boards.pdf](playfield/boards.pdf). Which switch and coil goes where, and why: [BOARDS.md](BOARDS.md).
 
 A cable is as long as its way plus the spare at both ends. That spare is a guess, in `wiring.toml`: measure the first ones on the real board before cutting or ordering the rest.

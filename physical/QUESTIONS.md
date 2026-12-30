@@ -48,7 +48,7 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
     needs spacers of about 5 mm, or its rods stick up a bit.
   - Does it come up within 30 ms of the hit, as in the virtual table? It has a latch, so its coil doesn't have to hold.
   - A switch that sees the ball between the pins and the target: an opto across the lane, or a roll-under.
-  - Our own version, `parts/mechs/crystal-lock`, is off the board. It is only there in case Stern's never comes back.
+  - Our own version, `mechs/crystal-lock` in `pinball-hardware`, is off the board. It is only there in case Stern's never comes back.
 - **Center crystal, light (stage 2):** no lamp above the lane any more. Three small RGB LEDs under the foot of the crystal, about 26 mm above the board, light the lane and the target.
 - **Mine head shaft:** first version drawn, `parts/mechs/mine-shaft`. The ball hits a hood under the shed, drops through a hole, rolls down a chute into the open back
   of the scoop we have (`PBL-100-0033-00`), and is shot up. A second hood above the shaft turns it to the left, onto the wireform.
@@ -78,7 +78,7 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
     - Housing and arm: how wide (25.4 mm is a guess), how thick, and where the holes for the shaft and for the screws are.
     - Coil bracket: its screw holes, and how high the coil stop is. That sets the stroke: 8 mm is a guess, and makes the target move about 5 mm where it touches the ball.
     - Plunger with its link, and how far apart the holes in the link are.
-- **Switch behind the D-I-G rubber (idea of a play tester):** drawn, `parts/mechs/rubber-switch`: one blade switch in the middle, on a bracket that points away from the bank. It leans back
+- **Switch behind the D-I-G rubber (idea of a play tester):** drawn, `mechs/rubber-switch` in `pinball-hardware`: one blade switch in the middle, on a bracket that points away from the bank. It leans back
   9.5 degrees, as the frame of the bank is in the way from 40 mm below the board. LotKO has two switches with this bank, behind the gaps between the targets.
   - One is enough only if it also closes on a hit near a post. There the middle of the rubber moves a bit more than half as far, so the blade has to stand close to it. In the
     virtual table every hit counts. Try it on the real board with a light hit at both ends. If it misses, add the second one.

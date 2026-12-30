@@ -2,13 +2,13 @@
 
 The master list: every part that a real Violet Core needs, how many, and where it comes from. It says nothing about what somebody already has or has ordered.
 
-    uv run physical/bom.py
+    uv run ../pinball-hardware/tools/playfield/bom.py
 
 This counts the parts in the drawing again, writes the column Need of the first two tables, and says what changed. A new part gets a row, and a part that is no longer in the drawing loses its row. Need is exactly what the drawing has, without spares.
 
 The parts that say "we print it" come together in one folder, `dist/prints`, turned the way they lie on the printer:
 
-    uv run physical/prints.py
+    uv run ../pinball-hardware/tools/playfield/prints.py
 
 ## On the playfield
 

@@ -1,13 +1,18 @@
-# Which real part belongs to each part of the virtual table. playfield/make.py reads this and stops when a part of the table that
-# the ball can touch is missing here.
+# Which real part belongs to each part of the virtual table, and all else that is special about this one. The scripts in tools/playfield of the pinball-hardware
+# repo read this. make.py stops when a part of the table that the ball can touch is missing here.
 #
-# Real parts are folders in the pinball-hardware repo. Sizes in mm, turns in degrees, counterclockwise as seen from above.
+# Real parts are folders in the pinball-hardware repo, or in physical/parts, which goes first. Sizes in mm, turns in degrees, counterclockwise as seen from above.
+
+name = "Violet Core"
 
 [board]
 # Where the table lies on the board. The table's middle goes on the board's middle, and the inside of its top wall on the board's edge.
 # The board edge and shooter lane are LotKO's, see playfield/lotko.py
+outline = "playfield/lotko-board.dxf" # its edge, and what is cut in it already
+length = 1143.0    # 45 in
+table_width = 952.0 # of the virtual table, in table units
 top_wall = 23.0    # y of the inside of the top wall in the table, in table units
-thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the sheet before cutting. This is the only place to change it: then run parts/make_parts.py and playfield/model.py
+thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the sheet before cutting. This is the only place to change it: then run parts/make_parts.py and model.py
 bearing = 17.0     # from the feet of a flipper's bracket to the top of its bearing
 
 # --- mechs, switches and targets ---
@@ -63,7 +68,7 @@ screws = "top"     # the CNC drills them, so the slings sit right at once. Two o
 
 [[mech]]
 name = "Mine head shaft"
-part = "mechs/mine-shaft" # an assembly of its own, in physical/parts: the hole under the shed, the chute below the board, the scoop, and both hoods
+part = "mechs/mine-shaft" # an assembly of its own: the hole under the shed, the chute below the board, the scoop, and both hoods
 at = ["LiftKicker"]
 turn = 16.86 # along the lane
 replaces = ["MineKicker", "MineHood", "MineBlock", "HoistGuideR", "CapTubeBackR"] # the last two: the outsides of its entry hood are those walls
@@ -86,7 +91,7 @@ screws_top = [[-47.9, -20.1], [46.9, -20.1]] # the outer two of the front row: t
 
 [[mech]]
 name = "Standup target"
-part = "switches/rear-target-1in" # in physical/parts. The magnet's coil is where a bracket in front would be
+part = "switches/rear-target-1in" # the magnet's coil is where a bracket in front would be
 at = ["AnvilTarget1", "AnvilTarget2", "Target001", "Target002"]
 turn = 180
 # 3 mm of wood is left between the slots and to the pocket of the coil. The table has them there too
@@ -106,7 +111,7 @@ at = ["NewtonSpot"]
 # The switch behind the rubber of the drop targets. In the middle of the band, along the line between its two posts
 [[mech]]
 name = "D-I-G rubber switch"
-part = "mechs/rubber-switch" # an assembly of its own, in physical/parts
+part = "mechs/rubber-switch" # an assembly of its own
 at = ["zCol_Rubber_Band012"]
 turn = -9.06
 passes = ["D-I-G drop targets"] # their frame goes under its foot
@@ -117,7 +122,7 @@ name = "Kicking target"
 part = "switches/PBL-100-0215-00-71" # stage 1 only tests the shots: a plain 1 in stand-up target
 at = ["KickTarget"]
 move = [-10.0, 0.0] # its face is this far in front of its zero point
-# later: part = "mechs/kicking-target", an assembly of its own in physical/parts, from the maker's diagram. Then without the move
+# later: part = "mechs/kicking-target", an assembly of its own, from the maker's diagram. Then without the move
 replaces = ["KickTargetBlock"]
 
 # Below the center crystal: a target, and in front of it two pins that come up and hold the ball
@@ -138,7 +143,7 @@ replaces = ["Fork1", "Fork2"]
 
 # --- control boards. Which switch and coil goes on which: BOARDS.md ---
 # They hang on printed spacers, their plugs down. Placed where there is most room, near what they control, and clear of the inserts and of a light board of our own
-# below each group of gems. The bottom 3208 stands on its edge in two printed brackets, as there is no room for it flat. The top one hangs flat. Models: CONTROL in parts/make_parts.py
+# below each group of gems. The bottom 3208 stands on its edge in two printed brackets, as there is no room for it flat. The top one hangs flat. Models: CONTROL in tools/playfield/parts.py of pinball-hardware
 
 [[mech]]
 name = "I/O board bottom"
@@ -666,11 +671,11 @@ part = "mechs/WPC-trough" # A-19963-1. This model matches the real one
 # trough: 48.2 mm left of the middle of the lane, and 45.3 mm above the edge
 spot = [180.8, -418.3]
 turn = 30
-note = "Holds 6 balls. The ball exit goes in at an angle. Its opening is from physical/parts, not from pinball-hardware"
+note = "Holds 6 balls. The ball exit goes in at an angle."
 
 # Their holes are in LotKO's board already. Here for the room they take below it. spot = [x, y] on the board
 # add = layers of the cutout that LotKO's board doesn't have
-[[from_lotko]]
+[[in_outline]]
 name = "Auto launch"
 part = "mechs/500-9818-02"
 hole = "CLEARANCE_HOLE"    # this hole of the part goes on the spot
@@ -1107,3 +1112,35 @@ at = "GateFlag_Iron"
 # the diverter in the clear ramp: on trial in the virtual table. The target is a plain 1 in stand-up in the face of the rebound block
 "diverter in the clear ramp and its target, no mech yet" = ["GateUp", "GateDown", "GateTarget"]
 "covered by a part above" = ["Wall18", "Wall19", "Wall24", "Wall25", "Sling1", "Sling2", "HoistScoop", "Kicker001", "Plunger"]
+
+# --- parts that depend on the thickness of the board ---
+# The size of this one parameter in a .sc file follows from [board]. "board": the thickness. "spacer": the bearing of a flipper minus that. make_parts.py sets it. A part of
+# pinball-hardware gets a copy in physical/parts then
+[[follows]]
+part = "mechs/lock-pins"
+file = "pin-holder.sc"
+parameter = "board"
+is = "board"
+
+[[follows]]
+part = "boards/backboard"
+file = "backboard.sc"
+parameter = "Thick"
+is = "board"
+
+[[follows]]
+part = "spacers/flipper-spacer"
+file = "flipper-spacer.sc"
+parameter = "thickness"
+is = "spacer"
+
+# --- for the lists ---
+# What holds a part that has no assembly.toml, for bom.py. A mech says it in there
+[screws."blocks/rebound-block"]
+"6-32 x 1-3/4 in screw" = 2
+"6-32 nut" = 2
+"#6 washer" = 2
+
+[prints] # for prints.py
+upside_down = ["entry-hood", "pin-holder"] # they lie on the bed with their top
+tests = ["WPC-trough-exit-test", "WPC-trough-test", "rear-target-1in-test"]

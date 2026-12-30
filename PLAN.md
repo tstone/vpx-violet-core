@@ -142,7 +142,7 @@ What to watch:
   (`physical/parts/lane-guides`, `spacers` and `plastics`). The same guide serves both sides, flipped over. Stage 1 prints all of it, later the metal comes from SendCutSend. The lamps between
   the studs come in stage 2. The end of the left return ramp hangs over the top 16 mm of the left guide, where a stud and its nut reach 37 mm:
   it passes 1 mm above them.
-- **Flippers** hang on 5 mm printed spacers, so that their bearings are flush with the thin plywood (`physical/parts/spacers/flipper-spacer`, one
+- **Flippers** hang on 5 mm printed spacers, so that their bearings are flush with the thin plywood (`spacers/flipper-spacer` in `pinball-hardware`, one
   per flipper). They need wood screws of #6 x 5/8 in. Not needed any more, or thinner, when the final board is thicker.
 - **Slings** are held by twist screws from above, two of the three heads in front of the rubber. Their
   recess is 1.3 mm deep: the thickness of the head (1 mm, measure it) and 0.3 mm.
@@ -243,7 +243,7 @@ Only in the table: the **diverter with its target**, on trial. The target would 
 #### The week of 28 December 2026
 
 1. **Parts, by Tuesday.** Count what is there, fill in the spreadsheet with the parts, order the rest. The list of what is needed is [BOM.md](physical/BOM.md). After that the parts of stage 1 are fixed. Which control boards: [BOARDS.md](physical/BOARDS.md).
-2. **Prints, from Wednesday morning.** 1.64 kg of PETG and about 93 machine hours, sliced one by one for the Voron with 4 walls, 25% infill and no supports. The files are in `dist/prints`, after `uv run physical/prints.py`. Two printers side by side halve that to about two days each, and small guides together on one plate save changing plates.
+2. **Prints, from Wednesday morning.** 1.64 kg of PETG and about 93 machine hours, sliced one by one for the Voron with 4 walls, 25% infill and no supports. The files are in `dist/prints`, after `uv run ../pinball-hardware/tools/playfield/prints.py`. Two printers side by side halve that to about two days each, and small guides together on one plate save changing plates.
    Of 2 kg, 0.36 kg is left for failed prints. In this order:
    1. the trough's exit test, one flipper spacer and `rebound-block`: they show whether the holes, the inserts and the settings are right
    2. `corner-ramp`, `entry-chute` and `entry-hood`: roll balls through them before more of their kind are printed
@@ -253,7 +253,7 @@ Only in the table: the **diverter with its target**, on trial. The target would 
 3. **Board.** What is missing is under "To decide or confirm" below. None of it changes a part or a print.
 
 **Ball lock, decided:** the board gets the two holes of Stern's `511-6770-00` now, and the mech itself comes later. Until then two loose steel pins, put in by hand from above, show whether a ball in play reaches the held one. A printed holder below the board
-(`physical/parts/mechs/lock-pins`) keeps them upright. The pins stand halfway between the metal post and the right guide, 3.8 mm further right than the target behind them. For stage 2: there the flange of Stern's mech needs about 3 mm of the kicking target's room (sizes good to 10%), so cut a corner of the flange or give the kicking target another bracket.
+(`mechs/lock-pins` in `pinball-hardware`) keeps them upright. The pins stand halfway between the metal post and the right guide, 3.8 mm further right than the target behind them. For stage 2: there the flange of Stern's mech needs about 3 mm of the kicking target's room (sizes good to 10%), so cut a corner of the flange or give the kicking target another bracket.
 
 - **Measured on a real one:** the rods are 7.125 mm thick and 28.5 mm apart. The holes are 8.5 mm. The loose pins are 9/32 in steel rod (7.14 mm).
 - The virtual table has its pins 28.1 mm apart and 8 mm thick. That is close enough to stay as it is.

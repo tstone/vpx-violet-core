@@ -1,5 +1,8 @@
-# Every cable below the playfield. playfield/wiring.py finds their way and writes playfield/wiring.pdf and WIRING.md.
+# Every cable below the playfield. wiring.py, in tools/playfield of pinball-hardware, finds their way and writes playfield/wiring.pdf and WIRING.md.
 # Which switch and coil goes where, and why: BOARDS.md
+
+later = ["Driver breakout top"] # boards that come after stage 1
+capital = ["D-", "D ", "G ", "I ", "Mana", "I/O"] # names that keep their capital in a list
 
 # --- where a cable ends ---
 # A name of a part in the drawing is enough: its middle. For the parts below that is not where the wires go. [x, y] on the board, in mm from its middle
@@ -42,6 +45,46 @@
 "kicking target coil" = { part = "Kicking target", at = [8, 335] }
 "diverter target" = { at = [123, 62] }
 "diverter coil" = { at = [188, -98] }
+
+# --- what things are called on the drawings ---
+[boards] # the control boards with a side in their name: their plugs above start with that
+"I/O board bottom" = "Bottom 3208"
+"I/O board left" = "0804"
+"I/O board top" = "Top 3208"
+
+[short] # on the full-size drawing. Replaced in this order
+"Switch breakout " = "SW "
+"Driver breakout " = "DR "
+"I/O board " = "I/O "
+" board" = ""
+"Slingshot LeftSlingShot" = "Left sling"
+"Slingshot RightSlingShot" = "Right sling"
+"Rollover Sw" = ""
+"Rollover " = ""
+"Standup target " = ""
+"Ore cart wheel OreWheel" = "Cart "
+"_Target" = ""
+"Wires " = "hole "
+
+[plain] # in the lists of plugs. Replaced in this order
+"Slingshot LeftSlingShot" = "left sling"
+"Slingshot RightSlingShot" = "right sling"
+"Rollover SwUpperLoop" = "upper loop"
+"Rollover SwCenterOrbit" = "center orbit"
+"Rollover SwLeftOrbit" = "left orbit"
+"Rollover SwRightLane" = "right lane"
+"Rollover LeftInlane" = "left inlane"
+"Rollover RightInlane" = "right inlane"
+"Rollover SwLeftOutlane" = "left outlane"
+"Rollover SwRightOutlane" = "right outlane"
+"ore cart up and down" = "ore cart"
+"Standup target AnvilTarget" = "Mana Well target "
+"Standup target Target001" = "Mana Well target 3"
+"Standup target Target002" = "Mana Well target 4"
+"Ore cart wheel OreWheelL_Target" = "cart, left target"
+"Ore cart wheel OreWheelR_Target" = "cart, right target"
+"Wires " = ""
+"interchange 48 V" = "interchange, 48 V"
 
 # --- the plugs on our own boards ---
 # As you see them from below when turn is 0: x to the right, y up, from the middle between the two screws. Taken from the board files in pinball-hardware
