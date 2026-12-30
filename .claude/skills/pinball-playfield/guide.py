@@ -5,6 +5,7 @@
 """Draws and checks a printed ball guide for stage 1, from its draft.toml. See guides.md beside this file.
 
   uv run .claude/skills/pinball-playfield/guide.py plan  GUIDE...           length, box, how far its ball side is from the table's, and how far apart its screws are
+  uv run .claude/skills/pinball-playfield/guide.py same  GUIDE...           whether the .sc file is still what the draft draws: before you change the draft of a guide that is drawn already
   uv run .claude/skills/pinball-playfield/guide.py draw  GUIDE [--again]    the .sc file, its STL and its STEP
   uv run .claude/skills/pinball-playfield/guide.py check GUIDE...           the printed shape, and what it comes close to
   uv run .claude/skills/pinball-playfield/guide.py look  GUIDE...           pictures from both sides, in .work/guides
@@ -73,7 +74,7 @@ class Guide:
         line = LineString([p for n in self.spec["table"] for p in table.line(n, False)])
         way = [self.at(s)[0] for s in np.arange(0, self.long, 1.0)]
         off = [Point(p).distance(line) for p in way]
-        half = table.parts[self.spec["table"][0]]["width_bottom"] * make.UNIT / 2
+        half = table.parts[self.spec["table"][0]].get("width_bottom", 0) * make.UNIT / 2  # a wall of the table has none: its outline is the ball side
         k = int(np.argmax(np.abs(np.array(off) - half)))
         print(f"\n{self.name}: {self.long:.0f} mm long, from {way[0][0]:.1f}, {way[0][1]:.1f} to {way[-1][0]:.1f}, {way[-1][1]:.1f}. Ball side within {abs(off[k] - half):.1f} mm of the table's, worst at {way[k][0]:.0f}, {way[k][1]:.0f}")
         holds = sorted([f["at"] for key in ("foot", "block_foot", "seat") for f in self.spec.get(key, [])] + [min(np.arange(0, self.long, 1.0), key=lambda s: math.dist(self.at(s)[0], p)) for p in self.spec.get("from_below", [])])
@@ -227,7 +228,7 @@ def check(guides):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["plan", "draw", "check", "look"])
+    ap.add_argument("what", choices=["plan", "same", "draw", "check", "look"])
     ap.add_argument("guide", nargs="+")
     ap.add_argument("--again", action="store_true", help="draw over a .sc file that is there")
     a = ap.parse_args()
@@ -235,7 +236,7 @@ def main():
     if a.what == "check":
         return check(guides)
     for g in guides:
-        g.draw(a.again) if a.what == "draw" else getattr(g, a.what)()
+        g.draw(a.again) if a.what == "draw" else ramp.same(g) if a.what == "same" else getattr(g, a.what)()
 
 
 if __name__ == "__main__":

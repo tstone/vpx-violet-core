@@ -1,0 +1,48 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that drain-right.sc is the original
+# One wall around the right side of the trough: below its drain opening, around the right end of that, and up to the divider of the plunger lane. So a ball that drains
+# can't roll on to the ball exit, and one that comes out there can't roll back
+name = "Drain right"
+color = "#7a6bb0"
+table = ["TroughWallLow", "TroughWallHigh"]
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [-37.11, -518.26] # 0.4 mm behind the end of drain-left
+heading = -21.639
+# lower than the table's wall at first: that one goes over the corner of the real opening. Then 1.5 mm outside the lower and the right edge of the opening, and from there the table's upper wall
+moves = [["line", 43.97], ["arc", 14.0, 51.639], ["line", 93.83], ["arc", 4.0, 90.0], ["line", 33.55], ["arc", 5.0, -83.985], ["line", 154.21]]
+
+[[strip]]
+name = "Strip 1"
+from = 8.0
+to = 148.0
+
+[[strip]] # not beside the corner of the ball exit
+name = "Strip 2"
+from = 206.0
+to = 245.0
+
+[[strip]]
+name = "Strip 3"
+from = 285.0
+to = 344.0
+
+[[foot]]
+name = "Foot 1"
+at = 20.0
+
+[[foot]] # these two between the screws of the trough, that come from below
+name = "Foot 2"
+at = 84.0
+
+[[foot]]
+name = "Foot 3"
+at = 138.0
+
+[[foot]] # between both openings
+name = "Foot 4"
+at = 232.0
+
+[[foot]] # above the ball exit, and clear of a ball in the plunger lane
+name = "Foot 5"
+at = 333.0

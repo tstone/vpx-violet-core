@@ -1,14 +1,13 @@
 # /// script
 # requires-python = "==3.12.*"
-# dependencies = ["build123d==0.15.0", "ezdxf==1.4.5", "shapely==2.1.2", "reportlab==4.4.4"]
+# dependencies = ["build123d==0.15.0", "ezdxf==1.4.5", "shapely==2.1.2", "reportlab==4.4.4", "numpy", "scipy"]
 # ///
 """Counts the real parts on the playfield, and writes the numbers into BOM.md.
 
   uv run physical/bom.py [--hardware PATH]
 
-Only the tables "On the playfield" and "Hardware" are counted, and only their column Need is written: the bin, status, price, shop and notes
-stay as they are. A part that is new gets a row at the end of the table, and one that is gone from the drawing gets a 0, so nothing that is ordered disappears.
-Then it says what is on hand but not in the bin, and which rows contradict themselves.
+Only the tables "On the playfield" and "Hardware" are counted, and only their column Need is written. A part that is new gets a row at the end of the table, and
+one that is gone from the drawing loses its row. The list is the same for everyone who builds the machine: what somebody has or has ordered doesn't belong in it.
 """
 import re
 import sys
@@ -21,7 +20,6 @@ sys.path.insert(0, str(HERE / "playfield"))
 import make  # noqa: E402
 
 BOM = HERE / "BOM.md"
-STATUS = ["needed", "in cart", "ordered", "on hand", "in bin"]
 NUT_10_32 = {"posts/530-5005-00", "posts/530-5332-01", "posts/515-1935-00"}  # held by a nut and washer below the board
 FLIPPER = "mechs/A-15205"
 
@@ -32,11 +30,18 @@ def count(items, space, spec):
     fasteners = make.hardware_on(items, space, spec)
     for name, part, *_ in fasteners:
         (mechs if part.startswith(("plastics/", "spacers/", "flippers/")) else small)[part] += 1
+    control = [i for i in items if i.part.startswith(("boards/FP-", "pcbs/"))]  # the boards themselves are in a table of their own. Here are their spacers and screws
+    for i in control:
+        mechs.pop(i.part, None)
+    stands = sum(1 for i in control if i.part.endswith("3208"))  # on its edge, in two brackets with two wood screws and two M3 each
+    held = sum(1 for i in control for layer, _ in i.curves if layer == "SCREWS_BELOW")
+    mechs["board-spacer-10"], mechs["board-bracket"] = held - 4 * stands, 2 * stands
+    small["#6 x 3/4 in wood screw"], small["#6 x 1/2 in wood screw"] = held - 4 * stands, 4 * stands
     for part in [p for p in mechs if (HERE / "parts" / p / "assembly.toml").exists()]:  # a mech of our own: what is in it
         inside, n = tomllib.loads((HERE / "parts" / part / "assembly.toml").read_text(encoding="utf-8")), mechs.pop(part)
         for p in inside["part"] if inside.get("count", True) else []:
             mechs[p.get("real") or p.get("part") or "mechs/" + Path(p["file"]).stem] += n
-    for part in [p for p in mechs if "6-32x" in p or "m3x" in p]:  # the ore cart's screws: counted below
+    for part in [p for p in mechs if "6-32x" in p or "m3x" in p or "plunger-screw" in p]:  # the screws of our own mechs: counted below
         del mechs[part]
     mechs.update(s["part"] for s in spec.get("from_lotko", []) if s["part"] not in mechs)
     for part in [p for p in mechs if p.startswith("posts/")]:
@@ -67,10 +72,18 @@ def count(items, space, spec):
     small["M3 x 20 screw"], small["M3 insert"] = up + each("block_foot"), small["M3 insert"] + each("block_foot")
     small["M3 wide washer"] = each("block_foot") + sum(len(d.get("from_below", [])) for d in drafts if d.get("loose"))
     small["M3 washer"] = small["M3 x 20 screw"] - small["M3 wide washer"] + 3 * lock  # and below the screws of the up post
+    held_up = sum(len(b.get("inserts", [])) for d in drafts for b in d.get("block", []))  # a switch on a post of a ball path
+    for part in ("M3 x 10 screw", "M3 insert", "M3 washer"):
+        small[part] += 4 * stands + held_up
     small["#6 x 5/8 in wood screw"] = long
-    for part in [p for p in small if p.startswith(("bolts/m3x20", "bolts/6-32x"))]:  # only there to be seen in the assembly: counted above
+    rail = [i.name for i in items if i.name.startswith("Side rail slot")]
+    hidden = sum(1 for n in rail if re.search(r"-43\d$|5[12]\d$", n))  # below a bracket that goes on later, see slots_below in parts.toml
+    small["#6 x 1 in wood screw"], small["#6 x 1 in countersunk wood screw"], small["#6 washer"] = len(rail) - hidden, hidden, small["#6 washer"] + len(rail) - hidden
+    hang = small["bolts/8-32x1-hanger"]
+    small["8-32 x 1 in screw"], small["#8 washer"], small["bolts/nut-8-32"] = hang, hang, small["bolts/nut-8-32"] + hang
+    for part in [p for p in small if p.startswith(("bolts/m3x", "bolts/6-32x", "bolts/8-32x", "bolts/nut-6-32", "bolts/nut-10-32"))]:  # only there to be seen in the assembly: counted above
         del small[part]
-    small["wood screw, other mechs"] = screws["SCREWS_BELOW"] + screws["SCREWS_TOP"] - long
+    small["wood screw, other mechs"] = screws["SCREWS_BELOW"] + screws["SCREWS_TOP"] - long - held
     short = lambda c: {k.split("/", 1)[1] if re.match(r"[a-z-]+/", k) else k: n for k, n in c.items()}
     return short(mechs), short(small)
 
@@ -83,22 +96,25 @@ def update(text, heading, counted):
     lines, seen, last = text[start:end].split("\n"), set(), 0
     for k, line in enumerate(lines):
         cells = line.split("|")
-        if len(cells) < 10 or not (found := re.match(r"\s*`(.+?)`\s*$", cells[1])):
+        if len(cells) != 7 or not (found := re.match(r"\s*`(.+?)`\s*$", cells[1])):
             continue
         last, part = k, found[1]
         seen.add(part)
         now = str(counted.get(part, 0))
-        if cells[3].strip() != now:
+        if now == "0":
+            print(f"{part}: {cells[3].strip()} -> gone")
+            lines[k] = None
+        elif cells[3].strip() != now:
             print(f"{part}: {cells[3].strip() or 'new'} -> {now}")
             cells[3] = f" {now} "
             lines[k] = "|".join(cells)
     if not last:
         sys.exit(f"no table below {heading} in {BOM.name}")
-    for part in sorted(set(counted) - seen):
+    for part in sorted(p for p in set(counted) - seen if counted[p]):
         print(f"{part}: new, {counted[part]}")
         last += 1
-        lines.insert(last, f"| `{part}` | ? | {counted[part]} | 0 | needed | | | |")
-    return text[:start] + "\n".join(lines) + text[end:]
+        lines.insert(last, f"| `{part}` | ? | {counted[part]} | | |")
+    return text[:start] + "\n".join(line for line in lines if line is not None) + text[end:]
 
 
 def main():
@@ -109,39 +125,10 @@ def main():
     text = update(update(old, "On the playfield", mechs), "Hardware", small)
     if text != old:
         BOM.write_text(text, encoding="utf-8", newline="\n")
-    check(text)
-
-
-def check(text):
-    """Says how far we are, what still has to go in the bin, and which rows contradict themselves."""
-    tally, loose, wrong = Counter(), [], []
-    for line in text.split("\n"):
-        cells = [c.strip() for c in line.split("|")]
-        if not re.match(r"\| `", line) or len(cells) == 4:  # 4: the table that explains the statuses
-            continue
-        if len(cells) != 10:
-            wrong.append(f"{cells[1]}: has {len(cells) - 2} columns instead of 8")
-            continue
-        part, need, bin_, status, notes = cells[1].strip("`"), cells[3], cells[4], cells[5], cells[8]
-        if not (need.isdigit() and bin_.isdigit()):
-            wrong.append(f"{part}: Need and In bin have to be numbers")
-        elif status not in STATUS:
-            wrong.append(f"{part}: status '{status}' is none of: {', '.join(STATUS)}")
-        elif need != "0":
-            tally[status] += 1
-            if status == "in bin" and int(bin_) < int(need):
-                wrong.append(f"{part}: status in bin, but only {bin_} of {need} are")
-            if status != "in bin" and int(bin_) >= int(need):
-                wrong.append(f"{part}: all {need} are in the bin, but its status is {status}")
-            if status == "on hand" and int(bin_) < int(need):
-                loose.append(f"{int(need) - int(bin_)} x {part}" + (f" ({notes})" if notes else ""))
-        if need == "0" and bin_ not in ("0", ""):
-            wrong.append(f"{part}: {bin_} in the bin, but the drawing has none any more")
-    print(f"{sum(tally.values())} lines: " + ", ".join(f"{tally[s]} {s}" for s in STATUS if tally[s]))
-    if loose:
-        print("On hand, not in the bin yet:", *loose, sep="\n  ")
-    if wrong:
-        print("Doesn't add up:", *wrong, sep="\n  ")
+    else:
+        print("nothing changed")
+    if broken := [line.split("|")[1].strip() for line in text.split("\n") if line.startswith("| `") and len(line.split("|")) != 7]:
+        print("Not five columns:", *broken, sep="\n  ")
 
 
 if __name__ == "__main__":

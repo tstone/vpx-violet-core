@@ -67,7 +67,7 @@ right = 26.67
 long = 12.0
 top = 35.65 # the lowest spot of the ball path's underside here
 left = 14.0 # the corner ramp's inner wall is on that side
-inserts = [-6.5, 6.5]
+inserts = [[5.59, -6.66], [6.44, 6.32]] # below the screws of the ball path, which bends here
 
 [[tab]]
 name = "Tab right front"

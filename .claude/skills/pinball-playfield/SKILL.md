@@ -30,7 +30,7 @@ Every change found on the real board goes back into the virtual table, not into 
 
 What can't move goes first. Each step only moves things from the steps after it.
 
-1. **Board.** Outline, cabinet width, side rails, apron, shooter lane. The rails take 11.65 mm on both sides, 29.2 mm high: no screws, tabs or posts there.
+1. **Board.** Outline, cabinet width, side rails, apron, shooter lane. The rails take 11.65 mm on both sides, 29.2 mm high: no screws, tabs or posts there. Slots of 13 mm along the rail for their screws, not holes: on LotKO holes were off near both ends.
    Below the board, the rear slides and the support pins take the same edges: 18 and 21 mm wide, over the last 290 mm at the back. No nuts or screw heads there. The backboard stands behind the back edge.
 2. **Flippers.** Length, rest and up angle. They decide every shot.
 3. **What a shot ends in or passes:** switches in the lanes, scoops, targets, drop targets, magnets, spinners, trough and drain.
@@ -39,6 +39,15 @@ What can't move goes first. Each step only moves things from the steps after it.
 6. **Posts and guides,** with their T-nuts below.
 7. **Screws, wiring, general lighting.**
 
+### Is anything forgotten?
+
+The scripts only know what the table has. Three questions find the rest:
+
+1. **Follow one ball all the way around:** trough, plunger, every shot, both outlanes, drain, trough. What touches it or leads it at each spot, and is that on the board? Ask it for everything under `[not_on_playfield]` too: what does its work in reality?
+   The drain had no walls for weeks, as the table's were filed under "apron".
+2. **Follow the board itself:** what does it hang on at the front (hangers `535-8385-00`), in the middle (support pins) and at the back (slides), and how does it lift out?
+3. **Every hole has an owner.** Holes taken over from another board are there for a part. Compare their spacing with the parts in `pinball-hardware`. The hangers' holes were called "apron holes" here until the owner asked for the hangers.
+
 ## In this repo
 
 | | |
@@ -46,7 +55,8 @@ What can't move goes first. Each step only moves things from the steps after it.
 | `physical/parts.toml` | Which real part belongs to which table part. The only file to change by hand |
 | `uv run physical/playfield/make.py` | Drawing (DXF and full-size PDF), and a list of what doesn't fit |
 | `uv run physical/playfield/model.py` | The same, plus the board and assembly in SolidCraft, and what collides in 3D |
-| `uv run physical/bom.py` | Counts the parts into `physical/BOM.md`, the list of what to get. The status of each part there is the owner's: update it when they say what they ordered, have on hand or put in the bin. On hand is not in the bin |
+| `uv run physical/bom.py` | Counts the parts into `physical/BOM.md`, and says which numbers changed. That is the master list: no status, price, stock or cart in it. Those are in the owner's spreadsheet: put the changed numbers in its column Need, and update a status when they say what they ordered, have on hand or put in the bin. On hand is not in the bin |
+| `uv run physical/prints.py` | Collects the STL of every part that BOM.md says we print in `dist/prints`. Run it after a printed part has changed, and say which files are new |
 | `physical/QUESTIONS.md` | What has to be measured or decided by a person |
 | `pinball-hardware` repo, next to this one | A folder for each real part: `info.txt`, STEP, cutout DXF. Only read it from here |
 
@@ -124,7 +134,13 @@ holes of a part (`holes`) or in the circles of a layer (`layer`). When you use a
 - The taller stud `530-5008-00` (8-32 on top) goes in a post that carries something, like the arm of a ball path: spacer, arm, nut. It ends 45 mm above the board, `530-5012-02` at 37. **Put the stud in every post of the assembly,**
   also below a ramp or ball path: a post without one hides that there is no room.
 - `530-5332-01` has its own 10-32 stud and takes the sleeve `23-6556`. Metal mini-posts `530-5005-00` need only a nut.
-- T-nuts are in the assembly, as their 15 mm flange takes room below the board. Other nuts are not: 4.93 mm is a 10-32 nut with a washer. Each twist screw has a 6-32 nut. Exceptions are the posts that are too close together for two T-nuts, see above.
+- **Groups:** every new part goes in one `[[group]]` of `parts.toml`. What holds it follows by itself. Never fix or round something in `assembly.sc`: the next run makes that file again. Do it in the part.
+- **Thickness of the board:** only in `parts.toml`. Every model is drawn for 12 mm. What hangs on the under side is moved by the scripts: by its layer `BRACKET_SCREWS_BELOW`, or by `below = true` in `[[hardware]]` or in the `assembly.toml` of a mech. A part of our own whose shape depends on it has a parameter for it, and a line in `following()` in `mechs.py`.
+- **A screw in the assembly is also a test:** it only fits when the holes of both parts are in line. So every joint gets its real screw, with its length and nut, before a part is called finished. The first time that was done, two ramps had their inserts up to 1.7 mm off.
+- **Which way does the load pull?** Wood screws are for what is pushed against the board or slides along it. What gets pulled off it (hangers, anything a ball lifts) takes a machine screw through the board, with a nut.
+- **A size that everything should follow is only true after a trial.** Build once with another value in a copy of the project (`physical`, `virtual/table/parts` and `meshes`, `.claude/skills`) and read the collisions. With 12.7 mm for the board, two nuts were still inside the wood.
+- The screws of a mech of our own are in its `assembly.toml`, and those between a ramp and its ball path come from their drafts (`joints = true`).
+- T-nuts and plain nuts are in the assembly, as they take room below the board: a 10-32 nut with its washer is 12.7 mm wide, and a socket wrench needs about 14 mm around it. `make.py` keeps 7.5 mm around every hole of a post. Each twist screw has a 6-32 nut. Exceptions are the posts that are too close together for two T-nuts, see above.
 
 ## Flippers on a thin board
 
@@ -134,7 +150,7 @@ bearing, so its rubber would start at the middle of the ball. Flush, the middle 
 - One printed spacer of 5 mm per flipper goes between bracket and board (`under` in `parts.toml`, drawn in `flipper-spacer.sc`). A ring around
   the bearing centers it. A right mech uses the same part flipped over: with the spacer on the board, the word
   that you can read (LEFT or RIGHT) is the kind of mech it is for. Not four loose pads: they are fiddly to print and to install.
-  For another board: 17 mm minus its thickness.
+  Its height is `bearing` minus `thickness` in `parts.toml`.
 - Between the feet it needs room too. Its arms go around the T-nuts and inserts above all three flippers: check that again when one of them moves.
 - The wood screws get 5 mm longer: #6 x 5/8 in, which leaves about 3 mm of wood.
 - The shaft of a 3 in bat is long enough: it still goes all the way through the clamp.
@@ -201,7 +217,8 @@ A ball weighs 80 g and arrives with 3 to 5 m/s, again and again. Plastic breaks 
 1. Read its `info.txt`: the zero point, what is assumed and what was measured, what is open in `to_confirm/`.
 2. Find the point that matters to the ball: the face of a target, the shaft of a flipper, the middle of a scoop. Put that point where
    the table has it (`move`). It is rarely the zero point of the part.
-3. Check which way the bracket goes, below the board, and compare that with the photo in the shop.
+3. Check which way the bracket goes, on or below the board, and compare that with the photo in the shop. When `info.txt` says "assumed" or "CHECK", find the same part in a finished machine's model (search it for a solid of the same outside size) and
+   take over how it sits there. A part that runs through the wood is mounted the wrong way around. One that stands on the board although its model hangs below it: `on_top` in `parts.toml`.
 4. Can the mech point other ways without changing the shot? Then let the script choose (`free`).
 5. If the real part is wider than the virtual one, use `shift` and write down that the table has to follow.
 6. No such part in the catalog? Mark it as missing and ask for sizes. Don't cut from a guess.
@@ -244,6 +261,20 @@ A trigger in VPX covers the whole lane, a real switch doesn't. For every switch 
   mount beside the lane, and no hole in the board. The wire has to reach to about the middle of the ball. `515-6556-03`: 1.6 mm wire, 21 mm
   wide at the bottom, 18.8 mm below its plate. The screws are 26.4 mm beside the middle of the lane, and it needs 25 mm of room above the plate.
 - **Ball at rest** (shooter lane, scoop, trough): the switch must be closed where the ball really stops, not where it passes.
+
+## Control boards and wiring (FAST)
+
+Every playfield for this cabinet gets these. The plan of this game, with places and plugs, is `physical/BOARDS.md`.
+
+- **Interchange board `FP-PWR-0030`** at the back edge. All power and the network come in there, so playfields swap in one cabinet by moving a few plugs. It has four outputs of 48 V: three on H1 for most things, flippers too, and one on H2 for what makes noise. **The magnet goes on H2, alone.**
+- **Williams trough:** the opto boards `FP-AUX-0001` and `FP-AUX-0002`, a pair.
+- **A diode on every coil and magnet,** stripe to the 48 V lug (1N4001, 1N4004 or 1N4007). FAST makes no exceptions. Check the coils that come with a mech too.
+- **Snubber board `FP-PWR-0881` (4 coils) or `FP-PWR-0882` (8):** needed for a magnet as far as we know, and handy for every other coil. It hands out the shared 48 V wire and gives each coil a plug. The lower third is wired directly, the middle and the back through these.
+- **Count drivers as well as switches** before choosing I/O boards, and look at both now and later. A flipper takes two drivers. An 0804 ($59) near its mechs is often better than one more large board ($159).
+- **Draw the boards** (`CONTROL` in `make_parts.py`): they are as large as a mech, and take 35 to 50 mm below the wood. Seen from above they are mirrored, as their parts face down. Place them after the mechs and inserts, on printed spacers, near what they control. Never below inserts, and least below a tight group:
+  its LEDs need a board of their own later, and somebody has to reach it. No flat room? Stand the board on its edge (`upright`): it takes a strip of about 45 mm, and hangs 119 mm deep, network plugs included.
+- **Wire colors** are FAST's: 48 V blue, driver white, its ground black (18 AWG); switch orange, its ground purple, 12 V yellow, its ground black (22 AWG).
+- **Lengths of wire** come from the places on the drawing. Do it after the boards are placed.
 
 ## Shooter lane
 

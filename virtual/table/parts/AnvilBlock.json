@@ -10,8 +10,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 691.0,
-        "y": 996.0
+        "x": 695.1,
+        "y": 986.6
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 732.0,
-        "y": 1029.0
+        "x": 706.0,
+        "y": 995.1
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,21 @@
     },
     {
       "center": {
-        "x": 760.0,
-        "y": 1067.0
+        "x": 714.9,
+        "y": 983.8
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 767.3,
+        "y": 1024.5
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -50,7 +63,7 @@
     {
       "center": {
         "x": 774.0,
-        "y": 985.0
+        "y": 985.1
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -62,8 +75,8 @@
     },
     {
       "center": {
-        "x": 716.0,
-        "y": 938.0
+        "x": 717.7,
+        "y": 940.2
       },
       "ui_locked": false,
       "ui_visible": true,

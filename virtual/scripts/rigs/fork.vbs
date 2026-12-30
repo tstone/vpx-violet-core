@@ -65,6 +65,7 @@ Sub PT
 				ForkDrop : ResOn = False
 				If PTh Is Nothing Then Set PTh = PTa
 			Else
+				If PTa Is Nothing Then Exit Sub      'the plunged ball is still up in the orbit
 				Set PTh = PTa
 			End If
 			If PTn = 25 Then PTCheck PTok >= 24, PTok & " of 25 shots are caught" : ModesOn = False : PTpark = GameTime + 600 : PTTo "plain", 1200 : Exit Sub

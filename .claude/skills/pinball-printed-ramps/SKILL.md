@@ -24,7 +24,8 @@ change the sketches: lower there, narrower there, or move the path.
 straight climb, a curve. They also carry everything that changes along the way: width, height of the walls, how far they lean in. All sketches have the same corners in the same order, and no edge of length zero.
 
 **Two parts.** What climbs is the *ramp*: solid down to the board, so it needs no support. What is level is the *ball path*: a 3 mm floor with low walls on spacers or posts, so
-a ball fits below it. Its underside is one flat plane. It is drawn the same way, with sketches along a path. See "Walls of a ball path". They meet in a ledge with two countersunk M3 screws. Two ball paths meet the same way, but their ledge is too thin for inserts: one 6-32 goes through both into the spacer below (`screws` in the ledge, a boss in the next part).
+a ball fits below it. **Level is never solid, also when nothing has to pass below:** the back half of the plunger lane went from 205 to 75 cm3 on four 5/8 in spacers, with a floor of 5.5 mm that the screw heads fit in. Its underside is one flat plane. It is drawn the same way, with sketches along a path. See "Walls of a ball path". They meet in a ledge with two countersunk M3 screws.
+**Insert and screw have to be one line:** when the ball path already bends over the ledge, give the inserts as `[along, beside]`. A wrong one shows up in the assembly as a screw that runs into a part. Two ball paths meet the same way, but their ledge is too thin for inserts: one 6-32 goes through both into the spacer below (`screws` in the ledge, a boss in the next part).
 
 ## It has to print flat
 
@@ -53,13 +54,14 @@ the cut is the last step, through floor, arms, bosses and round end together.
 
 ```
 uv run .claude/skills/pinball-printed-ramps/ramp.py plan  left-ramp
+uv run .claude/skills/pinball-printed-ramps/ramp.py same  left-ramp
 uv run .claude/skills/pinball-printed-ramps/ramp.py draw  left-ramp
 uv run .claude/skills/pinball-printed-ramps/ramp.py check left-ramp left-ball-path
 uv run .claude/skills/pinball-printed-ramps/ramp.py look  left-ramp
 ```
 
 **The draft makes the first drawing. After that the `.sc` file is the original,** and may be changed by hand in SolidCraft. `draw` refuses to write over it without
-`--again`. Ask before you use that on a file that somebody may have changed. Put `by_hand = true` in the draft of a part that was changed by hand: `draw` never touches it then, and the draft is only
+`--again`. **Run `same` before you change the draft:** it compares the file with what the draft draws, and names every step that differs. The same: `--again` loses nothing. Not the same: ask first. Put `by_hand = true` in the draft of a part that was changed by hand: `draw` never touches it then, and the draft is only
 there for the checks and for the holes in the board.
 
 ## Numbers
@@ -201,7 +203,7 @@ right = 7.0
 [ledge]                             # what the ball path is screwed to
 long = 12.0
 top = 37.1                          # the floor's underside, and 0.4 less if it leans
-inserts = [-6.5, 6.5]
+inserts = [-6.5, 6.5]                   # beside the middle, or [along, beside] each, when the ball path already bends there
 
 # --- or a ball path: this instead of climb, section and ledge
 [flat]
@@ -228,7 +230,7 @@ long = 34.0
 ```
 
 For room around something below the part: `[[pocket]]` (corners, top) and `[[cup]]` (at, r, top). They cut from below only, never where the ball rolls. `[[block]]` adds a filled shape down
-to the board, for a wedge that no ball may get behind.
+to the board, for a wedge that no ball may get behind. With `inserts` it gets M3 inserts from above, for a switch that is screwed on top of it.
 
 ## What `check` tells
 
@@ -236,6 +238,8 @@ to the board, for a wedge that no ball may get behind.
 - **mm to climb, rolls back by, on by.** The climb is higher than the exit, because the machine leans. Compare it with the table's ramp: this is how hard the shot is.
 - **steps.** Over 0.1 mm where the ball rolls up onto it: change the ledge. A step down is fine.
 - **apart.** To other ramps, real parts and the walls of the table. "goes into" a guide that isn't drawn yet is a note for that guide: write it in `PLAN.md`.
+
+**It is slow, one to two minutes.** Run `model.py` first and nothing beside it. The first check after that reads the whole assembly and keeps it, so start the others once that one is done. Then two at the same time is fine.
 
 It does not know the strength. In stage 1 the solid ramp is no question. A ball path should not span more than about 200 mm between supports, and an ear not more than 30 mm.
 

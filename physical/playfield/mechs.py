@@ -19,11 +19,43 @@ import shutil
 import subprocess
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PARTS = HERE.parent / "parts"
+DRAWN = 12.0  # every model of a part below the board, here and in pinball-hardware, is drawn for a board this thick. For another one it moves up or down
+
+
+def thickness():
+    """Of the board, from parts.toml: the only place where it is written down."""
+    return tomllib.loads((HERE.parent / "parts.toml").read_text(encoding="utf-8"))["board"]["thickness"]
+
+
+def following():
+    """The parts whose own shape depends on the thickness of the board: [(file, parameter, what it has to be)]"""
+    board = tomllib.loads((HERE.parent / "parts.toml").read_text(encoding="utf-8"))["board"]
+    return [("mechs/crystal-lock/lock-guide.sc", "board", board["thickness"]), ("mechs/crystal-lock/lock-crossbar.sc", "board", board["thickness"]), ("mechs/lock-pins/pin-holder.sc", "board", board["thickness"]),
+            ("boards/backboard/backboard.sc", "Thick", board["thickness"]), ("spacers/flipper-spacer/flipper-spacer.sc", "thickness", board["bearing"] - board["thickness"])]
+
+
+def parameter(sc, name):
+    """A parameter of a .sc file, in mm. None if it has no such one."""
+    with zipfile.ZipFile(sc) as z:
+        found = [p["expr"] for p in json.loads(z.read("document.json"))["params"] if p["name"] == name]
+    return float(found[0].removesuffix("mm")) if found else None
+
+
+def not_following():
+    return [(f, name, want) for f, name, want in following() if abs(parameter(PARTS / f, name) - want) > 1e-6]
+
+
+def follow():
+    """Sets that one parameter in each of those files. Nothing else in them changes."""
+    for f, name, want in not_following():
+        cli(write([("parameters.change", {"name": name, "expression": f"{want:g} mm"})], "follow"), "--in", PARTS / f, "--save", PARTS / f)
+        print(f"{f}: {name} is {want:g} mm now, for a board of {thickness():g} mm")
 
 
 def cli(*args):
@@ -52,14 +84,16 @@ class Mech:
 
     def old(self):
         """Whether a part is newer than the assembly."""
-        return not (self.sc.exists() and self.step.exists()) or min(self.sc.stat().st_mtime, self.step.stat().st_mtime) < max(
+        return not (self.sc.exists() and self.step.exists()) or parameter(self.sc, "board") != thickness() or min(self.sc.stat().st_mtime, self.step.stat().st_mtime) < max(
             f.stat().st_mtime for f in [*self.files, self.folder / "assembly.toml"])
 
     def steps(self):
-        out = []
+        out, up = [("parameters.add", {"name": "board", "expression": f"{thickness():g} mm", "comment": "thickness of the board that it was put together for"})], DRAWN - thickness()
         for p, file in zip(self.spec["part"], self.files):
             t, (x, y, z) = math.radians(p.get("turn", 0)), p.get("at", (0, 0, 0))
             matrix = p.get("matrix") or [math.cos(t), -math.sin(t), 0, x, math.sin(t), math.cos(t), 0, y, 0, 0, 1, z]
+            if p.get("below"):  # touches the under side of the board
+                matrix = [*matrix[:11], matrix[11] + up]
             out.append(("component.insert_design", {"path": str(file), "name": p["name"], "matrix": matrix}) if file.suffix == ".sc" else
                        ("file.insert_step", {"path": str(file), "name": p["name"], "flatten": True, "matrix": matrix, "link": True}))
         return out + [("occurrence.ground", {"occurrence": f"{self.spec['part'][0]['name']}:1", "grounded": True})]

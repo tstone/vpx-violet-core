@@ -14,6 +14,7 @@ file = "lock-guide.sc"
 [[part]]
 name = "Up post" # PBL-100-0201-00 without its sleeve, 43.4 mm lower than it hangs normally. make_parts.py makes this file from the one in pinball-hardware
 file = "up-post.step"
+below = true # hangs on the under side of the board
 real = "mechs/PBL-100-0201-00"
 
 [[part]]
@@ -29,3 +30,41 @@ at = [-14.035, 0, 0]
 name = "Lock pin right"
 file = "lock-pin.sc"
 at = [14.035, 0, 0]
+
+# Its screws. They have to follow when a hole in a part moves
+
+[[part]]
+name = "Up post screw 1"
+file = "../../bolts/m3x10-up/m3x10-up.step"
+below = true
+at = [0, 29.73, -57.1]
+
+[[part]]
+name = "Up post screw 2"
+file = "../../bolts/m3x10-up/m3x10-up.step"
+below = true
+at = [-8.32, 40.91, -57.1]
+
+[[part]]
+name = "Up post screw 3"
+file = "../../bolts/m3x10-up/m3x10-up.step"
+below = true
+at = [8.32, 40.91, -57.1]
+
+[[part]]
+name = "Pin screw left"
+file = "../../bolts/m3x10-side/m3x10-side.step"
+below = true
+matrix = [1, 0, 0, -14.035, 0, 0, 1, -13.97, 0, -1, 0, -29]
+
+[[part]]
+name = "Pin screw right"
+file = "../../bolts/m3x10-side/m3x10-side.step"
+below = true
+matrix = [1, 0, 0, 14.035, 0, 0, 1, -13.97, 0, -1, 0, -29]
+
+[[part]]
+name = "Plunger screw"
+file = "../../bolts/plunger-screw/plunger-screw.step"
+below = true
+at = [0, 0, -20]

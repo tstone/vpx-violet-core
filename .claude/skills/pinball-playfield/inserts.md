@@ -65,4 +65,5 @@ A light that can't be right below its insert can be next to it, shining into a w
 - All 50 are clear of the mechs and can have their own light board.
 - The table uses ten sizes, some almost the same: rounds of 16.1, 16.7, 19.4 and 20.1 mm. As 3/4 in rounds (19.05 mm) all of
   these, and the 27 gem lights, still have at least 3 mm of wood around them.
+- The three groups of six gems of the cart are 21 to 24 mm apart, tighter than the light boards are long. `make.py` finds a place for every light board, but plan one board of our own per group, about 75 x 70 mm. Nothing hangs below them now: keep it so.
 - Three dots of 10.2 mm (`MinerDot1` to 3) are smaller than any size found in shops: one light board with a printed cover, or 5/8 in.

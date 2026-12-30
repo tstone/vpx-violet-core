@@ -1,9 +1,9 @@
 # /// script
 # requires-python = "==3.12.*"
-# dependencies = ["build123d==0.15.0", "ezdxf==1.4.5", "shapely==2.1.2", "reportlab==4.4.4"]
+# dependencies = ["build123d==0.15.0", "ezdxf==1.4.5", "shapely==2.1.2", "reportlab==4.4.4", "numpy", "scipy"]
 # ///
 """Makes the playfield in 3D, as SolidCraft files: playfield.sc, the board with all its cuts, and assembly.sc, the board with the real
-parts on it. Makes the drawing again first, see make.py.
+parts on it, in the groups that parts.toml names. Makes the drawing again first, see make.py. Don't change either file by hand: the next run makes both again.
 
   uv run physical/playfield/model.py [--hardware PATH] [--up]
 
@@ -25,7 +25,7 @@ from build123d import Plane, export_step, import_step, mirror
 from ezdxf import units
 
 import make
-from mechs import cli, write
+from mechs import DRAWN, cli, write
 
 # sketch: (layer in the drawing, only circles or only the rest, from Z, depth, cut from below)
 CUTS = {
@@ -81,56 +81,56 @@ def board(space, thickness, lane):
     return steps + [("appearance.assign", {"bodies": ["Playfield"], "color": "#d8b98a"})]
 
 
-def assembly(items, hardware, fasteners, rubbers, thickness):
-    hw = make.Hardware(hardware)
-    steps = [("component.insert_design", {"path": str(make.HERE / "playfield.sc"), "name": "Playfield"})]
-    groups = defaultdict(list)
-    for i in items:
-        groups[i.part, i.mirror].append(i)
-    names = ["Playfield:1"]
-    for (part, mirrored), group in groups.items():
-        step = hw.file(part, ".step")
-        if mirrored:
+def assembly(items, hardware, fasteners, rubbers, thickness, spec):
+    """The steps that put everything together. Each group of parts.toml is a component of its own, with its parts and all that holds them."""
+    hw, group = make.Hardware(hardware), make.groups(items, spec)
+    order = [g["name"] for g in spec["group"]]
+    # (group, component, its file, the design of our own mech or None, matrix, whether the model stays linked)
+    todo = [(order[0], "Playfield", make.HERE / "playfield.sc", False, None, True)]
+    for i in [i for i in items if i.part]:
+        step, design = hw.file(i.part, ".step"), None
+        if i.mirror:
             flat = make.ROOT / ".work/playfield" / f"{step.stem}-mirrored.step"
-            export_step(mirror(import_step(str(step)), about=Plane.YZ), str(flat))
+            if not flat.exists() or flat.stat().st_mtime < step.stat().st_mtime:
+                export_step(mirror(import_step(str(step)), about=Plane.YZ), str(flat))
             step = flat
-        name = group[0].name if len(group) == 1 else {"Rollover": "Rollover", "Standup": "Standup target"}.get(
-            group[0].name.split()[0], group[0].name.split()[0])
-        name = f"{name} {step.stem}"
-        for k, i in enumerate(group):
-            # a mirrored part comes from a mirrored model, so here it is only turned and moved
-            o, x = (i.at.transform(p) for p in ((0, 0, 0), (1, 0, 0)))
-            c, s = (x.x - o.x) * (-1 if i.mirror else 1), (x.y - o.y) * (-1 if i.mirror else 1)
-            size = math.hypot(c, s)
-            c, s = c / size, s / size
-            matrix = [c, -s, 0, o.x, s, c, 0, o.y, 0, 0, 1, -i.under["height"] if i.under else 0]
-            if i.turned_over:  # around its long side, and back up against the board
-                matrix = [-c, -s, 0, o.x, -s, c, 0, o.y, 0, 0, -1, -2 * thickness - i.turned_over]
-            if k == 0 and hw.made.get(part):  # one of our own mechs: its file, with its parts as they are
-                steps.append(("component.insert_design", {"path": str(hw.made[part].sc), "name": name, "matrix": matrix, "structure": True}))
-            elif k == 0:
-                steps.append(("file.insert_step", {"path": str(step), "name": name, "flatten": True, "matrix": matrix, "link": not mirrored}))
-            else:
-                steps += [("occurrence.copy", {"component": name}),
-                          ("occurrence.move", {"occurrence": f"{name}:{k + 1}", "to_matrix": matrix})]
-            names.append(f"{name}:{k + 1}")
+        # a mirrored part comes from a mirrored model, so here it is only turned and moved
+        o, x = (i.at.transform(p) for p in ((0, 0, 0), (1, 0, 0)))
+        c, s = (x.x - o.x) * (-1 if i.mirror else 1), (x.y - o.y) * (-1 if i.mirror else 1)
+        size = math.hypot(c, s)
+        c, s = c / size, s / size
+        matrix = [c, -s, 0, o.x, s, c, 0, o.y, 0, 0, 1, i.lift - (i.under["height"] if i.under else 0)]
+        if i.turned_over:  # around its long side, and back up against the board
+            matrix = [-c, -s, 0, o.x, -s, c, 0, o.y, 0, 0, -1, -thickness - DRAWN - i.turned_over]
+        own = hw.made.get(i.part)  # one of our own mechs: its file, with its parts as they are
+        todo.append((group[i.name], f"{i.kind} {step.stem}", own.sc if own else step, bool(own), matrix, not i.mirror))
     count = defaultdict(int)
-    for name, part, x, y, z, turn, flip in fasteners:
+    for name, part, x, y, z, turn, flip, owner in fasteners:
         step = hw.file(part, ".step")
-        name = f"{name} {step.stem}"
-        count[name] += 1
-        c, s = math.cos(turn), math.sin(turn)
-        f = -1 if flip else 1
-        matrix = [c, -s * f, 0, x, s, c * f, 0, y, 0, 0, f, z]
-        if count[name] == 1:
-            steps.append(("file.insert_step", {"path": str(step), "name": name, "flatten": True, "matrix": matrix, "link": True}))
-        else:
-            steps += [("occurrence.copy", {"component": name}),
-                      ("occurrence.move", {"occurrence": f"{name}:{count[name]}", "to_matrix": matrix})]
-        names.append(f"{name}:{count[name]}")
-    steps.append(("file.insert_step", {"path": str(rubbers), "name": "Rubbers", "flatten": True, "link": True}))
-    names.append("Rubbers:1")
-    return steps + [("joint.rigid_group", {"occurrences": names})], names, dict(count)
+        count[f"{name} {step.stem}"] += 1
+        c, s, f = math.cos(turn), math.sin(turn), -1 if flip else 1
+        todo.append((group.get(owner, order[0]), f"{name} {step.stem}", step, False, [c, -s * f, 0, x, s, c * f, 0, y, 0, 0, f, z], True))
+    todo += [(name, f"Rubbers {name.lower()}", file, False, None, True) for name, file in rubbers.items()]
+
+    steps, made, folders = [], defaultdict(int), []
+    for g in order:
+        steps.append(("component.create", {"name": g, "parent": 0, "activate": True, "grounded": g == order[0]}))
+        inside, features = [], []
+        for _, name, file, structure, matrix, link in [t for t in todo if t[0] == g]:
+            made[name] += 1
+            at = {"matrix": matrix} if matrix else {}
+            if made[name] > 1:  # the same component again, also when the first one is in another group
+                steps += [("occurrence.copy", {"component": name, "parent": g}), ("occurrence.move", {"occurrence": f"{name}:{made[name]}", "to_matrix": matrix})]
+            elif file.suffix == ".sc":
+                steps.append(("component.insert_design", {"path": str(file), "name": name, **at, **({"structure": True} if structure else {})}))
+            else:
+                steps.append(("file.insert_step", {"path": str(file), "name": name, "flatten": True, "link": link, **at}))
+                features.append(name)
+            inside.append(f"{name}:{made[name]}")
+        steps.append(("joint.rigid_group", {"occurrences": inside}))
+        folders.append((g, features))
+    steps += [("component.activate", {"component": 0}), ("joint.rigid_group", {"occurrences": [f"{g}:1" for g in order]})]
+    return steps, len(todo), dict(count), folders
 
 
 def collisions(design):
@@ -155,12 +155,11 @@ def main():
     items, space, spec = make.draw(a)
     made = cli(write(board(space, spec["board"]["thickness"], spec["shooter_lane"]), "playfield"), "--save", make.HERE / "playfield.sc", "--param-check", "strict")
     print(f"\nplayfield.sc: {made['body_count']} body, {made['total']['volume_mm3'] / 1000:.1f} cm3")
-    bands = make.ROOT / ".work/playfield/rubbers.step"
-    _, long = make.rubbers(make.Table(spec["board"]["top_wall"]), spec, bands)
-    steps, names, count = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec, a.up), bands, spec["board"]["thickness"])
+    bands, long = make.rubbers(make.Table(spec["board"]["top_wall"]), spec, make.ROOT / ".work/playfield", make.groups(items, spec))
+    steps, many, count, _ = assembly(items, a.hardware.resolve(), make.hardware_on(items, space, spec, a.up), bands, spec["board"]["thickness"], spec)
     design = make.ROOT / ".work/playfield/assembly-up.sc" if a.up else make.HERE / "assembly.sc"
     made = cli(write(steps, "assembly"), "--save", design, "--param-check", "strict")
-    print(f"{design.name}: {len(names)} parts, {made['body_count']} bodies")
+    print(f"{design.name}: {many} parts in {len(spec['group'])} groups, {made['body_count']} bodies")
     print("  hardware: " + ", ".join(f"{n} x {name}" for name, n in count.items()))
     print("  around the grooves, in mm: " + ", ".join(f"{n} {v:.0f}" for n, v in long.items()))
     print("\nRun into each other, in mm3:")

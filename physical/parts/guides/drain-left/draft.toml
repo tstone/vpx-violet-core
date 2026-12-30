@@ -1,0 +1,32 @@
+# The first drawing of this guide, for guide.py in .claude/skills/pinball-playfield. After that drain-left.sc is the original
+# From the left side rail down to the trough, along the wall below the table's apron
+name = "Drain left"
+color = "#7a6bb0"
+table = ["TroughWallLow"]
+
+[path] # of the side that the ball rolls on
+ball = "left"
+start = [-242.4, -356.64] # its round end just clears the side rail
+heading = -36.709
+moves = [["line", 185.8], ["arc", 60.0, -7.969], ["line", 57.83], ["arc", 5.0, 22.588], ["line", 4.4]]
+
+[[strip]]
+name = "Strip"
+from = 14.0
+to = 252.0
+
+[[foot]]
+name = "Foot 1"
+at = 30.0
+
+[[foot]]
+name = "Foot 2"
+at = 104.0
+
+[[foot]]
+name = "Foot 3"
+at = 178.0
+
+[[foot]]
+name = "Foot 4"
+at = 238.0

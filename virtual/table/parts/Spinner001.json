@@ -1,8 +1,8 @@
 {
   "$type": "spinner",
   "center": {
-    "x": 140.2630615234375,
-    "y": 910.6204833984375
+    "x": 149.527,
+    "y": 925.442
   },
   "timer_enabled": false,
   "timer_interval": 100,

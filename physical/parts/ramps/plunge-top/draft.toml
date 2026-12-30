@@ -2,7 +2,6 @@
 name = "Plunge top"
 color = "#a8843f"
 table = ["Ramp003", "Wall001"]
-from_below = [[231.5, 113.5], [226.0, 245.0], [226.0, 290.0], [230.0, 335.0]] # M3 inserts, for screws from below the board
 
 [path]
 start = [226.0, 106.8]
@@ -14,29 +13,47 @@ half = 14.8
 left = 2.4
 right = 2.4
 
-[climb]
-from = 21.4 # a little lower than the end of the plunge ramp, so a ball that comes up meets no edge
-to = 21.4
-foot = 100.0
-crest = 100.0
-end = 0.0
+[flat] # a level floor on four hex spacers of 5/8 in. It was solid down to the board, 2.6 times as much plastic
+floor = 21.4 # a little lower than the end of the plunge ramp, so a ball that comes up meets no edge
+under = 15.875
+thick = 7.0
+wall = 26.6 # up to 48 above the board, as the plunge ramp
 
-[[section]]
-name = "Start"
-left = 48.0
-right = 48.0
+[[boss]] # all four are on the right, or at the left where a bracket below the board leaves no room: a ball in the middle rolls beside the heads
+name = "Screw 1"
+at = 6.7
+off = -9.5
 
-[[section]]
-name = "End"
-left = 48.0
-right = 48.0
+[[boss]] # behind the plate of the upper flipper
+name = "Screw 2"
+at = 138.2
+off = -9.5
+
+[[boss]] # the support pin is below the right side here
+name = "Screw 3"
+at = 183.2
+off = 9.5
+
+[[boss]] # at the end of the wedge, between the support pin and the rear slide
+name = "Screw 4"
+at = 236.2
+off = -9.5
 
 [[block]] # the ball leaves to the left over its edge, and drops over the guide into the right lane
 name = "Wedge"
 corners = [[208.8, 295.9], [243.2, 295.9], [243.2, 392.0], [227.2, 348.8]]
+bottom = 15.875
 top = 21.4
 
 [[block]] # the plunged ball is higher than the side rail, so this wall goes on until the right orbit's outside guide takes over
 name = "Right wall"
 corners = [[240.8, 295.9], [243.2, 295.9], [243.2, 392.0], [240.8, 385.5]]
+bottom = 15.875
 top = 48.0
+
+[[block]] # the plate of the roll-under switch lies on it, beside the left wall: in the corner between the right orbit's guide and this path, where no ball comes
+name = "Switch post"
+corners = [[194.7, 204.3], [210.2, 204.3], [210.2, 232.3], [194.7, 232.3]]
+bottom = 15.875
+top = 51.7 # 30.3 above the floor: its wire ends 2 mm below the middle of the ball
+inserts = [[199.1, 226.8], [199.1, 210.7]]

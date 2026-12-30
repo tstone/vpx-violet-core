@@ -12,10 +12,14 @@ what comes when.
 | `playfield/assembly.sc` | The board with the real parts on it. Not in the repo, make it yourself: see below |
 | `parts/make_parts.py` | Parts and openings from measurements, which `pinball-hardware` doesn't have yet, with test prints. Also exports the parts below |
 | `parts/*/*/*.sc` | Our own flat parts, drawn in SolidCraft: lane guide, its plastic, flipper spacer. Change these by hand, then run `make_parts.py` and `model.py`. `-flat.dxf` is for SendCutSend |
-| `parts/mechs/*/assembly.toml` | What is in a mech of our own: kicking target, mine head shaft, switch behind D-I-G, ball lock of the center crystal. Each of their parts is a `.sc` file next to it, drawn where it sits in the mech. Change those by hand |
+| `parts/mechs/*/assembly.toml` | What is in a mech of our own: kicking target, mine head shaft, switch behind D-I-G, loose pins for the ball lock. Each of their parts is a `.sc` file next to it, drawn where it sits in the mech. Change those by hand |
 | `parts/ramps/*` | The printed ramps and their ball paths: `draft.toml` has the numbers of the first drawing, the `.sc` file is the original. How they are made is in the skill [pinball-printed-ramps](../.claude/skills/pinball-printed-ramps/SKILL.md) |
+| `parts/guides/*` | The printed walls that a ball rolls along, made the same way. See [guides.md](../.claude/skills/pinball-playfield/guides.md) |
 | `playfield/mechs.py` | Puts each mech together from its parts, as a `.sc` and a STEP file. `make.py` and `model.py` do that by themselves after a change. `--check` also lists what runs into each other, at rest and moving |
-| [BOM.md](BOM.md) | Every part to get, how many, how many are in the bin for this machine, and the status of the rest. `bom.py` counts them from the drawing |
+| `prints.py` | Puts everything that has to be printed in one folder, `dist/prints`, turned the way it lies on the printer. The name of each file says how many |
+| [BOM.md](BOM.md) | The master list: every part of the machine, and how many. `bom.py` counts them from the drawing |
+| [BOARDS.md](BOARDS.md) | Which FAST control boards, and which switch and coil goes on which |
+| [wiring.toml](wiring.toml), `playfield/wiring.py` | The list of cables, and the script that finds their way below the board. It writes [WIRING.md](WIRING.md) with every length, and three drawings, all seen from below: `playfield/boards.pdf` on normal paper (where each circuit board is screwed on, and what goes in which plug), and at full size `playfield/wiring-stage-1.pdf` and `playfield/wiring.pdf` |
 | [QUESTIONS.md](QUESTIONS.md) | What still has to be measured or decided |
 | [TEST_PRINTS.md](TEST_PRINTS.md) | Small prints that show whether a part fits its cutout |
 | `playfield/make.py` | Makes the PDF and DXF from the virtual table and the parts list. Also says what is in the table but not on the board yet |
@@ -51,6 +55,12 @@ to share. So git leaves `assembly.sc` out: **don't publish it**. The same goes f
 Studs, T-nuts, sleeves, twist screws and other machine screws are in it too, and the script prints how many of each. They come from the
 `[[hardware]]` rules in `parts.toml`, so a new post gets its stud without extra work. Other nuts, washers and wood screws are not in it: they follow from the holes
 in the board.
+
+The parts are in groups, each a component of its own: board, lower third, plunger lane and trough, left orbit with D-I-G, mine, center crystal, back left ramps, right side with the helix, and Mana Well. `[[group]]` in `parts.toml` says what
+goes where, and the script stops when a new part is in none. A part is called after what it does there, and then its part number.
+
+**Another thickness of the board** goes in one place, `thickness` in `parts.toml`. Then run `parts/make_parts.py` and `playfield/model.py`. The spacers of the flippers, the ball lock and the backboard get their new size, and
+everything below the board moves along. Lengths of screws stay: look at those yourself when it changes by more than about half a millimeter.
 
 The rubbers are in it too: `[rubbers]` in `parts.toml` says which posts they go around.
 

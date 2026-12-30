@@ -26,26 +26,29 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
   below the lane come through the wood, and is there something over them? The reference boards don't have these holes at all.
 - **Trough:** which thread do the six inserts have? An M4 screw goes in 3 turns and then binds, an 8-32 feels loose. That fits 8-32: its pitch is 0.79 mm, that of M4
   0.7 mm. And what are they for? The board has no holes there, as on the Stern board with this trough.
-- **JJP opto spinner:** where do its wires go down, and how big must the hole be for the plug? Its model has no wires.
-- **Mini-post `530-5005-00`:** how wide is it with its rubber ring? 10.8 mm is used now.
+- **JJP opto spinner:** how big is the plug on its wires, if it has one? The board has a hole of 12.7 mm beside each spinner for them. Its model has no wires.
+- **Roll-under switch `515-6556-03`:** try it by hand before `left-ball-path` and `plunge-top` are printed. Does the switch click when the wire is pushed 10 mm, and which way: the lever may work in one direction only. The ball goes
+  through the two switches in opposite directions: toward the microswitch in the plunger lane, away from it on the left ramp. If one way doesn't work, the left one goes on the other side of its path, 35 mm further along or more, where there is room too. And do two M3 screws go through its slots?
+- **Wire:** how thick is the 18 and the 22 AWG we have, over the insulation? 2.3 and 1.7 mm are used for the bundles.
+- **Mini-post `530-5005-00`:** how wide is it with its rubber ring? 10.8 mm is used now. The ring for it is sold as 7/16 in wide, which is 11.1.
+
+- **Control boards:** how high is one with its plugs in, and does a network plug stick out over the edge? 25 mm is used now, 40 at the interchange board.
 
 ### When they have arrived
 
-- Side rail `535-1362-00`: is the first hole 47.6 mm from the end, and then one every 190.5 mm?
+- **Mana Well target** `515-5162-XX` with bracket `535-6896-00`: does it fit the small test print? How thick is its face (2.5 mm in the drawing), and where are the screw holes of the bracket?
+- Side rail `535-1362-00`: is the first hole 47.6 mm from the end, and then one every 190.5 mm? The slots in the board take 4 mm more or less at each screw, both ways. More than that: tell it before the board is cut.
 
 ## To talk about
 
-- **Center crystal, ball lock:** a first version is drawn, `parts/mechs/crystal-lock`, and is on the board with its target (`PBL-100-0215-00-71`). An up post (`PBL-100-0201-00`) pushes a printed crossbar with
-  two steel pins, 28 mm from middle to middle as in the virtual table. A printed guide holds it all below the board.
-  - **Decided: two pins,** not just the up post. One post holds the ball as well, but it also keeps the ball in play away from it. In the virtual table 0 of 40 shots got through to the held ball, with a post on either side of the lane, and
-    40 of 40 with two pins. Resonance pays for those hits, so with one post the mode would have to change.
-  - The pins come up 23 mm, not 29 as in the table: 17 straight and a point. The ball touches them at 13.5. So the up post has 6 mm less to go. Its stop has to be set 4.3 mm lower than in its model: can it go that far?
-  - Its top screw then holds the crossbar instead of the sleeve. Which thread is it? The hole in the model is 3.3 mm, which fits 8-32.
-  - It has one coil. Resonance can hold a ball for minutes, so the coil needs a weak holding current that it can take without getting hot. To try on the bench. Stern's own (Foo Fighters, `500-2616-00`) has a latch instead: one coil (26-1200)
-    pushes the posts up, and a second small one (`515-1936-00`) lets them down.
-  - It has to be up 30 ms after the hit on the target, as in the virtual table, with two pins and a crossbar to lift. Also to try on the bench.
-  - It reaches 182 mm below the top of the board, a few mm more than the scoop. Is there room for that in the cabinet?
+- **Center crystal, ball lock:** Stern's `511-6770-00`, bought later. Its two holes are in the board now, see [PLAN.md](../PLAN.md). Stage 1 has two loose pins.
+  - **Measured on a real one:** rods of 7.125 mm, 28.5 mm apart. That is what the drawing has now.
+  - **Two pins, not one:** a single post holds the ball too, but also keeps the ball in play away from it. In the virtual table 0 of 40 shots got through to the held ball with one post, and 40 of 40 with two.
+  - **When the real one is here:** its other sizes are only known within 10%. By those, 1.6 mm is left beside the kicking target, it takes the room for the lamp of the insert in front of it, and it hangs about 190 mm below the board: is there room in the cabinet? On a 12 mm board it
+    needs spacers of about 5 mm, or its rods stick up a bit.
+  - Does it come up within 30 ms of the hit, as in the virtual table? It has a latch, so its coil doesn't have to hold.
   - A switch that sees the ball between the pins and the target: an opto across the lane, or a roll-under.
+  - Our own version, `parts/mechs/crystal-lock`, is off the board. It is only there in case Stern's never comes back.
 - **Center crystal, light (stage 2):** no lamp above the lane any more. Three small RGB LEDs under the foot of the crystal, about 26 mm above the board, light the lane and the target.
 - **Mine head shaft:** first version drawn, `parts/mechs/mine-shaft`. The ball hits a hood under the shed, drops through a hole, rolls down a chute into the open back
   of the scoop we have (`PBL-100-0033-00`), and is shot up. A second hood above the shaft turns it to the left, onto the wireform.
@@ -56,7 +59,7 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
   - The player shouldn't see the hole: the roof of the shed covers it, and hangs over freely by about 33 mm.
   - The three prints are sized for about 50 test games over a month. By calculation the worst hit gives 26 MPa, and PETG breaks at very roughly 45. Print them with 4 walls and 20% infill: about 155 g together.
   - The hood above the shaft has not been simulated. Try whether the ball lands on the wireform, 38 mm above the board, and with how much coil power.
-  - Which coil comes with the scoop, how big is it, and how does the scoop see that a ball is in it? The model has neither. Is there room for it below the board?
+  - The scoop comes with a 23-800 coil and optos that see the ball. The model has neither: is there room for them below the board?
   - The insert in front of the mine moved 1.7 mm away from the hole, on the real board only.
 - **Kicking target (after stage 1):** stage 1 has a plain 1 in stand-up target there, `PBL-100-0215-00-71`, as it only tests the shots. A first version of the real one is drawn, `parts/mechs/kicking-target`. Stern made one, `500-6414-00-68`, sold out. The target itself is the moving arm: the ball presses it onto a blade switch, and a coil in
   front of it, below the board, pulls a cam that throws it back. Plan: build it from parts.
@@ -70,7 +73,7 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
     `A-17808` (for `515-6435-00`), bushing Heyco 2010, 3/16 in inside and for a 5/16 in hole (for `545-5948-00`).
   - Make: cam `515-7062-00`, shaft `530-5557-00` (3/16 in, two retaining rings) and switch plate `535-5045-00` (flat, two holes 9.16 mm apart).
   - In the diagram the coil bracket and the housing are screwed to the board separately. If the real parts confirm that, another bracket only needs its own holes.
-  - What is in the cart or ordered: [BOM.md](BOM.md).
+  - What it takes: [BOM.md](BOM.md).
   - The model comes from the side view in the maker's diagram, good to about 2%. To measure when the parts are here, and to put in the parameters of the part files:
     - Housing and arm: how wide (25.4 mm is a guess), how thick, and where the holes for the shaft and for the screws are.
     - Coil bracket: its screw holes, and how high the coil stop is. That sets the stroke: 8 mm is a guess, and makes the target move about 5 mm where it touches the ball.
@@ -80,6 +83,12 @@ questions go into `parts.toml`, `physical/parts/` or `pinball-hardware`, and the
   - One is enough only if it also closes on a hit near a post. There the middle of the rubber moves a bit more than half as far, so the blade has to stand close to it. In the
     virtual table every hit counts. Try it on the real board with a light hit at both ends. If it misses, add the second one.
   - The ball stands above the targets when it touches the rubber, so the bank may only come up once it is gone.
+  - **Support behind the blades:** none in the drawing. The bracket holds the switch only at the bottom, and the short blade stands free for about 32 mm above that. By a rough calculation it doesn't bend for good. If the gap changes with time, or one hit
+    counts twice, clamp a stiff strip behind the short blade, with the same two screws.
+- **Mana Well targets, a face of our own (idea):** printed in clear PCTG, 2.5 mm thick, and riveted with 1/8 in on a switch without a face. In the virtual table the light comes from below, but the magnet is in the way there.
+  - A lamp would have to light the face from behind. Between 2 and 40 mm above the board there is hardly room for it: about 5 to 20 mm behind `AnvilTarget2`, at most 6 behind the others, and none behind `Target002`, by a rough measurement. The slot in the board, right behind the face, may be the
+    better place: a small LED that shines up from there.
+  - The blade and the rivet are behind the middle of the face and throw a shadow. Print one and hold a lamp behind it before anything is drawn for it. The size of the hole in the switch isn't on the shop's page.
 - **Rebound block:** it needs a gap behind the first two targets of the Mana Well, so its straight side begins 5.5 mm further back than in the virtual table. The edge of the target fills that corner, and
   a ball can hit it from the side. See whether it bends. Two 6-32 screws from above hold the block, with nuts and washers below.
 - **Rubbers:** in their grooves they are about 4 mm higher and half a millimeter further out than in the virtual table. Which sizes fit: see [BOM.md](BOM.md), these are estimates.

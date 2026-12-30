@@ -42,3 +42,10 @@ name = "Ear cave"
 at = 341.0
 side = 1
 reach = 27.0
+
+[[block]] # the plate of the roll-under switch lies on it, beside the right wall. After the stretch where a ball flies, and above the inside guide of the top lane
+name = "Switch post"
+corners = [[-56.8, 504.5], [-52.3, 517.8], [-78.8, 526.9], [-83.4, 513.5]]
+bottom = 34.0 # cut flat with the rest
+top = 68.6 # 30.3 above the floor: its wire ends 2 mm below the middle of the ball
+inserts = [[-76.7, 515.9], [-61.5, 510.7]]

@@ -7,6 +7,7 @@
 [[part]]
 name = "Scoop"
 part = "mechs/PBL-100-0033-00" # its open side is where the ball comes from
+below = true # hangs on the under side of the board
 
 [[part]]
 name = "Entry hood" # printed upside down. A curved canopy that the ball hits, and both side walls of the lane, in one block, hollow behind the canopy. Four long 6-32 bolts clamp it, the board and the chute together
@@ -15,8 +16,65 @@ file = "entry-hood.sc"
 [[part]]
 name = "Entry chute" # printed, open side up. Four M3 x 35 screws from below, in heat-set inserts, hold the layers together where the ball lands. The nuts of the long bolts slide into its lugs
 file = "entry-chute.sc"
+below = true # hangs on the under side of the board
 
 [[part]]
 name = "Turn hood" # printed. In the direction of the wireform. Two M3 x 35 screws from above, in inserts at its foot, hold its layers together
 file = "turn-hood.sc"
 turn = -35.4
+
+# Its screws. They have to follow when a hole in a part moves. The long bolts have their nut in a lug of the chute
+
+[[part]]
+name = "Long bolt 1"
+file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+at = [-21, -66, 42]
+
+[[part]]
+name = "Long bolt 2"
+file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+at = [-21, -32, 42]
+
+[[part]]
+name = "Long bolt 3"
+file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+at = [36.4, -60, 42]
+
+[[part]]
+name = "Long bolt 4"
+file = "../../bolts/6-32x2-1-2-mine/6-32x2-1-2-mine.step"
+at = [33, -32.5, 42]
+
+[[part]]
+name = "Chute spine screw 1"
+file = "../../bolts/m3x35/m3x35.step"
+below = true
+at = [-20.8, -49, -73.5]
+
+[[part]]
+name = "Chute spine screw 2"
+file = "../../bolts/m3x35/m3x35.step"
+below = true
+at = [35.0, -46, -73.5]
+
+[[part]]
+name = "Chute spine screw 3"
+file = "../../bolts/m3x35/m3x35.step"
+below = true
+at = [-1, -78.95, -73.5]
+
+[[part]]
+name = "Chute spine screw 4"
+file = "../../bolts/m3x35/m3x35.step"
+below = true
+at = [15, -78.95, -73.5]
+
+[[part]]
+name = "Hood spine screw 1"
+file = "../../bolts/m3x35/m3x35.step"
+matrix = [1, 0, 0, -17.983, 0, -1, 0, -14.946, 0, 0, -1, 36]
+
+[[part]]
+name = "Hood spine screw 2"
+file = "../../bolts/m3x35/m3x35.step"
+matrix = [1, 0, 0, 8.201, 0, -1, 0, 21.898, 0, 0, -1, 36]

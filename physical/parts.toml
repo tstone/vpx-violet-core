@@ -7,7 +7,8 @@
 # Where the table lies on the board. The table's middle goes on the board's middle, and the inside of its top wall on the board's edge.
 # The board edge and shooter lane are LotKO's, see playfield/lotko.py
 top_wall = 23.0    # y of the inside of the top wall in the table, in table units
-thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the sheet before cutting
+thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the sheet before cutting. This is the only place to change it: then run parts/make_parts.py and playfield/model.py
+bearing = 17.0     # from the feet of a flipper's bracket to the top of its bearing
 
 # --- mechs, switches and targets ---
 # at     parts of the table that this real part replaces, one copy at each
@@ -19,19 +20,21 @@ thickness = 12.0   # cheap plywood is often about 11.9 (15/32 in): measure the s
 # screws_top  the same, only for these holes of the part: [x, y] in its own drawing
 # passes other mechs that it may overlap with on the drawing, as they are not at the same depth. model.py checks that they don't touch
 # turned_over  the model is upside down: it is turned over below the board. The number is how thick its plate is
+# kind   what it is called in the 3D assembly, when parts with different names are the same thing there
+# on_top         it stands on the board, or on a print, though its model hangs below it: how much higher it goes. The board has the holes for its screws already
 # sticks_out     it is meant to go past the side of the board
 # free   the mech may point other ways too: the script tries one every so many degrees, and takes the one with the most room for
 #        the other mechs and the inserts
 
 # The bearing of a flipper rises 5 mm above a 12 mm board, and the bat would sit too high on it. So a printed spacer above the bracket
-# (under: that far lower) brings it down flush. Its screws are then 5/8 in long. For another board: height = 17 - the thickness of the board
+# (under) brings it down flush: as high as the bearing minus the thickness of the board. Its screws are then 5/8 in long
 # bat: its height above the board is 1/32 in. How far it turns, at rest and up, comes from the table
 [[mech]]
 name = "Left flipper"
 part = "mechs/A-15205-L-2"
 at = ["LeftFlipper"]
 free = 5
-under = { part = "spacers/flipper-spacer", height = 5.0 }
+under = { part = "spacers/flipper-spacer" }
 bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
@@ -39,7 +42,7 @@ name = "Right flipper"
 part = "mechs/A-15205-R-2"
 at = ["RightFlipper"]
 free = 5
-under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+under = { part = "spacers/flipper-spacer", flip = true }
 bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
@@ -47,7 +50,7 @@ name = "Upper flipper"
 part = "mechs/A-15205-R-2"
 at = ["RightFlipper001"]
 free = 5
-under = { part = "spacers/flipper-spacer", height = 5.0, flip = true }
+under = { part = "spacers/flipper-spacer", flip = true }
 bat = { part = "flippers/515-5133-06-06", height = 0.8 }
 
 [[mech]]
@@ -86,7 +89,7 @@ name = "Standup target"
 part = "switches/rear-target-1in" # in physical/parts. The magnet's coil is where a bracket in front would be
 at = ["AnvilTarget1", "AnvilTarget2", "Target001", "Target002"]
 turn = 180
-move = [0.0, -6.5] # further back than in the table, for 3 mm of wood between the slots and to the pocket of the coil
+# 3 mm of wood is left between the slots and to the pocket of the coil. The table has them there too
 
 [[mech]]
 name = "Captive ball target"
@@ -127,10 +130,189 @@ move = [-1.9, 0.0] # its face is 10 mm in front of its zero point, and the table
 
 [[mech]]
 name = "Center crystal lock"
-part = "mechs/crystal-lock" # an assembly of its own, in physical/parts: an up post with a crossbar and two pins
+part = "mechs/lock-pins" # stage 1: two loose pins in a printed holder, in the holes for Stern's ball lock
 at = ["ForkRings"]
-free = 180          # the pins stay side by side
+# later: part = "mechs/511-6770-00", Stern's ball lock. For now a stand-in, read from photos. Try it here to see what is in its way.
+# The first idea was a lock of our own, "mechs/crystal-lock", with its pins 28.07 mm apart. It is not on the board any more
 replaces = ["Fork1", "Fork2"]
+
+# --- control boards. Which switch and coil goes on which: BOARDS.md ---
+# They hang on printed spacers, their plugs down. Placed where there is most room, near what they control, and clear of the inserts and of a light board of our own
+# below each group of gems. The bottom 3208 stands on its edge in two printed brackets, as there is no room for it flat. The top one hangs flat. Models: CONTROL in parts/make_parts.py
+
+[[mech]]
+name = "I/O board bottom"
+part = "boards/FP-IO-3208"
+spot = [104, -152] # on its edge, so that it doesn't hang below the gems of the cart
+turn = 230
+
+[[mech]]
+name = "I/O board left"
+part = "boards/FP-IO-0804"
+spot = [-11, 56]
+turn = 270
+
+[[mech]]
+name = "I/O board top"
+part = "boards/FP-IO-3208-flat"
+spot = [120, 465] # clear of the lights and of the screws of the ramps above it
+
+[[mech]]
+name = "Snubber board right"
+part = "boards/FP-PWR-0881"
+spot = [61, 128]
+turn = 90
+
+[[mech]]
+name = "Interchange board"
+part = "boards/FP-PWR-0030"
+spot = [69, 548]
+
+[[mech]]
+name = "Opto driver"
+part = "boards/FP-AUX-040"
+spot = [-19, 128]
+
+# The two switches over a ball path. Each lies on a post that is printed with its path ("Switch post" in the draft): on_top is the height of that post
+[[mech]]
+name = "Roll-under left ramp"
+kind = "Roll-under"
+part = "switches/515-6556-03"
+spot = [-76.7, 515.9]
+turn = 71.19
+on_top = 68.6
+
+[[mech]]
+name = "Roll-under plunger lane"
+kind = "Roll-under"
+part = "switches/515-6556-03"
+spot = [199.1, 226.8]
+turn = 0
+on_top = 51.7
+
+# Holes for the wires of what stands above the board, where no ball comes. 12.7 mm lets a plug of up to 4 pins of 0.1 in through
+[[wire_hole]]
+name = "Wires spinner left"
+at = [-234, 86] # behind the outside guide of the left orbit
+
+[[wire_hole]]
+name = "Wires spinner center"
+at = [2, 438] # between the walls of the center spinner's lane and the center crystal
+
+[[wire_hole]]
+name = "Wires left ramp"
+at = [-62, 490] # behind the inside guide of the top lane
+
+[[wire_hole]]
+name = "Wires plunger lane"
+at = [206, 247] # below the edge of the ball path
+
+# Our own breakout boards, from the pcbs of pinball-hardware: switches NB-SW4-1, coils NB-DR4-1. One stands in the middle of what it serves, clear of the inserts and
+# their light boards. A mech stays on one board. Each hangs on two printed spacers. On trial: BOARDS.md
+
+[[mech]]
+name = "Driver breakout bottom left"
+kind = "Driver breakout"
+part = "pcbs/coil-breakout"
+spot = [-48, -324]
+turn = 180
+# left flipper (2), both slings
+
+[[mech]]
+name = "Driver breakout bottom right"
+kind = "Driver breakout"
+part = "pcbs/coil-breakout"
+spot = [136, -356]
+turn = 270
+# right flipper (2), trough, launch
+
+[[mech]]
+name = "Driver breakout left"
+kind = "Driver breakout"
+part = "pcbs/coil-breakout"
+spot = [64, 84]
+turn = 180
+# D-I-G reset, hoist, upper flipper (2)
+
+[[mech]]
+name = "Driver breakout top"
+kind = "Driver breakout"
+part = "pcbs/coil-breakout"
+spot = [-111, 361]
+turn = 270
+# later: ball lock (2), kicking target
+
+[[mech]]
+name = "Switch breakout lower left"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [-140, -320]
+turn = 90
+# left flipper, left sling, left inlane, left outlane
+
+[[mech]]
+name = "Switch breakout lower right"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [132, -288]
+turn = 90
+# right flipper, right sling, right inlane, right outlane
+
+[[mech]]
+name = "Switch breakout Mana Well"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [192, 28]
+turn = 90
+# well 1, well 2, well 3, well 4
+
+[[mech]]
+name = "Switch breakout D-I-G"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [-204, 80]
+turn = 180
+# D, I, G, D-I-G rubber
+
+[[mech]]
+name = "Switch breakout hoist and left"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [-148, 128]
+turn = 270
+# hoist, captive, left spinner, left orbit
+
+[[mech]]
+name = "Switch breakout right"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [185, 260]
+turn = 90
+# upper flipper, right lane, plunger lane, diverter target (later)
+
+[[mech]]
+name = "Switch breakout ore cart"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [40, 268]
+turn = 180
+# cart left, cart right, cart up (later), cart down (later)
+
+[[mech]]
+name = "Switch breakout center crystal"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [-4, 476]
+turn = 180
+# kicking target, center spinner, crystal target, crystal ball (later)
+
+[[mech]]
+name = "Switch breakout back left"
+kind = "Switch breakout"
+part = "pcbs/switch-breakout-4"
+spot = [-116, 512]
+turn = 0
+# upper loop, left ramp, center orbit
 
 # The end of the machine beside the clear ramp, that balls come back from. Printed. spot is its front corner
 [[mech]]
@@ -139,12 +321,18 @@ part = "blocks/rebound-block"
 spot = [116.05, 46.32]
 replaces = ["AnvilBlock"]
 
-# The rails lie on the board, flush with its sides and its back edge, with their flat back towards the ball. Placed as in the 3D model of LotKO. Their
-# screw holes are not on the drawing yet
+# The rails lie on the board, flush with its sides and its back edge, with their flat back towards the ball. Placed as in the 3D model of LotKO.
+# Each takes #6 screws from below, through slots in the board. LotKO's board has them every 190.5 mm (its rails are the same). There, plain holes were a little off near both ends,
+# and slots of 7 mm just did it, so these are longer. The two below the support pins are left out: they would come within 0.2 mm of a screw of the pin
 [side_rails]
 part = "rails/535-1362-00"
 middle = [251.227, 44.45] # of the right one. The left one is the same rail, turned around
 size = [11.65, 1054.1, 29.21]
+slot = [4.44, 13.0]
+slot_x = 252.09
+slots_left = [-428.61, -238.11, -47.61, 142.89, 523.89]
+slots_right = [-434.99, -244.47, -53.98, 136.53, 517.52]
+slots_below = ["Auto launch", "Rear slide left", "Rear slide right"] # these lie over a slot: a countersunk screw there, and put it in first
 
 # Stands behind the board, from its under side up, as high and wide as on LotKO. That leaves room beside it for the rolled ends of the rear slides
 [backboard]
@@ -154,18 +342,21 @@ part = "boards/backboard"
 # The slides protect the wood: their rolled ends go up around the back edge of the board. In pinball-hardware they roll down
 [[mech]]
 name = "Rear slide left"
+kind = "Rear slide"
 part = "brackets/535-5988-01"
 spot = [-248.0, 571.7]
 turned_over = 1.6
 
 [[mech]]
 name = "Rear slide right"
+kind = "Rear slide"
 part = "brackets/535-5988-01"
 spot = [248.0, 571.7]
 turned_over = 1.6
 
 [[mech]]
 name = "Support pin left"
+kind = "Support pin"
 part = "brackets/500-5329-03"
 spot = [-247.5, 308.2]
 turn = 180
@@ -173,9 +364,26 @@ sticks_out = true # the pin rests in a bracket on the side of the cabinet
 
 [[mech]]
 name = "Support pin right"
+kind = "Support pin"
 part = "brackets/500-5329-03"
 spot = [247.5, 308.2]
 sticks_out = true
+
+# They hook the front of the board over the cabinet, under the lockdown bar. As on LotKO: the plate on top of the board, gusset and hook up, both the same way around.
+# The four holes come with LotKO's board. The hook pulls the plate up, so screws with nuts hold it, not wood screws
+[[mech]]
+name = "Hanger left"
+kind = "Hanger"
+part = "brackets/535-8385-00"
+spot = [-133.483, -571.5]
+on_top = 18.17
+
+[[mech]]
+name = "Hanger right"
+kind = "Hanger"
+part = "brackets/535-8385-00"
+spot = [82.086, -571.5]
+on_top = 18.17
 
 # The ramps, and the ball paths that go on from them. All printed for stage 1. They are drawn where they stand on the board, so move takes them back from
 # spot, which is only where the drawing has their name. Their shapes are in physical/parts/ramps, see the skill pinball-printed-ramps
@@ -337,6 +545,20 @@ spot = [207.0, -240.0]
 move = [-207.0, 240.0]
 replaces = ["Ramp024"]
 
+# These two lead a drained ball into the trough. In the table the walls below the apron do that. A later apron goes over them
+[[mech]]
+name = "Drain left"
+part = "guides/drain-left"
+spot = [-150.0, -455.0]
+move = [150.0, 455.0]
+
+[[mech]]
+name = "Drain right"
+part = "guides/drain-right"
+spot = [60.0, -545.0]
+move = [-60.0, 545.0]
+replaces = ["TroughWallHigh", "TroughWallLow"]
+
 # a stand-in for a mech that we still have to design: two real targets, and behind them a printed base and tub as big as the cart in the table
 [[mech]]
 name = "Ore cart"
@@ -355,17 +577,19 @@ move = [0.0, -4.2] # the face where the front of the wheel is
 # Jersey Jack's opto spinner. Its one upright, with the optos, is outside the lane. The other side hangs above the ball
 [[mech]]
 name = "Spinner left"
+kind = "Spinner"
 part = "switches/18-7002-0X"
 at = ["Spinner001"]
 turn = 180
-shift = [5.0, -8.0] # away from the left return ramp, that hangs above its optos
+# stands clear of the left return ramp, that hangs above its optos
 
 [[mech]]
 name = "Spinner center"
+kind = "Spinner"
 part = "switches/18-7002-0X"
 at = ["Spinner002"]
 turn = 180
-shift = [-6.4, 2.8] # square to the lane, its upright just behind the ends of both left guides, so a ball never meets its edge
+# square to the lane, its upright just behind the ends of both left guides, so a ball never meets its edge
 
 [[mech]]
 name = "Rollover"
@@ -376,6 +600,7 @@ at = ["SwLeftOutlane", "SwRightOutlane", "SwUpperLoop"]
 # These two are nearer the player than in the table: both ball paths drop the ball where the table has them, and it would land on the wire
 [[mech]]
 name = "Rollover LeftInlane"
+kind = "Rollover"
 part = "switches/SP-SW-002"
 at = ["LeftInlane"]
 free = 180
@@ -383,6 +608,7 @@ shift = [3.2, -34.0] # to the side for a T-nut of the lane guide
 
 [[mech]]
 name = "Rollover RightInlane"
+kind = "Rollover"
 part = "switches/SP-SW-002"
 at = ["RightInlane"]
 free = 180
@@ -391,6 +617,7 @@ shift = [0.0, -34.0]
 # These three are further along their lane than in the table, where it is narrow enough: elsewhere a ball can pass beside the wire
 [[mech]]
 name = "Rollover SwLeftOrbit"
+kind = "Rollover"
 part = "switches/SP-SW-002"
 at = ["SwLeftOrbit"]
 free = 180
@@ -399,6 +626,7 @@ shift = [-14.9, 45.9] # past LampSpinL too
 
 [[mech]]
 name = "Rollover SwCenterOrbit"
+kind = "Rollover"
 part = "switches/SP-SW-002"
 at = ["SwCenterOrbit"]
 free = 180
@@ -407,6 +635,7 @@ shift = [-61.3, 65.6]
 
 [[mech]]
 name = "Rollover SwRightLane"
+kind = "Rollover"
 part = "switches/SP-SW-002"
 at = ["SwRightLane"]
 free = 180
@@ -485,15 +714,62 @@ at = ["zCol_Rubber_Post024", "zCol_Rubber_Post025"] # these guard the outlanes: 
 part = "posts/530-5005-00"
 more_holes = [[0.0, -6.35], [0.0, 6.35]]
 
+# --- the groups in the 3D assembly ---
+# Each is a component of its own, with the parts by their name in this file: * stands for anything. Every part has to be in exactly one. Studs, screws, T-nuts and rubbers
+# go with the part that they hold, and what belongs to no part goes in the first group
+
+[[group]]
+name = "Board"
+parts = ["Rear slide *", "Support pin *", "Hanger *"] # and the playfield, the side rails and the backboard
+
+[[group]]
+name = "Lower third"
+parts = ["Left flipper", "Right flipper", "Slingshot *", "Lane guide *", "Rollover LeftInlane", "Rollover RightInlane", "Rollover SwLeftOutlane", "Rollover SwRightOutlane",
+         "Post 0[1-9]", "Post 1[0-4]", "Post 2[2-5]"]
+
+[[group]]
+name = "Plunger lane and trough"
+parts = ["Auto launch", "Trough", "Plunge ramp", "Plunge top", "Roll-under plunger lane", "Plunger lane divider", "Drain left", "Drain right"]
+
+[[group]]
+name = "Left orbit and D-I-G"
+parts = ["D-I-G *", "Left orbit *", "Captive ball target", "Newton ball", "Spinner left", "Rollover SwLeftOrbit", "Post 15", "Post 16", "Post 31"]
+
+[[group]]
+name = "Mine"
+parts = ["Mine *", "Post 26", "Post 32"]
+
+[[group]]
+name = "Center crystal"
+parts = ["Center crystal *", "Kicking target", "Loop entry", "Spinner center", "Post 28"]
+
+[[group]]
+name = "Back left ramps"
+parts = ["Corner ramp", "Loop ball path", "Left ramp", "Left ball path", "Roll-under left ramp", "Top lane *", "Rollover SwUpperLoop", "Rollover SwCenterOrbit"]
+
+[[group]]
+name = "Right side and helix"
+parts = ["Helix *", "Right orbit outside", "Right crystal", "Ore cart*", "Upper flipper", "Rollover SwRightLane", "Post 1[7-9]"]
+
+[[group]]
+name = "Mana Well"
+parts = ["Mana Well magnet", "Standup target *", "Rebound block", "Return *"]
+
+[[group]]
+name = "Control boards"
+parts = ["I/O board *", "Snubber board *", "Interchange board", "Opto driver", "Switch breakout *", "Driver breakout *"]
+
 # --- hardware: what holds the parts above. It is only in the 3D assembly, and makes no cuts of its own ---
 # with   one for each of these parts, on its axis: { part = height of the zero point of the hardware above the board }
 # holes  or one in each hole of these parts, or one at each of a list of heights
 # holes_in_all  the same for every part whose folder starts with this
 # size, near  only the holes that are this wide, or within 3 mm of this place on the board
 # only, but_not  only at these items, or not at these
+# joints  one in each joint between a ramp and its ball path, where their drafts say. height is measured from the floor there
+# of     the part that it belongs to, if the script can't know. See [[group]]
+# below  it touches the under side of the board, so it moves with the thickness of the board
 # layer  or one in each circle on this layer of the drawing
-# T-nuts are here, as they take room below the board. Other nuts follow from the hole in the board: 4.93 mm is a 10-32 nut with a washer,
-# and each twist screw has a 6-32 nut. Wood screws are the circles on SCREWS_BELOW and SCREWS_TOP
+# T-nuts and nuts are here, as they take room below the board. Wood screws are the circles on SCREWS_BELOW and SCREWS_TOP
 
 [[hardware]]
 name = "Post stud"
@@ -529,9 +805,39 @@ only = ["Post 04", "Post 14"]
 [[hardware]]
 name = "T-nut"
 part = "tnuts/t-nut-6-32"
+below = true
 with = { "posts/03-8319-13" = 0.0, "posts/550-5059-XX" = 0.0 }
 holes = ["lane-guides/lane-guide"]
 height = 0.0
+
+[[hardware]]
+name = "Nut 10-32 with washer" # below each metal post, and the Newton ball
+part = "bolts/nut-10-32-washer"
+below = true
+with = { "posts/530-5005-00" = -12.0, "posts/530-5332-01" = -12.0, "posts/515-1935-00" = -12.0 }
+
+[[hardware]]
+name = "Nut 6-32" # of the twist screws of the slings, below their bracket
+part = "bolts/nut-6-32"
+below = true
+holes = ["mechs/PBL-5849-01"]
+size = 5.05
+height = -14.3
+
+[[hardware]]
+name = "Nut 6-32" # those of D-I-G
+part = "bolts/nut-6-32"
+below = true
+holes = ["mechs/PBL-100-0078-00"]
+size = 5.05
+height = -13.45
+
+[[hardware]]
+name = "Nut 6-32" # and those of the auto launch
+part = "bolts/nut-6-32"
+layer = "CBORE_1.65"
+of = "Auto launch"
+height = -14.22
 
 [[hardware]]
 name = "Post sleeve"
@@ -542,6 +848,7 @@ with = { "posts/530-5332-01" = 3.5 }  # on the hex of the post
 name = "Twist screw"
 part = "bolts/237-5957-00"
 layer = "CBORE_1.65" # auto launch, as on LotKO
+of = "Auto launch" # these holes come with LotKO's board, and not with a part
 height = -1.65     # its head lies in the recess
 
 [[hardware]]
@@ -618,12 +925,14 @@ height = 3.175 # it stands on a foot of the right orbit's guide
 [[hardware]]
 name = "Screw 6-32 from below"
 part = "bolts/6-32x3-4-below"
-holes = ["ramps/loop-ball-path", "ramps/left-ball-path", "ramps/mine-ball-path-top", "ramps/mine-ball-path"]
+below = true
+holes = ["ramps/loop-ball-path", "ramps/left-ball-path", "ramps/mine-ball-path-top", "ramps/mine-ball-path", "ramps/plunge-top"]
 height = 0.0
 
 [[hardware]]
 name = "Screw 6-32 from below"
 part = "bolts/6-32x1-below"
+below = true
 holes = ["ramps/helix-ball-path"]
 height = 0.0 # an inch long: it goes through the foot of the guide too
 
@@ -667,10 +976,48 @@ part = "bolts/6-32x1-2-sunk"
 holes = ["ramps/mine-ball-path"]
 height = 41.0
 
+[[hardware]]
+name = "Ramp spacer"
+part = "spacers/hex-6-32-ff-0.625in"
+holes = ["ramps/plunge-top"]
+height = 0.0
+
+[[hardware]]
+name = "Screw 6-32 countersunk"
+part = "bolts/6-32x1-2-sunk"
+holes = ["ramps/plunge-top"]
+height = 21.4
+
+[[hardware]]
+name = "Screw M3 countersunk" # holds a ball path to its ramp, in a heat-set insert
+part = "bolts/m3x10-sunk"
+joints = true
+height = 0.0
+
+[[hardware]]
+name = "Screw 8-32 with nut" # from above through the hanger and the board, a washer and nut below
+part = "bolts/8-32x1-hanger"
+holes = ["brackets/535-8385-00"]
+height = 6.17 # the top of its plate, which is folded double
+
+[[hardware]]
+name = "Screw 6-32 with nut" # from above through the rebound block and the board, a nut and washer below
+part = "bolts/6-32x1-3-4-block"
+holes = ["blocks/rebound-block"]
+height = 23.99 # the bottom of the recess for its head
+
+[[hardware]]
+name = "Screw M3 with washer" # holds a roll-under switch on its post, in a heat-set insert
+part = "bolts/m3x10-up"
+points = { "switches/515-6556-03" = [[0, 0], [0, -16.1]] }
+flip = true
+height = 1.53 # the plate of the switch
+
 # What holds a printed ramp or guide from below: an M3 socket screw of 20 mm with a washer, through the board into a heat-set insert in the print
 [[hardware]]
 name = "Screw M3 from below"
 part = "bolts/m3x20"
+below = true
 holes_in_all = ["ramps/", "guides/"]
 size = 3.4
 height = 0.0
@@ -678,6 +1025,7 @@ height = 0.0
 [[hardware]]
 name = "Screw M3 from below, wide washer"
 part = "bolts/m3x20-wide" # where the hole is 5.5 mm, so that the guide can move about 1 mm
+below = true
 holes_in_all = ["guides/"]
 size = 5.5
 height = 0.0
@@ -743,8 +1091,7 @@ at = "GateFlag_Iron"
 # --- only in the simulation, or not on the playfield itself ---
 
 [not_on_playfield]
-# roll-under switches: a wire hangs over the ramp and the ball pushes it away. SwServed becomes one over the track of the plunger lane,
-# inside the timber gantry, as the real board has no place for a switch where the table has it
+# roll-under switches: a wire hangs over the ramp and the ball pushes it away. On the board as "Roll-under", further along both paths than in the table
 "switches above a ramp" = ["SwServed", "SwLeftRamp"]
 # its wire comes up in the plunger slot, under the resting ball. In the deeper groove it may need a bend
 "part of the auto launch" = ["SwShooterLane"]
@@ -754,7 +1101,7 @@ at = "GateFlag_Iron"
   "Wall002", "Wall12", "Wall228", "Wall5", "Wall7", "Wall30", "Wall31", "LoopRamp_Flange",
 ]
 "apron, trough and cabinet" = [
-  "ApronBlock", "TroughDoor", "TroughWallHigh", "TroughWallLow", "Wall5bottom", "Wall15", "Wall17", "Wall22", "Wall3", "Wall350", "Wall4",
+  "ApronBlock", "TroughDoor", "Wall5bottom", "Wall15", "Wall17", "Wall22", "Wall3", "Wall350", "Wall4",
   "swTrough1", "swTrough2", "swTrough3", "Drain", "Primitive52",
 ]
 # the diverter in the clear ramp: on trial in the virtual table. The target is a plain 1 in stand-up in the face of the rebound block

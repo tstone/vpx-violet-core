@@ -12,6 +12,7 @@ one. Run it again whenever the table or the parts list changes. Everything it dr
 of the board, up is away from the player.
 """
 import argparse
+import fnmatch
 import hashlib
 import json
 import math
@@ -25,6 +26,7 @@ import ezdxf
 from build123d import Compound, Edge, Plane, Solid, Wire, export_step, import_step
 from ezdxf import path as ezpath
 from ezdxf import units
+from ezdxf.entities import Circle, LWPolyline
 from ezdxf.math import Matrix44
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -164,7 +166,7 @@ def catmull(p0, p1, p2, p3, steps=12):
 
 class Hardware:
     def __init__(self, root):
-        self.root, self.cache, self.made = root, {}, {}
+        self.root, self.cache, self.made, self.hang = root, {}, {}, {}
 
     def file(self, part, ending):
         """A file of a part. What is in physical/parts goes first: our own parts and mechs, and measured parts that pinball-hardware doesn't have yet."""
@@ -177,8 +179,20 @@ class Hardware:
     def cutout(self, part):
         return list(ezdxf.readfile(self.file(part, "-cutout.dxf")).modelspace())
 
+    def hangs(self, part):
+        """Whether all of a part is held against the under side of the board. A mech of our own that has parts above and below says so itself, in its assembly.toml."""
+        if part not in self.hang:
+            own = HERE.parent / "parts" / part / "assembly.toml"
+            mixed = own.exists() and any("below" in p for p in tomllib.loads(own.read_text(encoding="utf-8"))["part"])
+            self.hang[part] = not mixed and any(e.dxf.layer in ("BRACKET_SCREWS_BELOW", "SCREW_HOLES") for e in self.cutout(part))
+        return self.hang[part]
+
+    def lift(self, part, thickness):
+        return mechs.DRAWN - thickness if self.hangs(part) else 0.0
+
     def below(self, part, thickness, depth=1000.0):
         """The room a part takes below the board, seen from above. With a depth: only what is that close to the board."""
+        thickness += self.lift(part, thickness)  # where the under side of the board is in the model
         step = self.file(part, ".step")
         # reading a STEP file is slow, so the result is kept until the file changes
         kept = ROOT / ".work/playfield" / f"{step.stem}-{int(step.stat().st_mtime)}-{thickness}-{depth}.wkt"
@@ -222,7 +236,10 @@ class Item:
         self.slab = lambda depth: near  # what is that close to the board, see place()
         self.passes = ()  # mechs that go over or under it
         self.part, self.at, self.mirror = "", Matrix44(), False  # the real part, and how its model is placed
+        self.seats = []  # holes of a part that stands on the board, which the board has to have already
         self.under = None  # the spacer between it and the board
+        self.kind = name.split()[0] if name.startswith("Post") else name  # what the 3D assembly calls it, see parts.toml
+        self.lift = 0.0  # how much higher it hangs than its model says, as the board is thinner than the one it was drawn for
         self.turned_over, self.sticks_out = 0.0, False  # see parts.toml
         self.screws = [shape(e) for layer, e in self.curves if layer.startswith("SCREWS")]
 
@@ -230,8 +247,14 @@ class Item:
         return self.name
 
 
-def place(hardware, thickness, name, part, x, y, turn, move=(0, 0), mirror=False, note="", screws="", under=None, leave=(), screws_top=()):
+def place(hardware, thickness, name, part, x, y, turn, move=(0, 0), mirror=False, note="", screws="", under=None, leave=(), screws_top=(), on_top=0.0):
     m = Matrix44.translate(*move, 0) @ (Matrix44.scale(-1, 1, 1) if mirror else Matrix44()) @ turned(turn, x, y)
+    if on_top:  # its model hangs below the board, but it stands on it, screwed through holes of the board
+        item = Item(name, x, y, note=note)
+        item.part, item.at, item.mirror, item.lift = part, m, mirror, on_top
+        if hardware.file(part, "-cutout.dxf").exists():  # without one, it is screwed to something else than the board
+            item.seats = [m.transform(e.dxf.center) for e in hardware.cutout(part) if e.dxf.layer == "BRACKET_SCREWS_BELOW"]
+        return item
     curves = []
     for e in hardware.cutout(part):
         if e.dxf.layer in leave:
@@ -263,7 +286,7 @@ def place(hardware, thickness, name, part, x, y, turn, move=(0, 0), mirror=False
         flat = on_board(scale(flat, 1, -1, origin=(0, 0)) if under.get("flip") else flat)
         item.slab = lambda depth: on_board(hardware.below(part, thickness, max(depth - under["height"], .01))).union(flat)
         item.below, item.near, item.under = item.below.union(flat), item.slab(NUT_DEPTH), under
-    item.part, item.at, item.mirror = part, m, mirror
+    item.part, item.at, item.mirror, item.lift = part, m, mirror, hardware.lift(part, thickness)
     return item
 
 
@@ -279,7 +302,7 @@ def fit(holes, spots):
 
 def build(table, hardware, spec, inserts, fixed):
     thickness = spec["board"]["thickness"]
-    items, free = [], []
+    items, free, kinds = [], [], {}
     for s in spec["from_lotko"]:
         dx, dy = 0.0, 0.0
         if "hole" in s:
@@ -290,7 +313,7 @@ def build(table, hardware, spec, inserts, fixed):
         for _, e in curves:
             e.transform(at)
         items.append(Item(s["name"], *s["spot"], curves, *(affine_transform(hardware.below(s["part"], thickness, d), rows(at)) for d in (1000.0, NUT_DEPTH))))
-        items[-1].part, items[-1].at = s["part"], at
+        items[-1].part, items[-1].at, items[-1].lift = s["part"], at, hardware.lift(s["part"], thickness)
     for s in spec["mech"]:
         for names in s.get("fit", ()):
             holes = sorted(((e.dxf.center.x, e.dxf.center.y) for e in hardware.cutout(s["part"])), key=lambda p: math.hypot(*p))[:3]
@@ -302,13 +325,27 @@ def build(table, hardware, spec, inserts, fixed):
             x, y, turn = table.spot(at) if at else (*s["spot"], 0)
             name = s["name"] if at is None or len(s["at"]) == 1 else f"{s['name']} {at}"
             x, y = (a + b for a, b in zip((x, y), s.get("shift", (0, 0))))
-            args = dict(name=name, part=s["part"], x=x, y=y, move=s.get("move", (0, 0)), note=s.get("note", ""), screws=s.get("screws", ""), mirror=s.get("mirror", False), under=s.get("under"), leave=s.get("leave", ()), screws_top=s.get("screws_top", ()))
+            args = dict(name=name, part=s["part"], x=x, y=y, move=s.get("move", (0, 0)), note=s.get("note", ""), screws=s.get("screws", ""), mirror=s.get("mirror", False), under=s.get("under"), leave=s.get("leave", ()), screws_top=s.get("screws_top", ()), on_top=s.get("on_top", 0.0))
             if s.get("free"):
                 free.append((args, turn + s.get("turn", 0), s["free"]))
+                kinds[name] = s.get("kind", s["name"])
             else:
                 items.append(place(hardware, thickness, turn=turn + s.get("turn", 0), **args))
                 items[-1].passes = s.get("passes", ())
+                items[-1].kind = s.get("kind", s["name"])
                 items[-1].turned_over, items[-1].sticks_out = s.get("turned_over", 0.0), s.get("sticks_out", False)
+    for s in spec.get("wire_hole", ()):  # for the wires of what stands above the board
+        items.append(Item(s["name"], *s["at"], [("THROUGH", Circle.new(dxfattribs={"center": s["at"], "radius": s.get("size", 12.7) / 2}))]))
+    rail = spec["side_rails"]
+    wide, long = rail["slot"]
+    for side, at in ((-1, rail["slots_left"]), (1, rail["slots_right"])):  # the screws of the side rails
+        for y in at:
+            x, r, h = side * rail["slot_x"], wide / 2, (long - wide) / 2
+            points = [(x + r * math.cos(t), y + z + r * math.sin(t)) for z, turn in ((h, 0), (-h, math.pi)) for t in (turn + math.pi * k / 16 for k in range(17))]
+            slot = LWPolyline.new(dxfattribs={"flags": 1})
+            slot.set_points(points, format="xy")
+            items.append(Item(f"Side rail slot {'left' if side < 0 else 'right'} {round(y)}", x, y, [("THROUGH", slot)]))
+            items[-1].passes = rail["slots_below"]
     gone = {n for s in spec["mech"] for n in s.get("replaces", ())}
     posts = {p["size"]: p["part"] for p in spec["post"] if "size" in p}
     named = {n: p for p in spec["post"] for n in p.get("at", ())}
@@ -342,49 +379,83 @@ def build(table, hardware, spec, inserts, fixed):
                 return round(overlap, 1), round(mine.buffer(ROOM).intersection(lights).area, 1), -round(min(mine.distance(wall), near.distance(nuts), mine.distance(lights), 15.0), 1), turn
             chosen[args["name"]] = best = min((first % step + k for k in range(0, 360, step)), key=score)
             items = others + [place(hardware, thickness, turn=best, **args)]
+            items[-1].kind = kinds[args["name"]]
     return items, chosen
 
 
+def groups(items, spec):
+    """The group of each part in the 3D assembly: {name of the part: name of the group}"""
+    out = {}
+    for i in items:
+        if not i.part:  # only a hole
+            continue
+        found = [g["name"] for g in spec["group"] if any(fnmatch.fnmatchcase(i.name, p) for p in g["parts"])]
+        if len(found) != 1:
+            sys.exit(f"{i.name} has to be in one [[group]] of parts.toml, and is in {len(found)}")
+        out[i.name] = found[0]
+    return out
+
+
 def hardware_on(items, space, spec, up=False):
-    """Flipper bats, at rest or up, the side rails, the backboard, and studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over)]"""
+    """Flipper bats, at rest or up, the side rails, the backboard, and studs, sleeves and screws, see [[hardware]] in parts.toml: [(name, part, x, y, height, turn, flipped over, the item that it belongs to or None)]"""
     out, used = [], set()
+    owner = {(round(e.dxf.center.x, 2), round(e.dxf.center.y, 2)): i.name for i in items for _, e in i.curves if e.dxftype() == "CIRCLE"}
     for i in items:
         if i.under:
             o, x = i.at.transform((0, 0, 0)), i.at.transform((1, 0, 0))
-            out.append(("Spacer", i.under["part"], o.x, o.y, -spec["board"]["thickness"] - i.under["height"] / 2, math.atan2(x.y - o.y, x.x - o.x), i.under.get("flip", False)))
+            out.append(("Spacer", i.under["part"], o.x, o.y, -spec["board"]["thickness"] - i.under["height"] / 2, math.atan2(x.y - o.y, x.x - o.x), i.under.get("flip", False), i.name))
     table = Table(spec["board"]["top_wall"])
     for s in spec["mech"]:
         for n in s["at"] if "bat" in s else ():  # the table's angles start at the back and go around to the right
-            out.append(("Bat", s["bat"]["part"], *table.spot(n)[:2], s["bat"]["height"], math.radians(90 - table.parts[n]["end_angle" if up else "start_angle"]), False))
+            out.append(("Bat", s["bat"]["part"], *table.spot(n)[:2], s["bat"]["height"], math.radians(90 - table.parts[n]["end_angle" if up else "start_angle"]), False, s["name"]))
     x, y = spec["side_rails"]["middle"]
-    out += [("Side rail", spec["side_rails"]["part"], x, y, 0.0, 0.0, False), ("Side rail", spec["side_rails"]["part"], -x, y, 0.0, math.pi, False)]
-    out.append(("Backboard", spec["backboard"]["part"], 0.0, LENGTH / 2, -spec["board"]["thickness"], 0.0, False))
+    out += [("Side rail", spec["side_rails"]["part"], x, y, 0.0, 0.0, False, None), ("Side rail", spec["side_rails"]["part"], -x, y, 0.0, math.pi, False, None)]
+    out.append(("Backboard", spec["backboard"]["part"], 0.0, LENGTH / 2, -spec["board"]["thickness"], 0.0, False, None))
     for s in spec["hardware"]:
+        lift = mechs.DRAWN - spec["board"]["thickness"] if s.get("below") else 0.0
         for i in items:
             if i.part in s.get("with", {}) and i.name not in s.get("but_not", ()) and i.name in s.get("only", [i.name]):
                 o = i.at.transform((0, 0, 0))
-                out.append((s["name"], s["part"], o.x, o.y, s["with"][i.part], math.pi if i.mirror else 0.0, i.mirror))  # a mirrored flat part is one flipped over
+                out.append((s["name"], s["part"], o.x, o.y, s["with"][i.part] + lift, math.pi if i.mirror else 0.0, i.mirror, i.name))  # a mirrored flat part is one flipped over
                 used.add(i.part)
             if i.part in s.get("holes", ()) or i.part.startswith(tuple(s.get("holes_in_all", ["-"]))):
                 heights = s["height"] if isinstance(s["height"], list) else [s["height"]]
-                out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, z, 0.0, False) for layer, e in i.curves if layer == "THROUGH" for z in heights
+                out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, z + lift, 0.0, False, i.name) for layer, e in i.curves if layer == "THROUGH" and e.dxftype() == "CIRCLE" for z in heights
                         if ("size" not in s or abs(2 * e.dxf.radius - s["size"]) < .05) and ("near" not in s or math.dist((e.dxf.center.x, e.dxf.center.y), s["near"]) < 3)]
+                out += [(s["name"], s["part"], p.x, p.y, z + lift, 0.0, False, i.name) for p in i.seats for z in heights]
                 used.add(i.part)
-        out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, s["height"], 0.0, False) for e in space if e.dxf.layer == s.get("layer")]
-    for n in sorted({n for s in spec["hardware"] for k in ("with", "holes") for n in s.get(k, ())} - used):
+            for p in s.get("points", {}).get(i.part, ()):  # where the part itself has its screws, for one that no hole of the board belongs to
+                p = i.at.transform((*p, 0))
+                out.append((s["name"], s["part"], p.x, p.y, i.lift + s["height"], 0.0, s.get("flip", False), i.name))
+                used.add(i.part)
+            if s.get("joints") and i.part.startswith("ramps/"):
+                out += [(s["name"], s["part"], x, y, z + s["height"], 0.0, False, i.name) for x, y, z in joints(i.part)]
+        out += [(s["name"], s["part"], e.dxf.center.x, e.dxf.center.y, s["height"], 0.0, False, owner.get((round(e.dxf.center.x, 2), round(e.dxf.center.y, 2)), s.get("of")))
+                for e in space if e.dxf.layer == s.get("layer")]
+    for n in sorted({n for s in spec["hardware"] for k in ("with", "holes", "points") for n in s.get(k, ())} - used):
         print(f"[[hardware]] names {n}, which is not on the board")
     return out
 
 
-def rubbers(table, spec, where):
-    """Writes a STEP file with every rubber. Gives their names, and the length around the bottom of the grooves for each of the big ones."""
-    r, parts, solids, long = spec["rubbers"], {}, [], {}
+def joints(part):
+    """Where screws hold a ball path to the ramp before it, on its floor."""
+    sys.path.insert(0, str(ROOT / ".claude/skills/pinball-printed-ramps"))
+    from ramp import Ramp
+    r = Ramp(Path(part).name)
+    j = r.spec.get("joint", {})
+    spots = [r.beside(j["long"] / 2, off) for off in j.get("screws", [])]
+    return [(float(x), float(y), r.level((x, y), j["long"] / 2)) for x, y in spots]
+
+
+def rubbers(table, spec, where, group):
+    """Writes a STEP file with the rubbers of each group of parts, in a folder. Gives the files as {group: file}, and the length around the bottom of the grooves for each of the big ones."""
+    r, parts, solids, long = spec["rubbers"], {}, defaultdict(list), {}
     for p in spec["post"]:
         parts.update({n: p["part"] for n in p.get("at", ())})
     sizes = {p["size"]: p["part"] for p in spec["post"] if "size" in p}
     posts = {int(n[-3:]): (parts.get(n) or sizes[round(j["size"]["x"])], *table.spot(n)[:2]) for n, j in table.parts.items() if n.startswith("zCol_Rubber_Post")}
-    for group in r["around"]:
-        discs = [(posts[n][1], posts[n][2], r["groove"][posts[n][0]]) for n in group]
+    for around in r["around"]:
+        discs = [(posts[n][1], posts[n][2], r["groove"][posts[n][0]]) for n in around]
         mx, my = (sum(d[k] for d in discs) / len(discs) for k in (0, 1))
         discs.sort(key=lambda d: math.atan2(d[1] - my, d[0] - mx))
         for extra in (0.0, r["thick"] / 2):  # along the grooves, and through the middle of the rubber
@@ -403,20 +474,24 @@ def rubbers(table, spec, where):
                 edges += [Edge.make_line((*a, r["height"]), (*b, r["height"])), Edge.make_three_point_arc(
                     (*b, r["height"]), (x + math.cos(turn) * (q + extra), y + math.sin(turn) * (q + extra), r["height"]), (*start, r["height"]))]
             wire = Wire(edges)
-            name = "Rubber " + " ".join(f"{n:02}" for n in group)
+            name = "Rubber " + " ".join(f"{n:02}" for n in around)
             if not extra:
                 long[name] = wire.length
         solid = Solid.sweep(Wire.make_circle(r["thick"] / 2, Plane(wire @ 0, z_dir=wire % 0)), path=wire)
         solid.label = name
-        solids.append(solid)
+        solids[group[f"Post {around[0]:02}"]].append(solid)
     ring = r["ring"]
     for n, (part, x, y) in sorted(posts.items()):
         if part == ring["part"]:
-            solids.append(Solid.make_torus((ring["inside"] + ring["thick"]) / 2, ring["thick"] / 2, Plane((x, y, ring["height"]))))
-            solids[-1].label = f"Ring {n:02}"
-    where.parent.mkdir(parents=True, exist_ok=True)
-    export_step(Compound(children=solids), str(where))
-    return [s.label for s in solids], long
+            torus = Solid.make_torus((ring["inside"] + ring["thick"]) / 2, ring["thick"] / 2, Plane((x, y, ring["height"])))
+            torus.label = f"Ring {n:02}"
+            solids[group[f"Post {n:02}"]].append(torus)
+    where.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for name, own in solids.items():
+        files[name] = where / f"rubbers-{name.lower().replace(' ', '-')}.step"
+        export_step(Compound(children=own), str(files[name]))
+    return files, long
 
 
 def rows(m):
@@ -540,7 +615,7 @@ def problems(items, board, fixed, ours_not, inserts):
         if not a.cuts.is_empty:
             if not board.contains(a.cuts):
                 out.append(("off the board", a, None, 0))
-            elif board.exterior.distance(a.cuts) < WALL:
+            elif board.exterior.distance(a.cuts) < WALL and not a.name.startswith("Side rail slot"):  # 2.7 mm of wood, as on LotKO's board. The rail itself holds it
                 out.append(("near the edge", a, None, board.exterior.distance(a.cuts)))
             for f in fixed:
                 if a.cuts.distance(f) < WALL:
@@ -627,6 +702,11 @@ def options(doc, more=()):
 def draw(a):
     """Makes the drawing. Gives the parts on the board, the drawing and the parts list."""
     spec = tomllib.loads((HERE.parent / "parts.toml").read_text(encoding="utf-8"))
+    if old := mechs.not_following():
+        sys.exit("made for a board of another thickness, run physical/parts/make_parts.py first: " + ", ".join(f for f, *_ in old))
+    for s in spec["mech"]:
+        if "under" in s:  # the spacer that brings the bearing of a flipper level with the top of the board
+            s["under"]["height"] = spec["board"]["bearing"] - spec["board"]["thickness"]
     table = Table(spec["board"]["top_wall"])
     if left := forgotten(table, spec):
         sys.exit("not in parts.toml: " + ", ".join(left))
@@ -698,6 +778,9 @@ def draw(a):
     print("\nDoesn't fit yet, in mm. Negative: that much overlap")
     for kind, lines in groups.items():
         print(f"{kind}:", *lines, sep="\n")
+    holes = [e.dxf.center for e in space if e.dxftype() == "CIRCLE" and e.dxf.layer == "THROUGH"]
+    if missing := [(i, p) for i in items for p in i.seats if min(math.dist((p.x, p.y), (h.x, h.y)) for h in holes) > .4]:
+        print("no hole in the board for a screw:", *(f"  {i}: at {p.x:.1f}, {p.y:.1f}" for i, p in missing), sep="\n")
     if low := under_rails(table, spec):
         print("in the way of a side rail:", *(f"  {n}: {deep:.1f}, from y {a:.0f} to {b:.0f}" + (f", {room:.1f} above it" if room and room > 0 else "") for n, deep, a, b, room in low), sep="\n")
     waiting = [m["name"] for m in spec.get("missing", [])] + [f"{', '.join(names)}: {why}" for why, names in spec["not_on_playfield"].items() if "no mech yet" in why]

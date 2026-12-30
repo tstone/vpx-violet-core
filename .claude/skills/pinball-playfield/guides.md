@@ -33,6 +33,7 @@ Measured on the owner's 3D model. This is the goal for stage 2.
 - `check` also says which screws can't be reached. "Put the guide on first" is fine, a screw from below with a mech in its way is not.
 - Butt a guide against the upright of a spinner, half a millimeter behind it, so a ball never meets an edge.
 - Below a ball path the guide has to stay under 28.5 mm.
+- **At an opening in the board the opening decides, not the table's wall.** Around the trough the guide goes along the edge of the real cut, and closes the end where a ball could roll past. That was up to 16 mm from the table's wall.
 
 **From below** a printed part is held by an M3 x 20 socket head screw with a washer, through a 3.4 mm hole in a 12 mm board, into a heat-set M3 insert (hole in the print 4.0 mm wide, 8 deep, insert up to 6 mm long). With `loose` or a
 `[[block_foot]]` the hole in the board is 5.5 mm and the washer 9 mm wide. The assembly shows these screws.
@@ -43,6 +44,6 @@ Measured on the owner's 3D model. This is the goal for stage 2.
 
 1. Ball side from the table: half the width of the VPX ramp beside its line, on the side of the ball. Fit two to five lines and arcs to it that touch without a corner. Within 1.5 mm is fine, less where the lane is narrow.
 2. `plan`, `draw`, `check`, `look`. Then a `[[mech]]` in `parts.toml` with `replaces`, `make_parts.py`, `model.py`, `bom.py`.
-3. After `draw` the `.sc` file is the original, as with the ramps. `by_hand = true` in the draft when somebody changed it there.
+3. After `draw` the `.sc` file is the original, as with the ramps. Before you change the draft of a drawn guide, run `same`: it says whether the file still is what the draft draws. `by_hand = true` in the draft when somebody changed it there.
 
 Print them standing, as they are used, with a brim: 4 walls, PETG or ASA. Nothing has been printed yet.

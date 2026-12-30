@@ -11,7 +11,8 @@ import numpy as np, trimesh
 from shapely.geometry import Point, box
 from tablepart import TABLE, part, write_mesh, write_turned
 
-MIDDLE = 391.0                  # of the lane, from left to right
+MIDDLE = 391.0                  # of the target, from left to right
+FORK_X = 398.0                  # of the pins: halfway between the left post and the right guide, so a ball has the same room on both sides
 FORK_Y, GAP, PIN = 345.0, 52.0, 7.4                     # the pins: how far down the table, from middle to middle (28 mm), and their radius (8 mm thick)
 PIN_UP, TIP = 42.0, 12.0                                # how far they stand out of the board (23 mm), and the point on top (6 mm)
 FACE_Y, WIDE, HIGH, THICK = 236.0, 58.0, 46.0, 5.0      # the target: its face, 31 x 25 mm. Farther back the timber over the lane would hide it
@@ -46,7 +47,7 @@ plate("CrystalTarget_Face", soft(-WIDE / 2 + 4, 6, WIDE / 2 - 4, HIGH - 4, 4), 0
 # they are up; the script takes them down at once
 for i, side in ((1, -1), (2, 1)):
     write_turned(f"Fork{i}", [(PIN, -10), (PIN, PIN_UP), (PIN * .15, PIN_UP + TIP), (0, PIN_UP + TIP + .5)])
-    part(f"Fork{i}", "zCol_Rubber_Post028", position={"x": MIDDLE + side * GAP / 2, "y": FORK_Y, "z": 0.0, "w": 0.0}, size={"x": 1.0, "y": 1.0, "z": 1.0, "w": 0.0}, use_mesh=True, mesh=f"meshes/Fork{i}.glb",
+    part(f"Fork{i}", "zCol_Rubber_Post028", position={"x": FORK_X + side * GAP / 2, "y": FORK_Y, "z": 0.0, "w": 0.0}, size={"x": 1.0, "y": 1.0, "z": 1.0, "w": 0.0}, use_mesh=True, mesh=f"meshes/Fork{i}.glb",
          material="Metal", physics_material="zCol_Metal", visible=True, collidable=True, prim_rot1_z=0.0, disable_lighting_below=0.0, scatter=0.0, hitEvent=True, ui_locked=False)
 for name, shape, z, material in (("ForkHoles", lambda c: c.buffer(PIN + 1.2), 1.1, "Switch Slot"), ("ForkRings", lambda c: c.buffer(PIN + 3.6).difference(c.buffer(PIN + 1.2)), 1.4, "Metal")):
     V, F = [], []
@@ -54,7 +55,7 @@ for name, shape, z, material in (("ForkHoles", lambda c: c.buffer(PIN + 1.2), 1.
         v, f = trimesh.creation.triangulate_polygon(shape(Point(side * GAP / 2, 0)), engine="earcut")
         F.extend((f + len(V)).tolist()); V.extend((x, y, z) for x, y in v)
     write_mesh(name, V, F, [(.5 + x / 80, .5 + y / 80) for x, y, z in V])
-    part(name, "HoistScoop", mesh=f"meshes/{name}.glb", collidable=False, toy=True, prim_rot1_z=0.0, position={"x": MIDDLE, "y": FORK_Y, "z": 0.0, "w": 0.0},
+    part(name, "HoistScoop", mesh=f"meshes/{name}.glb", collidable=False, toy=True, prim_rot1_z=0.0, position={"x": FORK_X, "y": FORK_Y, "z": 0.0, "w": 0.0},
          static_rendering=True, visible=True, lightmap="", disable_lighting_below=0.0, backfaces_enabled=True, image="", material=material)
 reach = math.sqrt((PIN + 25) ** 2 - (GAP / 2) ** 2)     # from the line of the pins to the middle of a ball that touches both
 print(f"a held ball rests at y {FORK_Y - reach:.1f}, a ball in front of the pins stops at y {FORK_Y + reach:.1f}: {2 * reach:.1f} apart, they touch below 50")

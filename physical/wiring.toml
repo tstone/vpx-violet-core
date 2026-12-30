@@ -1,0 +1,343 @@
+# Every cable below the playfield. playfield/wiring.py finds their way and writes playfield/wiring.pdf and WIRING.md.
+# Which switch and coil goes where, and why: BOARDS.md
+
+# --- where a cable ends ---
+# A name of a part in the drawing is enough: its middle. For the parts below that is not where the wires go. [x, y] on the board, in mm from its middle
+# part  the part that it belongs to: the cable may go across that one
+# local  [x, y] in the part's own drawing instead, for the plugs of the boards
+[end]
+"bottom switches" = { part = "I/O board bottom", local = [7.7, -20] } # the wall of the board where its plugs are
+"bottom drivers" = { part = "I/O board bottom", local = [-47, -20] }
+"bottom network" = { part = "I/O board bottom", local = [52, -10] }
+"left switches" = { part = "I/O board left", local = [18.5, -16.7] }
+"left drivers" = { part = "I/O board left", local = [-20.6, 31.7] }
+"left network" = { part = "I/O board left", local = [16.5, 32] }
+"top switches" = { part = "I/O board top", local = [7.7, 8] } # the middle of its four plugs
+"top drivers" = { part = "I/O board top", local = [-47, 31.6] }
+"top network" = { part = "I/O board top", local = [52, 32] }
+"interchange 48 V" = { part = "Interchange board", local = [-52, 0] }
+"interchange 12 V" = { part = "Interchange board", local = [63.5, 0] }
+"interchange network" = { part = "Interchange board", local = [12, 0] }
+"left flipper switch" = { part = "Left flipper", at = [-107, -389] }
+"right flipper switch" = { part = "Right flipper", at = [65, -389] }
+"upper flipper switch" = { part = "Upper flipper", at = [193, 190] }
+"left flipper coil" = { part = "Left flipper", at = [-107, -428] }
+"right flipper coil" = { part = "Right flipper", at = [51, -354] }
+"upper flipper coil" = { part = "Upper flipper", at = [193, 170] }
+"trough coil" = { part = "Trough", at = [190, -430] }
+"trough optos" = { part = "Trough", at = [120, -440] }
+"launch coil" = { part = "Auto launch", at = [235, -404] }
+"launch switch" = { part = "Auto launch", at = [226, -440] }
+"D target" = { part = "D-I-G drop targets", at = [-205, -25] }
+"I target" = { part = "D-I-G drop targets", at = [-200, -5] }
+"G target" = { part = "D-I-G drop targets", at = [-195, 18] }
+"D-I-G opto board" = { part = "D-I-G drop targets", at = [-200, -5] }
+"D-I-G reset coil" = { part = "D-I-G drop targets", at = [-191, -8] }
+"hoist opto" = { part = "Mine head shaft", at = [-118, 205] }
+"hoist coil" = { part = "Mine head shaft", at = [-106, 175] }
+"ore cart up and down" = { part = "Ore cart", at = [110, 322] }
+"ore cart coil" = { part = "Ore cart", at = [112, 322] }
+"crystal ball opto" = { at = [-46, 415] }
+"ball lock coils" = { at = [-46, 398] }
+"kicking target coil" = { part = "Kicking target", at = [8, 335] }
+"diverter target" = { at = [123, 62] }
+"diverter coil" = { at = [188, -98] }
+
+# --- the plugs on our own boards ---
+# As you see them from below when turn is 0: x to the right, y up, from the middle between the two screws. Taken from the board files in pinball-hardware
+# Which switch or coil goes to which plug follows from the order of the cables below. A flipper takes two plugs next to each other: power, then hold
+[plugs."pcbs/switch-breakout-4"]
+box = [-17, -5.8, 17, 14.2]
+pitch = 2.54
+size = [2.7, 6.2] # half of what a plug is wider than its pins, together, and its depth
+in = { name = "IN", first = [-5.08, 0], pins = 5 }
+out = [[-12.7, 10.6], [-5.08, 10.6], [2.54, 10.6], [10.16, 10.6]] # pin 1, the switch. Pin 2 is ground
+[plugs."pcbs/coil-breakout"]
+box = [-26.5, -15.15, 26.5, 13.85]
+pitch = 3.96
+size = [3.9, 9.3]
+in = { name = "DR", first = [-14.6, 7.95], pins = 4 }
+power = [[3, 7.95], [15.8, 7.95]] # 3 pins each, all 48 V
+out = [[-23.4, -7.95], [-12.4, -7.95], [-1.4, -7.95], [9.6, -7.95]] # pin 1, the driver. Pin 2 is 48 V
+
+# --- cables that you can buy with their plug on ---
+# For the end at a switch breakout. The other end is cut off, and gets its contact, or is soldered. Lengths in mm
+# half: a cable with a plug at both ends, cut in the middle, makes two
+[[ready]]
+shop = "Keszoox, KK 254 KF2510 single-head cable"
+about = "A plug at one end, bare wire at the other. 22 AWG. They have 10, 15, 20, 25, 30, 35, 40, 50, 80 and 100 cm. Few different ones are easier to sort, as the bare end is cut to length anyway. Buy a few more than this, for later and as spares."
+2 = { 300 = "", 400 = "" }
+5 = { 500 = "", 800 = "" }
+[[ready]]
+shop = "DigiKey, Molex 217796"
+about = "A plug at both ends: cut one off, or cut it in the middle and it makes two of half the length. 22 AWG."
+half = true
+2 = { 300 = "2177961022", 600 = "2177961023" }
+5 = { 300 = "2177961052", 600 = "2177961053" }
+
+# --- the wires in one cable of each kind ---
+# strong: coils and their power. They keep away from the other ones, that carry switches, lamps of optos and the network
+# spare: how much longer than its way, at both ends together, in mm: down to a plug, and enough to take it out and work on it
+[kind.switch]
+wires = { "22 orange" = 1, "22 purple" = 1 }
+plug = 2 # pins of the plug at a switch breakout
+spare = 120
+[kind."four switches"]
+wires = { "22 orange" = 4, "22 purple" = 1 }
+plug = 5
+spare = 150
+[kind."trough switches"]
+wires = { "22 orange" = 8, "22 purple" = 1 }
+spare = 200
+[kind."opto lamp"]
+wires = { "22 yellow" = 1, "22 black" = 1 }
+spare = 150
+[kind."12 V"]
+wires = { "22 yellow" = 1, "22 black" = 1 }
+spare = 200
+[kind.network]
+wires = { "network" = 1 }
+spare = 200
+[kind.coil]
+wires = { "18 blue" = 1, "18 white" = 1 }
+spare = 200
+strong = true
+[kind."flipper coil"]
+wires = { "18 blue" = 1, "18 white" = 2 }
+spare = 200
+strong = true
+[kind."two coils"]
+wires = { "18 blue" = 2, "18 white" = 2 }
+spare = 200
+strong = true
+[kind."four drivers"]
+wires = { "18 white" = 4 }
+spare = 150
+strong = true
+[kind.driver]
+wires = { "18 white" = 1 }
+spare = 150
+strong = true
+[kind."48 V"]
+wires = { "18 blue" = 1 }
+spare = 150
+strong = true
+[kind."48 V and ground"]
+wires = { "18 blue" = 1, "18 black" = 1 }
+spare = 150
+strong = true
+[kind."two grounds"]
+wires = { "18 black" = 2 }
+spare = 200
+strong = true
+[kind."three grounds"]
+wires = { "18 black" = 3 }
+spare = 200
+strong = true
+
+# --- the cables ---
+# later: after stage 1
+[[cable]]
+kind = "switch"
+from = "Switch breakout lower left"
+to = ["left flipper switch", "Slingshot LeftSlingShot", "Rollover LeftInlane", "Rollover SwLeftOutlane"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout lower right"
+to = ["right flipper switch", "Slingshot RightSlingShot", "Rollover RightInlane", "Rollover SwRightOutlane"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout Mana Well"
+to = ["Standup target AnvilTarget1", "Standup target AnvilTarget2", "Standup target Target001", "Standup target Target002"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout D-I-G"
+to = ["D target", "I target", "G target", "D-I-G rubber switch"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout hoist and left"
+to = ["hoist opto", "Captive ball target", "Wires spinner left", "Rollover SwLeftOrbit"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout right"
+to = ["upper flipper switch", "Rollover SwRightLane", "Wires plunger lane"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout ore cart"
+to = ["Ore cart wheel OreWheelL_Target", "Ore cart wheel OreWheelR_Target"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout center crystal"
+to = ["Kicking target", "Wires spinner center", "Center crystal target"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout back left"
+to = ["Rollover SwUpperLoop", "Wires left ramp", "Rollover SwCenterOrbit"]
+[[cable]]
+kind = "switch"
+from = "Switch breakout right"
+to = ["diverter target"]
+stage = "later"
+[[cable]]
+kind = "four switches" # up and down: two switches
+from = "Switch breakout ore cart"
+to = ["ore cart up and down"]
+wires = { "22 orange" = 2, "22 purple" = 2 }
+stage = "later"
+[[cable]]
+kind = "switch"
+from = "Switch breakout center crystal"
+to = ["crystal ball opto"]
+stage = "later"
+
+[[cable]]
+kind = "four switches"
+from = "bottom switches"
+to = ["Switch breakout lower left", "Switch breakout lower right", "Switch breakout Mana Well"]
+[[cable]]
+kind = "four switches"
+from = "top switches"
+to = ["Switch breakout center crystal", "Switch breakout back left", "Switch breakout right", "Switch breakout ore cart"]
+[[cable]]
+kind = "four switches"
+from = "left switches"
+to = ["Switch breakout D-I-G", "Switch breakout hoist and left"]
+[[cable]]
+kind = "trough switches"
+from = "bottom switches"
+to = ["trough optos"]
+[[cable]]
+kind = "switch"
+from = "trough optos"
+to = ["launch switch"]
+
+[[cable]]
+kind = "flipper coil"
+from = "Driver breakout bottom left"
+to = ["left flipper coil"]
+[[cable]]
+kind = "coil"
+from = "Driver breakout bottom left"
+to = ["Slingshot LeftSlingShot", "Slingshot RightSlingShot"]
+[[cable]]
+kind = "flipper coil"
+from = "Driver breakout bottom right"
+to = ["right flipper coil"]
+[[cable]]
+kind = "coil"
+from = "Driver breakout bottom right"
+to = ["trough coil", "launch coil"]
+[[cable]]
+kind = "flipper coil"
+from = "Driver breakout left"
+to = ["upper flipper coil"]
+[[cable]]
+kind = "coil"
+from = "Driver breakout left"
+to = ["D-I-G reset coil", "hoist coil"]
+[[cable]]
+kind = "coil"
+from = "Snubber board right"
+to = ["Mana Well magnet"]
+[[cable]]
+kind = "two coils"
+from = "Driver breakout top"
+to = ["ball lock coils"]
+stage = "later"
+[[cable]]
+kind = "coil"
+from = "Driver breakout top"
+to = ["kicking target coil"]
+stage = "later"
+[[cable]]
+kind = "coil" # both straight from the top I/O board, with 48 V from the left driver board
+from = "top drivers"
+to = ["ore cart coil", "diverter coil"]
+stage = "later"
+
+[[cable]]
+kind = "four drivers"
+from = "bottom drivers"
+to = ["Driver breakout bottom left", "Driver breakout bottom right"]
+[[cable]]
+kind = "four drivers"
+from = "left drivers"
+to = ["Driver breakout left"]
+[[cable]]
+kind = "driver"
+from = "top drivers"
+to = ["Snubber board right"]
+[[cable]]
+kind = "four drivers" # the fourth is spare
+from = "top drivers"
+to = ["Driver breakout top"]
+wires = { "18 white" = 3 }
+stage = "later"
+
+[[cable]]
+kind = "48 V" # J5, J6, J11
+from = "interchange 48 V"
+to = ["Driver breakout bottom left", "Driver breakout bottom right", "Driver breakout left"]
+[[cable]]
+kind = "48 V and ground" # J10
+from = "interchange 48 V"
+to = ["Snubber board right"]
+[[cable]]
+kind = "48 V"
+from = "Driver breakout left"
+to = ["Driver breakout top"]
+stage = "later"
+[[cable]]
+kind = "three grounds"
+from = "interchange 48 V"
+to = ["bottom drivers", "left drivers"]
+[[cable]]
+kind = "two grounds" # one for the magnet, one for the coils that come later
+from = "interchange 48 V"
+to = ["top drivers"]
+
+[[cable]]
+kind = "12 V"
+from = "interchange 12 V"
+to = ["Opto driver", "trough optos", "D-I-G opto board"]
+[[cable]]
+kind = "opto lamp"
+from = "Opto driver"
+to = ["Wires spinner left", "Wires spinner center", "hoist opto"]
+[[cable]]
+kind = "opto lamp"
+from = "Opto driver"
+to = ["crystal ball opto"]
+stage = "later"
+
+[[cable]]
+kind = "network"
+from = "interchange network"
+to = ["bottom network"]
+[[cable]]
+kind = "network"
+from = "bottom network"
+to = ["left network"]
+[[cable]]
+kind = "network"
+from = "left network"
+to = ["top network"]
+[[cable]]
+kind = "network"
+from = "top network"
+to = ["interchange network"]
+
+# --- places to keep free ---
+# mechs that come later. Shapes measured from their models or guessed
+[[free]]
+why = "ball lock, later"
+box = [-73, 372, -19, 420]
+[[free]]
+why = "coil of the ore cart, later: a guess"
+box = [84, 300, 152, 352]
+[[free]]
+why = "diverter, later: a guess"
+box = [160, -126, 216, -70]
+[[free]]
+why = "between the upper flipper and the edge: only 19 mm, right beside its moving parts"
+box = [232, 90, 257, 232]

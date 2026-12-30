@@ -5,6 +5,7 @@
 """Draws and checks a ramp for stage 1, from its draft.toml. See SKILL.md beside this file for the method and the format.
 
   uv run .claude/skills/pinball-printed-ramps/ramp.py plan  RAMP...           the numbers, before anything is drawn
+  uv run .claude/skills/pinball-printed-ramps/ramp.py same  RAMP...           whether the .sc file is still what the draft draws: before you change the draft of a ramp that is drawn already
   uv run .claude/skills/pinball-printed-ramps/ramp.py draw  RAMP [--again]    the .sc file, its STL and its STEP
   uv run .claude/skills/pinball-printed-ramps/ramp.py check RAMP...           the printed shape: more than one ramp is a way the ball goes, in that order
   uv run .claude/skills/pinball-printed-ramps/ramp.py look  RAMP              pictures of both ends and from above, in .work/ramps
@@ -17,7 +18,9 @@ import math
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -270,8 +273,8 @@ class Ramp:
             block("Ledge", [on(-.5 if self.flat else 0, a), on(g["long"], a), on(g["long"], b), on(-.5 if self.flat else 0, b)], low, g["top"] - low)
             for k, (d, off) in enumerate(g.get("screws", [])):  # below a ball path there is no room for an insert: one screw goes through both parts, into a spacer
                 hole(f"Ledge screw {k + 1}", *on(d, off), low - 1, g["top"] - low + 3, 2.0)
-            for k, off in enumerate(g.get("inserts", [])):
-                hole(f"Insert {k + 1}", *on(g["long"] / 2, off), g["top"] - 8, 8.1, 2.0)
+            for k, spot in enumerate(g.get("inserts", [])):  # how far beside the middle, or [along, beside] where the ball path on it already bends
+                hole(f"Insert {k + 1}", *(on(*spot) if isinstance(spot, list) else on(g["long"] / 2, spot)), g["top"] - 8, 8.1, 2.0)
         for t in s.get("tab", []):  # a wood screw from above. root is a place inside the wall
             (x, y), (rx, ry), r = t["at"], t["root"], 6.2
             d = math.hypot(x - rx, y - ry)
@@ -284,6 +287,8 @@ class Ramp:
             hole(t["name"] + " screw", x, y, -1, 8, 2.0)
         for b in s.get("block", []):  # solid, for what a loft can't be
             block(b["name"], b["corners"], b.get("bottom", 0), b["top"] - b.get("bottom", 0))
+            for k, (x, y) in enumerate(b.get("inserts", [])):  # M3, from above: for what is screwed on top of it
+                hole(f"{b['name']} insert {k + 1}", x, y, b["top"] - 10, 10.1, 2.0)
         for w in s.get("down", []):  # countersunk #6 wood screw through the floor, beside where the ball rolls
             (x, y), z = self.beside(w["at"], w["off"]), self.z(w["at"])
             hole(w["name"], x, y, -1, z + 6, 2.0)
@@ -555,9 +560,21 @@ def check(ramps):
             print(f"  below {r.name}: {points[:, 2].min():.1f} mm, a ball needs 27 and some air")
 
 
+def same(part):
+    """Says whether the .sc file of a ramp or guide is still what its draft draws. If not, somebody changed it by hand, or the draft changed after it was drawn."""
+    read = lambda f: json.loads(zipfile.ZipFile(f).read("document.json"))
+    with tempfile.TemporaryDirectory() as d:
+        new = Path(d) / "new.sc"
+        subprocess.run([shutil.which("solidcraft-cli"), "run", "-", "--save", str(new), "--quiet"], input=json.dumps({"commands": part.commands()}), capture_output=True, text=True, encoding="utf-8", check=True)
+        old, new = read(part.sc), read(new)
+    names = [{f["name"]: f for f in x["features"]} for x in (old, new)]
+    other = [n for n in {**names[0], **names[1]} if names[0].get(n) != names[1].get(n)] + (["parameters"] if old["params"] != new["params"] else [])
+    print(f"{part.name}: " + ("the same as its draft" if not other else "NOT WHAT ITS DRAFT DRAWS: " + ", ".join(other)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["plan", "draw", "check", "look"])
+    ap.add_argument("what", choices=["plan", "same", "draw", "check", "look"])
     ap.add_argument("ramp", nargs="+")
     ap.add_argument("--again", action="store_true", help="draw over a .sc file that is there")
     a = ap.parse_args()
@@ -565,7 +582,7 @@ def main():
     if a.what == "check":
         check(ramps)
     for r in ramps if a.what != "check" else []:
-        r.plan() if a.what == "plan" else r.draw(a.again) if a.what == "draw" else r.look()
+        r.plan() if a.what == "plan" else same(r) if a.what == "same" else r.draw(a.again) if a.what == "draw" else r.look()
 
 
 if __name__ == "__main__":
